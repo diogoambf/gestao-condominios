@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-/+J45pbCtzTM5wu090DdfrTjkbrGyy2gId/PMwGomZQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-i1n4tpvyXU0Csu7koQPMVc5mjj9hx5TfWAn6EitCA7w='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -146,6 +146,8 @@ thead{display:none}tbody tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:16p
 dl{display:flex;flex-wrap:wrap;gap:18px 40px;margin:0;padding:20px 24px;background:var(--fill);border-radius:16px}
 dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}dl .w{flex-basis:100%}dl .w dd{font-weight:400}
 .sub{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:36px 0 14px}
+.hb{display:flex;flex-wrap:wrap;gap:10px}
+#kdlg button.op{display:block;width:100%;text-align:left;padding:14px 18px;margin-bottom:10px;background:var(--bg);border:1.5px solid var(--edge)}#kdlg button.op:hover{border-color:var(--act)}#kdlg .op small{font-weight:400}
 #tq{margin-bottom:10px}
 #trows td{overflow-wrap:anywhere}#trows td:first-child{width:6.5rem}#tt-t th:last-child{width:11rem;padding-left:16px;text-align:right}#trows td:last-child{padding-left:16px;text-align:right}
 @media(max-width:700px){#trows td:first-child{width:auto;min-width:32px;font-weight:600}#trows td:nth-child(2){flex:1;font-size:1.125rem;color:var(--ink)}#trows td:nth-child(3){margin-left:auto}#trows td:nth-child(n+4){width:100%}#trows td:nth-child(n+3):empty{display:none}#trows tr{gap:2px 10px}#trows td:last-child{padding-left:0;text-align:left}}
@@ -163,7 +165,7 @@ dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 </style>
 <div id="v-predio" hidden>
 <a class="back" href="#predios">← Prédios</a>
-<div class="head"><div><h1 id="pn"></h1><p id="pa"></p></div><button id="edit">Editar prédio</button></div>
+<div class="head"><div><h1 id="pn"></h1><p id="pa"></p></div><div class="hb"><button id="map">Mapa de pagamentos</button><button id="edit">Editar prédio</button></div></div>
 <dl id="facts"></dl>
 <div class="note" id="onote" style="border:0"><span id="omsg"></span><button id="obtn">Orçamento e quotas</button></div>
 <div class="sub"><h2 id="tc">Proprietários</h2><button class="main" id="tadd">Adicionar proprietário</button></div>
@@ -375,6 +377,12 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 <div class="w" style="max-height:260px;overflow:auto"><table id="o_lista"></table></div>
 <div class="acts"><p id="omsg2" class="msg warn" role="alert"></p><button type="button" id="ocancel">Cancelar</button><button class="main" id="osave">Aplicar quotas</button></div>
 </form></dialog>
+<dialog id="kdlg" aria-labelledby="kdt" style="width:min(31rem,calc(100vw - 24px))"><h2 id="kdt">Mapa de pagamentos</h2><p id="k-p" style="margin-top:6px;color:var(--soft)"></p>
+<label style="display:grid;gap:6px;margin:18px 0">Ano<select id="k-ano"></select></label>
+<p style="font-weight:600;margin-bottom:10px">Em que formato queres o ficheiro?</p>
+<button type="button" class="op" id="k-x"><b>Excel (.xlsx)</b><small>Para filtrar, somar ou continuar a trabalhar os dados</small></button>
+<button type="button" class="op" id="k-f"><b>PDF</b><small>Para imprimir, arquivar ou enviar</small></button>
+<div class="acts" style="justify-content:flex-end;margin:6px 0 0"><button type="button" id="k-no">Cancelar</button></div></dialog>
 <dialog id="cdlg" aria-labelledby="cdt" aria-describedby="cdx" style="width:min(30rem,calc(100vw - 24px))"><h2 id="cdt"></h2><p id="cdx" style="margin:12px 0 22px;color:var(--soft)"></p><div class="acts" style="justify-content:flex-end;margin:0"><button type="button" id="c-no">Cancelar</button><button type="button" id="c-ok"></button></div></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Anular</button></div>
 <script>
@@ -570,6 +578,13 @@ const EN={
 "Não foi possível enviar o link. Espera um minuto e tenta de novo.": "Could not send the link. Wait a minute and try again.",
 "O login foi cancelado ou o link já não é válido. Tenta de novo.": "Sign-in was cancelled or the link is no longer valid. Try again.",
 "Não foi possível ligar ao servidor. Verifica a ligação e recarrega a página.": "Could not reach the server. Check your connection and reload the page.",
+"Mapa de pagamentos": "Payment map",
+"Ano": "Year",
+"Em que formato queres o ficheiro?": "Which file format would you like?",
+"Para filtrar, somar ou continuar a trabalhar os dados": "To filter, add up or keep working on the data",
+"Para imprimir, arquivar ou enviar": "To print, file or send",
+"Ficheiro pronto.": "File ready.",
+"Não foi possível gerar o ficheiro. Tenta de novo.": "Could not create the file. Try again.",
 "Preenche os dados": "Fill in the details",
 "Data da assembleia": "Meeting date",
 "Hora da assembleia": "Meeting time",
@@ -752,7 +767,7 @@ function route(){
 function detail(p){
   $('pn').textContent=p.nome;$('pa').textContent=[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Permilagem',of(p.id).length?pm(permil(of(p.id))):''],['Orçamento anual',p.orcamento&&eur(p.orcamento)],['Em dívida',owed(of(p.id))?`<span class="bad">${eur(owed(of(p.id)))}</span>`:'',1],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${T(f[0])}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
-  const s0=permil(of(p.id)),s=Math.abs(s0-1000)<=.5?1000:s0,n=of(p.id).length;$('onote').hidden=!n;$('omsg').className=n&&s!==1000?'warn':'';
+  const s0=permil(of(p.id)),s=Math.abs(s0-1000)<=.5?1000:s0,n=of(p.id).length;$('onote').hidden=$('map').hidden=!n;$('omsg').className=n&&s!==1000?'warn':'';
   $('omsg').textContent=s===1000?T('A permilagem está completa.'):s<1000?L(`Faltam ${pm(Math.round((1000-s)*100)/100)} para a permilagem chegar a 1000 ‰.`,`The shares are ${pm(Math.round((1000-s)*100)/100)} short of 1000 ‰.`):L(`A permilagem passa ${pm(Math.round((s-1000)*100)/100)} dos 1000 ‰.`,`The shares are ${pm(Math.round((s-1000)*100)/100)} over 1000 ‰.`);
   trows();
 }
@@ -1053,6 +1068,13 @@ async function receiptPdf(t,p,m){
   return new Blob([await doc.save()],{type:'application/pdf'});
 }
 // O número é atribuído na primeira vez, por prédio e por ano, e fica guardado com o pagamento.
+const slug=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').slice(0,80).replace(/^-|-$/g,'');
+// Entrega um ficheiro. Devolve false se a pessoa recusar.
+async function deliver(blob,f){
+  if(window.claude?.use){const d=await window.claude.use('downloads');if(!d)throw 0;try{await d.save({filename:f,data:blob})}catch(x){if(/declin|cancel|denied/.test(x?.code||''))return false;throw x}}
+  else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=f;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+  return true;
+}
 async function receipt(id){
   if(busy)return;const t=ten.find(x=>x.id===iid),p=all.find(x=>x.id===t?.predioId);if(!t||!p)return;
   busy=true;toast('A preparar o recibo…');
@@ -1065,15 +1087,89 @@ async function receipt(id){
       await savePay(t.id,d=>{d.movimentos=d.movimentos.map(x=>x.id===id?m:x)});
     }
     const blob=await receiptPdf(t,p,{...m,recibo:{...m.recibo,linhas:m.recibo.linhas.map(l=>[l.nome,l.valor])}});
-    const f=`Recibo-${m.recibo.num.replace('/','-')}-${t.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}.pdf`;
-    if(window.claude?.use){const d=await window.claude.use('downloads');if(!d)throw 0;try{await d.save({filename:f,data:blob})}catch(x){if(/declin|cancel|denied/.test(x?.code||'')){$('toast').hidden=true;busy=false;return}throw x}}
-    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=f;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+    const f=`Recibo-${m.recibo.num.replace('/','-')}-${slug(t.nome)}.pdf`;
+    if(!await deliver(blob,f)){$('toast').hidden=true;busy=false;return}
     toast('Recibo pronto.');
   }catch(x){toast('Não foi possível gerar o recibo. Tenta de novo.')}
   busy=false;
 }
 $('mrows').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)receipt(b.dataset.r)});
 $('b-rec').onclick=()=>{const l=ledger(iid)?.mv.filter(x=>x.tipo==='pagamento').sort((a,b)=>b.data.localeCompare(a.data))[0];if(l)receipt(l.id)};
+// ---- Mapa de pagamentos do prédio: uma linha por proprietário, uma coluna por mês
+const MS=()=>Array.from({length:12},(_,i)=>mname('2026-'+p2(i+1),{month:'short'}).replace('.','').replace(/^./,x=>x.toUpperCase()));
+const MT=()=>({paga:L('Pago','Paid'),parte:L('Parte','Part'),falta:L('Falta','Unpaid'),vence:L('A vencer','Not due'),nada:'—'});
+function mapData(p,y){
+  const now=today(),st=c=>c.pago>=c.valor?'paga':c.data<now?(c.pago?'parte':'falta'):'vence';
+  const rows=of(p.id).sort(byF).map(t=>{
+    const g=ledger(t.id),ch=g?g.ch.filter(c=>c.data.slice(0,4)===y&&(c.mes||c.data<=now||c.tipo)):[],m=Array.from({length:12},(_,i)=>{const c=ch.find(c=>c.mes===y+'-'+p2(i+1));return c?{s:st(c),v:c.valor,pg:c.pago}:{s:'nada',v:0,pg:0}});
+    const ex=ch.filter(c=>!c.mes);
+    return{t,m,ch:ch.map(c=>({c,s:st(c)})),extra:ex.length?ex.filter(c=>c.data<now).reduce((a,c)=>a+c.valor-c.pago,0):null,debt:g?.debt||0,credit:g?.credit||0,quota:g?.quota?.valor||0};
+  });
+  return{rows,open:Array.from({length:12},(_,i)=>rows.filter(r=>['falta','parte'].includes(r.m[i].s)).length),debt:rows.reduce((a,r)=>a+r.debt,0),late:rows.filter(r=>r.debt).length};
+}
+const mapYears=p=>{const y=+today().slice(0,4),a=of(p.id).flatMap(t=>{const g=ledger(t.id);return g?.ch.length?[+g.ch[0].data.slice(0,4)]:[]}),from=Math.max(y-15,Math.min(y,...a));return Array.from({length:y-from+1},(_,i)=>String(y-i))};
+const HD=()=>[L('Fração','Unit'),L('Proprietário','Owner'),L('Quota mensal','Monthly fee')],TL=()=>[L('Outras cobranças em atraso','Other charges overdue'),L('Total em atraso hoje','Total overdue today')];
+async function mapXlsx(p,y){
+  await loadLib();const d=mapData(p,y),wb=new ExcelJS.Workbook(),M=MT(),A=(o={})=>({name:'Arial',size:11,...o}),E='#,##0.00 "€"';
+  const C={paga:['FFDFF2E7','FF0B5536'],parte:['FFFFE9D3','FF7D3200'],falta:['FFFBDAD8','FF9C1212'],vence:['FFF1F1F4','FF45454D'],nada:[null,'FF82828D']},fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}),line={bottom:{style:'thin',color:{argb:'FFDCDCE1'}}};
+  const head=(ws,r,v)=>{v.forEach((x,i)=>{const c=ws.getCell(r,i+1);c.value=x;c.font=A({bold:true,color:{argb:'FFFFFFFF'}});c.fill=fill('FF1B46C4');c.alignment={vertical:'middle',horizontal:i<2?'left':'center',wrapText:true}});ws.getRow(r).height=48};
+  const ws=wb.addWorksheet(L('Mapa ','Map ')+y,{views:[{state:'frozen',xSplit:2,ySplit:6,showGridLines:false}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'6:6',margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
+  ws.getCell('A1').value=`${T('Mapa de pagamentos')} ${y}`;ws.getCell('A1').font=A({bold:true,size:16});ws.getCell('A2').value=p.nome;ws.getCell('A2').font=A({bold:true,size:12});
+  ws.getCell('A3').value=L('Situação em ','As of ')+long(today())+(DEMO?L('. Dados fictícios, de demonstração.','. Fictional demo data.'):'');ws.getCell('A3').font=A({color:{argb:'FF45454D'}});
+  ws.getCell('A4').value=L('Pago: quota paga. Parte: paga só em parte. Falta: vencida e por pagar. A vencer: ainda dentro do prazo. —: sem quota nesse mês.','Paid: fee paid. Part: only partly paid. Unpaid: overdue. Not due: still within the deadline. —: no fee that month.');ws.getCell('A4').font=A({size:10,color:{argb:'FF45454D'}});
+  head(ws,6,[...HD(),...MS(),...TL()]);let r=7;
+  for(const x of d.rows){
+    [fl(x.t),x.t.nome,x.quota/100||null,...x.m.map(c=>M[c.s]),x.extra===null?null:x.extra/100,x.debt/100].forEach((v,i)=>{const c=ws.getCell(r,i+1);c.value=v;c.font=A(i===16&&x.debt?{bold:true,color:{argb:'FF9C1212'}}:{});c.border=line;c.alignment={vertical:'middle',horizontal:i<2?'left':i>2&&i<15?'center':'right',wrapText:i<2};if(i===2||i>14)c.numFmt=E;
+      if(i>2&&i<15){const k=C[x.m[i-3].s];c.font=A({color:{argb:k[1]},bold:x.m[i-3].s==='falta'});if(k[0])c.fill=fill(k[0])}});r++}
+  const last=r-1,col=i=>ws.getColumn(i).letter;
+  ws.getCell(r,2).value=L('Quotas em atraso nesse mês','Fees overdue that month');for(let i=4;i<16;i++)ws.getCell(r,i).value={formula:`COUNTIF(${col(i)}7:${col(i)}${last},"${M.falta}")+COUNTIF(${col(i)}7:${col(i)}${last},"${M.parte}")`,result:d.open[i-4]};
+  ws.getCell(r,16).value={formula:`SUM(P7:P${last})`,result:d.rows.reduce((a,x)=>a+(x.extra||0),0)/100};ws.getCell(r,17).value={formula:`SUM(Q7:Q${last})`,result:d.debt/100};
+  for(let i=1;i<18;i++){const c=ws.getCell(r,i);c.font=A({bold:true});c.border={top:{style:'medium',color:{argb:'FF18181B'}}};c.alignment={horizontal:i<3?'left':i<16?'center':'right'};if(i>15)c.numFmt=E}
+  [12,34,12,...Array(12).fill(9.5),16,15].forEach((w,i)=>ws.getColumn(i+1).width=w);ws.autoFilter={from:{row:6,column:1},to:{row:last,column:17}};
+  // segunda aba: os valores por trás de cada mês
+  const w2=wb.addWorksheet(L('Detalhe','Detail'),{views:[{state:'frozen',ySplit:1,showGridLines:false}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1'}});
+  head(w2,1,[...HD().slice(0,2),T('Descrição'),L('Vencimento','Due date'),T('Valor'),L('Pago','Paid'),L('Por pagar','Outstanding'),L('Estado','Status')]);let q=2;
+  for(const x of d.rows)for(const{c,s}of x.ch){[fl(x.t),x.t.nome,cname(c),new Date(c.data+'T00:00:00Z'),c.valor/100,c.pago/100,{formula:`E${q}-F${q}`,result:(c.valor-c.pago)/100},M[s]].forEach((v,i)=>{const k=w2.getCell(q,i+1);k.value=v;k.font=A(i===7?{color:{argb:C[s][1]},bold:s==='falta'}:{});k.border=line;k.alignment={horizontal:i<3?'left':i===7||i===3?'center':'right'};if(i===3)k.numFmt='dd/mm/yyyy';if(i>3&&i<7)k.numFmt=E});q++}
+  [12,34,38,14,13,13,13,12].forEach((w,i)=>w2.getColumn(i+1).width=w);if(q>2)w2.autoFilter={from:{row:1,column:1},to:{row:q-1,column:8}};
+  return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+async function mapPdf(p,y){
+  await loadPdf();const{PDFDocument,StandardFonts,rgb}=window.PDFLib,d=mapData(p,y),doc=await PDFDocument.create(),F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold),M=MT(),W=841.89,H=595.28,X=30;
+  const hx=h=>rgb(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)),ink=hx('#18181b'),soft=hx('#45454d'),ln=hx('#dcdce1'),ok=new Set(F.getCharacterSet());
+  const C={paga:['#dff2e7','#0b5536'],parte:['#ffe9d3','#7d3200'],falta:['#fbdad8','#9c1212'],vence:['#f1f1f4','#45454d'],nada:[null,'#82828d']};
+  const cl=x=>[...String(x??'').replace(/[\s\u202f]+/g,' ')].map(k=>ok.has(k.codePointAt(0))?k:'?').join(''),wd=(v,z,f)=>f.widthOfTextAtSize(cl(v),z),fit=(v,w,z,f)=>{let t=cl(v);if(wd(t,z,f)<=w)return t;while(t&&wd(t+'...',z,f)>w)t=t.slice(0,-1);return t+'...'};
+  const cw=[48,142,50,...Array(12).fill(36),56,54],xs=cw.reduce((a,w)=>[...a,a.at(-1)+w],[X]),R=xs.at(-1);let pg,yy;const pages=[];
+  const tx=(v,x,y0,z=9,f=F,c=ink)=>pg.drawText(cl(v),{x,y:y0,size:z,font:f,color:c}),cell=(v,i,y0,z,f,c,al)=>{const t=fit(v,cw[i]-6,z,f),w=wd(t,z,f);tx(t,al==='l'?xs[i]+3:al==='r'?xs[i+1]-3-w:xs[i]+(cw[i]-w)/2,y0,z,f,c)};
+  const page=first=>{
+    pg=doc.addPage([W,H]);pages.push(pg);pg.drawRectangle({x:0,y:H-7,width:W,height:7,color:hx('#1b46c4')});yy=H-36;
+    tx(`${T('Mapa de pagamentos')} ${y}`,X,yy,first?18:12,B);yy-=first?18:14;tx(fit(p.nome,R-X,first?12:10,B),X,yy,first?12:10,B);
+    if(first){yy-=15;tx(fit([[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '),L('Situação em ','As of ')+long(today())].filter(Boolean).join('. '),R-X,9.5,F),X,yy,9.5,F,soft);
+      yy-=17;tx(d.debt?L(`Total em atraso hoje: ${eur(d.debt)}, de ${pl(d.late,'proprietário','proprietários')}.`,`Total overdue today: ${eur(d.debt)}, from ${pl(d.late,'proprietário','proprietários')}.`):T('Não há pagamentos em atraso.'),X,yy,10.5,B,d.debt?hx('#9c1212'):hx('#0b5536'))}
+    yy-=16;pg.drawRectangle({x:X,y:yy-22,width:R-X,height:28,color:hx('#1b46c4')});const wh=rgb(1,1,1);
+    [...HD(),...MS(),L('Outras em atraso','Other overdue'),TL()[1]].forEach((h,i)=>{if(i>2&&i<15||i<2)return cell(h,i,yy-11,9,B,wh,i<2?'l':'c');const a=h.split(' '),k=Math.ceil(a.length/2);cell(a.slice(0,k).join(' '),i,yy-5.5,8.5,B,wh,'c');cell(a.slice(k).join(' '),i,yy-16,8.5,B,wh,'c')});yy-=22;
+  };
+  page(true);
+  const names=v=>{const a=cl(v).split(' '),o=[''];for(const k of a){const n=o.at(-1)?o.at(-1)+' '+k:k;if(wd(n,9,F)<=cw[1]-6||!o.at(-1))o[o.length-1]=n;else o.push(k)}return o.length>2?[o[0],fit(o.slice(1).join(' '),cw[1]-6,9,F)]:o};
+  for(const x of d.rows){
+    const nm=names(x.t.nome),h=nm.length>1?25:19;if(yy-h<58)page(false);const mid=yy-h/2-3;
+    cell(fl(x.t),0,mid,9,B,ink,'l');nm.forEach((n,i)=>tx(n,xs[1]+3,nm.length>1?yy-10.5-i*10.5:mid,9));cell(x.quota?eur(x.quota):'—',2,mid,8.5,F,ink,'r');
+    x.m.forEach((c,i)=>{const k=C[c.s];if(k[0])pg.drawRectangle({x:xs[i+3]+1,y:yy-h+1.500,width:cw[i+3]-2,height:h-3,color:hx(k[0])});cell(M[c.s],i+3,mid,c.s==='vence'?7.5:8.5,c.s==='falta'?B:F,hx(k[1]),'c')});
+    cell(x.extra?eur(x.extra):'—',15,mid,8.5,F,x.extra?hx('#9c1212'):ink,'r');cell(x.debt?eur(x.debt):'—',16,mid,8.5,B,x.debt?hx('#9c1212'):ink,'r');
+    yy-=h;pg.drawLine({start:{x:X,y:yy},end:{x:R,y:yy},thickness:.6,color:ln});
+  }
+  if(yy-22<58)page(false);yy-=14;tx(L('Quotas em atraso nesse mês','Fees overdue that month'),X+3,yy,9,B);d.open.forEach((n,i)=>cell(String(n),i+3,yy,9,B,ink,'c'));cell(eur(d.debt),16,yy,8.5,B,ink,'r');
+  pages.forEach((g,i)=>{pg=g;tx(L('Pago: quota paga.  Parte: paga só em parte.  Falta: vencida e por pagar.  A vencer: ainda dentro do prazo.  —: sem quota nesse mês.','Paid: fee paid.  Part: only partly paid.  Unpaid: overdue.  Not due: still within the deadline.  —: no fee that month.'),X,38,8.5,F,soft);tx(DEMO?L('Documento de demonstração, com dados fictícios.','Demo document, with fictional data.'):L('Contém dados pessoais. Uso interno da administração do condomínio.','Contains personal data. For internal use by the condominium management.'),X,24,8.5,F,soft);const n=L('Página ','Page ')+(i+1)+L(' de ',' of ')+pages.length;tx(n,R-wd(n,8.5,F),24,8.5,F,soft)});
+  doc.setTitle(`${T('Mapa de pagamentos')} ${y}, ${p.nome}`);doc.setLanguage(lang==='en'?'en-GB':'pt-PT');return new Blob([await doc.save()],{type:'application/pdf'});
+}
+$('map').onclick=()=>{const p=all.find(x=>x.id===pid);if(!p)return;if(!payOk)return toast(payErr);$('k-p').textContent=p.nome;$('k-ano').innerHTML=mapYears(p).map(y=>`<option>${y}</option>`).join('');$('kdlg').showModal()};
+$('k-no').onclick=()=>$('kdlg').close();
+const mapGo=async k=>{
+  const p=all.find(x=>x.id===pid),y=$('k-ano').value;if(!p||busy)return;$('kdlg').close();busy=true;toast('A preparar o ficheiro…');
+  try{const b=await(k==='xlsx'?mapXlsx:mapPdf)(p,y);if(await deliver(b,`${L('Mapa-de-pagamentos','Payment-map')}-${slug(p.nome)}-${y}.${k}`))toast('Ficheiro pronto.');else $('toast').hidden=true}
+  catch(x){toast('Não foi possível gerar o ficheiro. Tenta de novo.')}
+  busy=false;
+};
+$('k-x').onclick=()=>mapGo('xlsx');$('k-f').onclick=()=>mapGo('pdf');
 // ---- Dados fictícios, só para proprietários que ainda não têm pagamentos
 function fictNote(){
   if(DEMO){$('fnote').hidden=true;return}
@@ -1409,6 +1505,7 @@ const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informaç
 ["Como sei quem tem dívidas?", "How do I see who owes money?", "Na página do prédio, os saldos em dívida aparecem a vermelho e o botão Em dívida mostra só essas pessoas. Na página do proprietário vês o total, há quantos dias está em atraso, as últimas 12 quotas e o próximo pagamento.", "On the building page, debts are shown in red and the Owed button lists only those people. The owner's page shows the total, how many days it is overdue, the last 12 fees and the next payment."],
 ["Como registo um pagamento?", "How do I record a payment?", "Na página do proprietário, carrega em Registar pagamento. O valor em dívida já vem preenchido e podes alterá-lo. O dinheiro abate primeiro à dívida mais antiga, e o que sobrar fica como crédito.", "On the owner's page, press Record payment. The amount owed is already filled in and you can change it. The money goes to the oldest debt first, and anything left stays as credit."],
 ["Posso cobrar uma despesa extra?", "Can I charge for something extra?", "Sim, com Adicionar cobrança, na página do proprietário. Por enquanto é feita pessoa a pessoa.", "Yes, with Add charge on the owner's page. For now it is done one person at a time."],
+["Como vejo que meses estão pagos em todo o prédio?", "How do I see which months are paid across the building?", "Abre o prédio e carrega em Mapa de pagamentos. Escolhes o ano e se queres Excel ou PDF. O ficheiro tem uma linha por proprietário e mostra, mês a mês, o que está pago, em falta ou ainda por vencer.", "Open the building and press Payment map. Choose the year and whether you want Excel or PDF. The file has one row per owner and shows, month by month, what is paid, unpaid or not yet due."],
 ["Como descarrego um recibo?", "How do I download a receipt?", "Em Movimentos, cada pagamento tem um botão Recibo. O PDF traz os dados do prédio e do proprietário, o que foi pago e um número próprio. Sai sempre em português.", "Under Transactions, each payment has a Receipt button. The PDF has the building's and owner's details, what was paid and its own number. It is always in Portuguese."]]],
 ["Emails", "Emails", [["Como envio um aviso aos proprietários?", "How do I send a notice to the owners?", "Em Emails, escolhe o prédio e, se quiseres, só alguns proprietários. Escolhe um modelo, preenche os campos e o texto completa-se sozinho. Vai em BCC, por isso ninguém vê os emails dos outros.", "In Emails, choose the building and, if you like, only some owners. Pick a template, fill in the fields and the text completes itself. It goes in BCC, so nobody sees the others' addresses.", "emails", "Abrir Emails", "Open Emails"],
 ["Porque só vejo o botão Abrir no Gmail?", "Why do I only see the Open in Gmail button?", "O envio direto e a escrita com o Claude só existem na versão aberta no Claude, com o Gmail ligado. No site público, Abrir no Gmail abre a mensagem já preenchida e és tu que a envias.", "Direct sending and writing with Claude only exist in the version opened in Claude, with Gmail connected. On the public site, Open in Gmail opens the message already filled in and you send it yourself."],
