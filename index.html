@@ -203,6 +203,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 <div class="w"><small id="e-info"></small><details id="e-det" hidden><summary>Escolher proprietários</summary><div id="e-lista"></div></details></div>
 <div class="ai" id="e-ai" hidden><label>Escrever com o Claude<input id="e-pedido" maxlength="600" placeholder="Ex.: o elevador fica parado na terça de manhã" autocomplete="off"></label><button type="button" id="e-gerar">Gerar texto</button></div>
 <div id="e-campos" role="group" aria-labelledby="e-ct" hidden><p id="e-ct">Preenche os dados</p></div>
+<div class="w note" id="e-lang" style="border:0;padding:0" hidden><span id="e-lt"></span><button type="button" id="e-trad"></button></div>
 <label class="w">Assunto<input id="e-assunto" maxlength="200" autocomplete="off"></label>
 <label class="w">Mensagem<textarea id="e-corpo" maxlength="20000"></textarea></label>
 <details class="w" id="e-def"><summary>O meu email e assinatura</summary><div class="more"><label class="w">O meu email<input id="e-meu" type="email" maxlength="160" autocomplete="email"></label><label class="w">Assinatura<textarea id="e-ass" rows="2" maxlength="300" placeholder="A Administração"></textarea></label><label class="w" id="e-tl" hidden>Emails de teste<textarea id="e-teste" rows="2" maxlength="600" placeholder="um@exemplo.pt, outro@exemplo.pt"></textarea><small>Substituem os emails fictícios dos proprietários de demonstração. Separa-os por vírgulas.</small></label></div></details>
@@ -386,10 +387,10 @@ const EN={
 "Para": "To",
 "Modelo": "Template",
 "Escolher modelo": "Choose a template",
-"Convocatória de assembleia": "Meeting notice (Portuguese)",
-"Obras no prédio": "Building works (Portuguese)",
-"Corte de água ou luz": "Water or power cut (Portuguese)",
-"Lembrete de quota": "Fee reminder (Portuguese)",
+"Convocatória de assembleia": "Meeting notice",
+"Obras no prédio": "Building works",
+"Corte de água ou luz": "Water or power cut",
+"Lembrete de quota": "Fee reminder",
 "Escolher proprietários": "Choose owners",
 "Escrever com o Claude": "Write with Claude",
 "Ex.: o elevador fica parado na terça de manhã": "E.g. the lift will be off on Tuesday morning",
@@ -481,6 +482,9 @@ const EN={
 "O que podes fazer na aplicação neste momento": "What you can do in the app right now",
 "Pesquisar uma pergunta": "Search the questions",
 "Nenhuma pergunta corresponde à pesquisa.": "No question matches your search.",
+"Traduzir para português": "Translate to English",
+"A traduzir…": "Translating…",
+"Não foi possível traduzir o texto. Tenta de novo.": "Could not translate the text. Try again.",
 "Preenche os dados": "Fill in the details",
 "Data da assembleia": "Meeting date",
 "Hora da assembleia": "Meeting time",
@@ -856,10 +860,8 @@ $('qf').addEventListener('submit',async e=>{
 });
 $('b-mail').onclick=()=>{
   const t=ten.find(x=>x.id===iid),p=all.find(x=>x.id===t?.predioId),g=t&&ledger(t.id);if(!p||!g?.debt)return;
-  const e2=c=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(c/100);
   $('e-para').value=p.id;off=new Set(of(p.id).filter(x=>x.id!==t.id).map(x=>x.id));listKey='';location.hash='emails';
-  const fr=(t.fracoes.length>1?'frações ':'fração ')+fl(t,'e');
-  fill(`Lembrete: valor em dívida, ${fr}`,`Caro(a) ${t.nome},\n\nSegundo os nossos registos, está por pagar o valor de ${e2(g.debt)}, relativo ${t.fracoes.length>1?'às':'à'} ${fr} do condomínio ${p.nome}:\n\n${g.late.map(c=>`- ${cname(c,'pt')}: ${e2(c.valor-c.pago)}`).join('\n')}\n\nAgradecemos a regularização assim que possível. Se já fez o pagamento, ignore este aviso ou envie-nos o comprovativo.`+bye());
+  const x={t:'lembrete',id:t.id},b=build(x,lang);fill(b[0],b[1],lang,{src:x});
   mails();
 };
 // ---- Orçamento: quota de cada um = (orçamento + fundo de reserva) / 12 x permilagem / 1000
@@ -1085,12 +1087,20 @@ let conf={},sent=[],off=new Set(),listKey='';
 const okMail=e=>/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(e||''),fake=e=>/@(.+\.)?example\.(com|org|net)$/i.test(e);
 const emsg=(t,ok)=>{$('e-msg').textContent=T(t||'');$('e-msg').classList.toggle('ok',!!ok);$('e-ct').textContent=T('Preenche os dados');$('e-ct').classList.remove('warn')};
 const toB=()=>all.find(p=>p.id===$('e-para').value);
-const TPL={
+const TPL={pt:{
  assembleia:['Convocatória de assembleia de condóminos: [prédio]','Caros condóminos,\n\nConvocamos a assembleia de condóminos do condomínio [prédio], a realizar no dia [data da assembleia], às [hora da assembleia], em [local].\n\nOrdem de trabalhos:\n[ordem de trabalhos]\n\nSe não houver quórum à hora marcada, a assembleia reúne em segunda convocatória no dia [data da 2.ª convocatória], às [hora da 2.ª convocatória], no mesmo local.'],
  obras:['Obras no condomínio [prédio]','Caros condóminos,\n\nInformamos que vão decorrer obras no condomínio [prédio], de [data de início] a [data de fim], entre as [hora de início] e as [hora de fim].\n\nTrabalhos previstos: [trabalhos previstos].\n\nPode haver ruído e limitações de passagem nesse período. Pedimos desculpa pelo incómodo e agradecemos a compreensão.'],
  corte:['Corte de [água ou luz] no condomínio [prédio]','Caros condóminos,\n\nInformamos que haverá um corte de [água ou luz] no condomínio [prédio] no dia [data do corte], entre as [hora de início] e as [hora de fim].\n\nMotivo: [motivo].\n\nRecomendamos que se preparem com antecedência. Avisaremos se houver alterações.'],
  quota:['Lembrete: quota de condomínio de [mês da quota]','Caros condóminos,\n\nLembramos que a quota de condomínio de [mês da quota] do condomínio [prédio] deve ser paga até [data limite].\n\nSe já fez o pagamento, ignore este aviso. Para qualquer dúvida sobre o valor ou a forma de pagamento, responda a este email.'],
-};
+},en:{
+ assembleia:['Notice of condominium meeting: [building]','Dear owners,\n\nYou are invited to the condominium meeting of [building], to be held on [meeting date] at [meeting time], at the following place: [place].\n\nAgenda:\n[agenda]\n\nIf there is no quorum at that time, the meeting will be held on second call on [second call date] at [second call time], at the same place.'],
+ obras:['Building works at [building]','Dear owners,\n\nPlease note that works will take place at [building] from [start date] to [end date], between [start time] and [end time].\n\nPlanned works: [planned works].\n\nThere may be noise and restricted access during this period. We apologise for the inconvenience and thank you for your understanding.'],
+ corte:['Planned [water or power] cut at [building]','Dear owners,\n\nPlease note that there will be a [water or power] cut at [building] on [cut date], between [start time] and [end time].\n\nReason: [reason].\n\nWe recommend that you prepare in advance. We will let you know if anything changes.'],
+ quota:['Reminder: condominium fee for [fee month]','Dear owners,\n\nThis is a reminder that the condominium fee for [fee month] at [building] is due by [due date].\n\nIf you have already paid, please ignore this notice. If you have any questions about the amount or how to pay, please reply to this email.'],
+}};
+// Os campos têm sempre a chave em português; em inglês muda só o que se lê no texto.
+const cap=k=>k[0].toUpperCase()+k.slice(1),KEYS=[...new Set(Object.values(TPL.pt).flat().flatMap(x=>[...x.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1])))];
+const enK=k=>(EN[cap(k)]||k).toLowerCase(),ptK=Object.fromEntries(KEYS.map(k=>[enK(k),k])),hold=k=>'['+(ml==='en'&&KEYS.includes(k)?enK(k):k)+']';
 function people(){
   const p=toB(),a=p?of(p.id):[],seen=new Set(),to=[];let none=0,ex=0;
   for(const t of a){const e=(t.email||'').trim();if(!okMail(e)){none++;continue}if(fake(e)){ex++;continue}if(off.has(t.id)||seen.has(e.toLowerCase()))continue;seen.add(e.toLowerCase());to.push(e)}
@@ -1117,15 +1127,16 @@ function mails(){
 // ---- Campos do email: cada [campo] do texto tem um input por cima, e o texto acompanha o que lá se escreve.
 // marks guarda onde está cada campo (f: a = assunto, c = corpo), para continuar certo mesmo que o texto seja editado à mão.
 const box={a:$('e-assunto'),c:$('e-corpo')},prev={a:'',c:''};
-let marks=[],vals={},ml='pt',fkey='';
-const kind=k=>{const n=norm(k),d=/\bdata\b/.test(n),h=/\bhoras?\b/.test(n);return n==='predio'?'predio':n==='ordem de trabalhos'?'lista':n==='agua ou luz'?'corte':/^mes\b/.test(n)?'mes':d&&!h?'date':h&&!d?'time':'text'};
+let marks=[],vals={},ml='pt',fkey='',src=null;
+const kind=k=>{const n=norm(k),d=/\b(data|date)\b/.test(n),h=/\b(horas?|time)\b/.test(n);return n==='predio'?'predio':n==='ordem de trabalhos'?'lista':n==='agua ou luz'?'corte':/^mes\b|\bmonth$/.test(n)?'mes':d&&!h?'date':h&&!d?'time':'text'};
 function say(k){
-  const v=String(vals[k]||'').replace(/[\[\]]/g,'').trim();if(!v)return'['+k+']';
+  const v=String(vals[k]||'').replace(/[\[\]]/g,'').trim();if(!v)return hold(k);
   const t=kind(k),loc=ml==='en'?'en-GB':'pt-PT',dt=o=>new Date(v+(t==='mes'?'-01':'')+'T12:00').toLocaleDateString(loc,o);
+  if(t==='corte'&&ml==='en')return{'água':'water',luz:'power','água e luz':'water and power'}[v]||v;
   return t==='date'?dt({day:'numeric',month:'long',year:'numeric'}):t==='mes'?dt({month:'long',year:'numeric'}):t==='lista'?[...v.split('\n').map(x=>x.replace(/^\s*(\d+[.)]|[-•])\s*/,'').trim()).filter(x=>x&&norm(x)!=='outros assuntos'),ml==='en'?'Any other business':'Outros assuntos'].map((x,i)=>i+1+'. '+x).join('\n'):v;
 }
 function scan(){
-  for(const f in box)for(const m of box[f].value.matchAll(/\[([^\[\]\n]{1,60})\]/g)){const s=m.index,e=s+m[0].length;if(m[1].trim()&&!marks.some(x=>x.f===f&&x.s<e&&x.e>s))marks.push({f,k:m[1].trim().toLowerCase(),s,e})}
+  for(const f in box)for(const m of box[f].value.matchAll(/\[([^\[\]\n]{1,60})\]/g)){const s=m.index,e=s+m[0].length;if(m[1].trim()&&!marks.some(x=>x.f===f&&x.s<e&&x.e>s)){const k=m[1].trim().toLowerCase();marks.push({f,k:ptK[k]||k,s,e})}}
 }
 function put(k){
   const t=say(k);
@@ -1135,11 +1146,12 @@ function put(k){
 }
 // O texto foi editado à mão: desloca os campos que vêm a seguir e larga os que foram alterados.
 function typed(f){
+  src=null;if(!prev.a&&!prev.c)ml=lang; // texto escrito à mão: já não muda sozinho com o idioma
   const a=prev[f],b=box[f].value,n=Math.min(a.length,b.length);let p=0,q=0;
   while(p<n&&a[p]===b[p])p++;while(q<n-p&&a[a.length-1-q]===b[b.length-1-q])q++;
   const end=a.length-q,d=b.length-a.length;
   marks=marks.filter(m=>m.f!==f||m.e<=p||m.s>=end);for(const m of marks)if(m.f===f&&m.s>=end&&m.e>p){m.s+=d;m.e+=d}
-  prev[f]=b;scan();fields();
+  prev[f]=b;scan();fields();tongue();
 }
 const months=()=>Array.from({length:15},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+i-2);return[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),d.toLocaleDateString(lang==='en'?'en-GB':'pt-PT',{month:'long',year:'numeric'})]});
 function fields(){
@@ -1149,7 +1161,7 @@ function fields(){
   const opt=(o,v)=>`<option value="">${T('Escolher')}</option>`+o.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('');
   $('e-campos').querySelectorAll('label').forEach(x=>x.remove());
   $('e-campos').insertAdjacentHTML('beforeend',ks.map(k=>{
-    const t=kind(k),v=vals[k]||'',at=`data-k="${esc(k)}"`,n=T(k[0].toUpperCase()+k.slice(1));
+    const t=kind(k),v=vals[k]||'',at=`data-k="${esc(k)}"`,n=T(cap(k));
     const c=t==='lista'?`<textarea ${at} rows="3" maxlength="2000">${esc(v)}</textarea><small>${T('Um ponto por linha. “Outros assuntos” é acrescentado no fim.')}</small>`
      :t==='mes'?`<select ${at}>${opt(months(),v)}</select>`
      :t==='corte'?`<select ${at}>${opt([['água',L('Água','Water')],['luz',L('Luz','Power')],['água e luz',L('Água e luz','Water and power')]],v)}</select>`
@@ -1161,22 +1173,50 @@ $('e-campos').addEventListener('input',e=>{const k=e.target.dataset.k;if(k===und
 const auto=()=>{const p=toB();if(p)for(const k of new Set(marks.map(m=>m.k)))if(kind(k)==='predio'&&vals[k]!==p.nome){vals[k]=p.nome;put(k)}};
 // Devolve o que falta ou está errado nos campos: [mensagem, campo].
 function check2(all_){
-  const has=k=>marks.some(m=>m.k===k),v=k=>has(k)?vals[k]||'':'',miss=marks.find(m=>say(m.k)==='['+m.k+']');
-  if(all_&&miss)return[L('Falta preencher: ','Still to fill in: ')+T(miss.k[0].toUpperCase()+miss.k.slice(1)),miss.k];
+  const has=k=>marks.some(m=>m.k===k),v=k=>has(k)?vals[k]||'':'',miss=marks.find(m=>say(m.k)===hold(m.k));
+  if(all_&&miss)return[L('Falta preencher: ','Still to fill in: ')+T(cap(miss.k)),miss.k];
   const di=v('data de início'),df=v('data de fim'),hi=v('hora de início'),hf=v('hora de fim'),d1=v('data da assembleia'),d2=v('data da 2.ª convocatória'),h1=v('hora da assembleia'),h2=v('hora da 2.ª convocatória');
   if(di&&df&&df<di)return['A data de fim é anterior à data de início.','data de fim'];
   if(hi&&hf&&hf<=hi)return['A hora de fim tem de ser depois da hora de início.','hora de fim'];
   if(d1&&d2&&(d2<d1||d2===d1&&h1&&h2&&h2<=h1))return['A 2.ª convocatória tem de ser depois da primeira.',d2<d1?'data da 2.ª convocatória':'hora da 2.ª convocatória'];
 }
-const DK='condominios.rascunho',state=()=>({a:box.a.value,c:box.c.value,m:marks.map(m=>({...m})),v:{...vals},l:ml});
+const DK='condominios.rascunho',state=()=>({a:box.a.value,c:box.c.value,m:marks.map(m=>({...m})),v:{...vals},l:ml,s:src});
 const draft=()=>{try{localStorage.setItem(DK,JSON.stringify(state()))}catch(e){}};
-function load(d){box.a.value=prev.a=d.a||'';box.c.value=prev.c=d.c||'';marks=(d.m||[]).filter(m=>box[m.f]&&m.e<=box[m.f].value.length);vals=d.v||{};ml=d.l||'pt';scan();auto();fkey='';fields()}
+function load(d){box.a.value=prev.a=d.a||'';box.c.value=prev.c=d.c||'';marks=(d.m||[]).filter(m=>box[m.f]&&m.e<=box[m.f].value.length);vals=d.v||{};ml=d.l||'pt';src=d.s||null;scan();auto();fkey='';fields();tongue()}
 try{let d=JSON.parse(localStorage.getItem(DK)||'{}');if(Array.isArray(d))d={a:d[0],c:d[1]};load(d)}catch(e){}
-function fill(a,c,l){
-  const old=state();load({a,c,v:{},l});draft();emsg();info();if(old.a||old.c)toast('Texto preenchido.',()=>{load(old);draft();info()});
+function fill(a,c,l,o={}){
+  const old=state();load({a,c,v:o.v||{},l,s:o.src});for(const k of new Set(marks.map(m=>m.k)))put(k);
+  draft();emsg();info();if(!o.quiet&&(old.a||old.c))toast('Texto preenchido.',()=>{load(old);draft();info()});
 }
 const bye=l=>(l==='en'?'\n\nKind regards,\n':'\n\nCom os melhores cumprimentos,\n')+(conf.assinatura||(l==='en'?'The management':'A Administração'));
-$('e-modelo').onchange=()=>{const t=TPL[$('e-modelo').value];if(!t)return;fill(t[0],t[1]+bye());$('e-modelo').value=''};
+// Constrói o texto de um modelo ou de um lembrete no idioma pedido: [assunto, corpo], ou null se já não for possível.
+function build(x,l){
+  if(x.t==='modelo'){const t=TPL[l][x.id];return t&&[t[0],t[1]+bye(l)]}
+  const t=ten.find(y=>y.id===x.id),p=t&&all.find(y=>y.id===t.predioId),g=t&&ledger(t.id);if(!p||!g?.debt)return null;
+  const en=l==='en',many=t.fracoes.length>1,u=fl(t,en?'and':'e'),e2=c=>new Intl.NumberFormat(en?'en-GB':'pt-PT',{style:'currency',currency:'EUR'}).format(c/100),li=g.late.map(c=>`- ${cname(c,l)}: ${e2(c.valor-c.pago)}`).join('\n');
+  return en?[`Reminder: amount owed, ${many?'units':'unit'} ${u}`,`Dear ${t.nome},\n\nAccording to our records, ${e2(g.debt)} is still to be paid for ${many?'units':'unit'} ${u} at ${p.nome}:\n\n${li}\n\nPlease settle this amount as soon as possible. If you have already paid, please ignore this notice or send us the proof of payment.`+bye(l)]
+   :[`Lembrete: valor em dívida, ${many?'frações':'fração'} ${u}`,`Caro(a) ${t.nome},\n\nSegundo os nossos registos, está por pagar o valor de ${e2(g.debt)}, relativo ${many?'às frações':'à fração'} ${u} do condomínio ${p.nome}:\n\n${li}\n\nAgradecemos a regularização assim que possível. Se já fez o pagamento, ignore este aviso ou envie-nos o comprovativo.`+bye(l)];
+}
+// Ao mudar o idioma do site, o texto que veio de um modelo ou lembrete muda também e os campos preenchidos mantêm-se.
+function relang(){if(src&&ml!==lang){const b=build(src,lang);if(b)fill(b[0],b[1],lang,{src,v:{...vals},quiet:1})}tongue()}
+// Texto escrito à mão ou pelo Claude não muda sozinho: avisa e, no Claude, oferece a tradução.
+function tongue(){
+  const on=ml!==lang&&!!(box.a.value.trim()||box.c.value.trim());$('e-lang').hidden=!on;if(!on)return;const ai=!!window.claude?.use;$('e-trad').hidden=!ai;
+  $('e-lt').textContent=L('Este texto está em inglês.','This text is in Portuguese.')+(ai?'':L(' Para o teres em português, escolhe outra vez o modelo.',' To get it in English, choose the template again.'));
+  if(!$('e-trad').disabled)$('e-trad').textContent=T('Traduzir para português');
+}
+$('e-trad').onclick=async()=>{
+  const b=$('e-trad'),to=lang,raw=f=>marks.filter(m=>m.f===f).sort((x,y)=>y.s-x.s).reduce((v,m)=>v.slice(0,m.s)+'['+m.k+']'+v.slice(m.e),box[f].value),v={...vals};
+  b.disabled=true;b.textContent=T('A traduzir…');emsg();
+  try{
+    const ai=await window.claude.use('sample');if(!ai)throw 0;
+    const o=await ai.json(`Traduz este email para ${to==='en'?'inglês britânico':'português de Portugal'}. Mantém o sentido, o tom, os parágrafos, os nomes e os valores. O que estiver entre parênteses retos fica exatamente igual, sem traduzir. Responde só com JSON: {"assunto":"...","mensagem":"..."}\n${JSON.stringify({assunto:raw('a'),mensagem:raw('c')})}`);
+    if(typeof o?.assunto!=='string'||typeof o?.mensagem!=='string')throw 0;
+    fill(o.assunto,o.mensagem,to,{v});
+  }catch(x){emsg('Não foi possível traduzir o texto. Tenta de novo.')}
+  b.disabled=false;tongue();
+};
+$('e-modelo').onchange=()=>{const id=$('e-modelo').value;if(!id)return;const x={t:'modelo',id},b=build(x,lang);fill(b[0],b[1],lang,{src:x});$('e-modelo').value=''};
 $('e-para').onchange=()=>{off.clear();listKey='';emsg();mails();draft()};
 $('e-lista').onchange=e=>{const i=e.target.dataset.t;if(e.target.checked)off.delete(i);else off.add(i);info()};
 for(const f in box)box[f].oninput=()=>{typed(f);draft();emsg();info()};
@@ -1205,9 +1245,9 @@ $('e-gerar').onclick=async()=>{
   const b=$('e-gerar');b.disabled=true;b.textContent=T('A escrever…');emsg();
   try{
     const ai=await window.claude.use('sample');if(!ai)throw 0;
-    const o=await ai.json(`Escreve um email de um administrador de condomínio para os proprietários das frações, em português de Portugal, claro, cordial e curto. ${lang==='en'?'Se o pedido estiver em inglês, escreve o email em inglês. ':''}Usa só os factos do pedido; onde faltar um dado essencial põe um campo entre parênteses retos com o nome do dado, como [data de início], [hora de fim] ou [local], um dado por campo e nunca data e hora juntas. Não inventes datas, valores nem nomes. Não incluas despedida nem assinatura.\nPrédio: ${toB()?.nome||'não indicado'}\nPedido: ${q}\nResponde só com JSON: {"assunto":"...","mensagem":"...","lingua":"pt ou en"}`);
+    const o=await ai.json(`Escreve um email de um administrador de condomínio para os proprietários das frações, em ${lang==='en'?'inglês britânico, mesmo que o pedido esteja noutra língua':'português de Portugal, mesmo que o pedido esteja noutra língua'}, claro, cordial e curto. Usa só os factos do pedido; onde faltar um dado essencial põe um campo entre parênteses retos com o nome do dado, como ${lang==='en'?'[start date], [end time] ou [place]':'[data de início], [hora de fim] ou [local]'}, um dado por campo e nunca data e hora juntas. Não inventes datas, valores nem nomes. Não incluas despedida nem assinatura.\nPrédio: ${toB()?.nome||'não indicado'}\nPedido: ${q}\nResponde só com JSON: {"assunto":"...","mensagem":"..."}`);
     if(typeof o?.assunto!=='string'||typeof o?.mensagem!=='string')throw 0;
-    const l=o.lingua==='en'?'en':'pt';fill(o.assunto,o.mensagem.trim()+bye(l),l);
+    const l=lang;fill(o.assunto,o.mensagem.trim()+bye(l),l);
   }catch(x){emsg('Não foi possível gerar o texto. Tenta de novo.')}
   b.disabled=false;b.textContent=T('Gerar texto');
 };
@@ -1254,7 +1294,7 @@ const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informaç
 ["Emails", "Emails", [["Como envio um aviso aos proprietários?", "How do I send a notice to the owners?", "Em Emails, escolhe o prédio e, se quiseres, só alguns proprietários. Escolhe um modelo, preenche os campos e o texto completa-se sozinho. Vai em BCC, por isso ninguém vê os emails dos outros.", "In Emails, choose the building and, if you like, only some owners. Pick a template, fill in the fields and the text completes itself. It goes in BCC, so nobody sees the others' addresses.", "emails", "Abrir Emails", "Open Emails"],
 ["Porque só vejo o botão Abrir no Gmail?", "Why do I only see the Open in Gmail button?", "O envio direto e a escrita com o Claude só existem na versão aberta no Claude, com o Gmail ligado. No site público, Abrir no Gmail abre a mensagem já preenchida e és tu que a envias.", "Direct sending and writing with Claude only exist in the version opened in Claude, with Gmail connected. On the public site, Open in Gmail opens the message already filled in and you send it yourself."],
 ["Porque aparecem 0 destinatários?", "Why does it say 0 recipients?", "Os emails de demonstração não existem e são ignorados. Em Emails, em O meu email e assinatura, podes escrever emails de teste que os substituem.", "The demo addresses do not exist and are skipped. In Emails, under My email and signature, you can enter test addresses that replace them."],
-["Como envio um lembrete a quem deve?", "How do I remind someone who owes money?", "Na página do proprietário, carrega em Enviar lembrete. O email abre com o valor e as quotas em atraso, para reveres antes de enviar.", "On the owner's page, press Send reminder. The email opens with the amount and the overdue fees, for you to check before sending. It is written in Portuguese."]]],
+["Os emails saem em português ou em inglês?","Are the emails in Portuguese or English?","No idioma que tiveres escolhido em cima, à direita. Se mudares de idioma com um modelo ou lembrete aberto, o texto muda também e os dados preenchidos mantêm-se.","In the language chosen at the top right. If you switch language with a template or reminder open, the text switches too and the details you filled in stay."],["Como envio um lembrete a quem deve?", "How do I remind someone who owes money?", "Na página do proprietário, carrega em Enviar lembrete. O email abre com o valor e as quotas em atraso, para reveres antes de enviar.", "On the owner's page, press Send reminder. The email opens with the amount and the overdue fees, for you to check before sending."]]],
 ["Excel e documentos", "Excel and documents", [["Como importo prédios de um Excel?", "How do I import buildings from Excel?", "Descarrega o modelo em Documentos, preenche uma aba por prédio e uma linha por fração, e abre-o em Importar. Vês o que vai entrar antes de gravar.", "Download the template in Documents, fill in one sheet per building and one row per unit, and open it in Import. You see what will be added before saving.", "documentos", "Abrir Documentos", "Open Documents"],
 ["Se importar o mesmo ficheiro duas vezes, fica tudo repetido?", "If I import the same file twice, is everything duplicated?", "Não. Os prédios e proprietários que já existem são atualizados. A importação nunca apaga ninguém: se uma fração mudou de dono, corrige-a à mão.", "No. Buildings and owners that already exist are updated. Importing never deletes anyone: if a unit changed hands, correct it by hand."]]],
 ["Dados e definições", "Data and settings", [["Os meus dados ficam guardados?", "Is my data saved?", "@DEMO", "@DEMO"],
@@ -1312,7 +1352,7 @@ function setLang(l){
   for(const[f,k]of fixed)f(T(k));
   for(const x of['pt','en'])$('l-'+x).setAttribute('aria-pressed',x===l);
   $('toast').hidden=true;$('dstat').textContent='';ierr();emsg();if(!$('e-gerar').disabled)$('e-gerar').textContent=T('Gerar texto');if(failed)$('fail').textContent=T(failed);
-  help();if(loaded>1)draw();if(plan)showPlan();
+  help();if(loaded>1)draw();relang();if(plan)showPlan();
 }
 for(const x of['pt','en'])$('l-'+x).onclick=()=>{try{localStorage.setItem('condominios.idioma',x)}catch(e){}setLang(x)};
 const sys=matchMedia('(prefers-color-scheme:dark)'),root=document.documentElement;
