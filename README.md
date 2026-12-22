@@ -4,8 +4,9 @@ Aplicação web para gerir os prédios a cargo de um administrador de condomíni
 
 ## O que já faz
 
-- Página inicial com quadrados que levam a cada menu, ao clicar em **Gestão de Condomínios**
-- Português e inglês, e modo noturno; a escolha fica guardada no navegador
+- Página inicial com resumo de dívidas e mandatos e quadrados que levam a cada menu, ao clicar em **Gestão de Condomínios**
+- Português e inglês, modo escuro e três tamanhos de letra; a escolha fica guardada no navegador
+- Pode ser instalada no telemóvel ou computador, com ícone próprio
 - Menu **Prédios** com a lista de todos os prédios a cargo
 - Adicionar, editar e remover prédios (com opção de anular)
 - Pesquisa, filtro por localidade e ordenação
@@ -37,3 +38,5 @@ Para guardar dados a sério, muda `const DEMO=true` para `false` em `index.html`
 `vendor/exceljs.min.js`: [ExcelJS](https://github.com/exceljs/exceljs) 4.4.0, licença MIT. Só é carregada ao importar.
 
 `vendor/pdf-lib.min.js`: [pdf-lib](https://github.com/Hopding/pdf-lib) 1.17.1, licença MIT. Só é carregada ao gerar um recibo.
+
+`vendor/geist-*.woff2`: tipo de letra [Geist](https://github.com/vercel/geist-font), licença SIL Open Font License 1.1.

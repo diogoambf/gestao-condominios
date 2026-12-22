@@ -4,80 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão de condomínios</title>
-<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, proprietários e fim de mandato. Cada prédio tem a sua lista de proprietários, cada proprietário tem uma página com saldo, próximo pagamento, movimentos e recibos em PDF, o menu Importar cria prédios e proprietários a partir de um Excel o menu Emails serve para escrever e enviar avisos aos proprietários, a página Q&A explica o que se pode fazer e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, proprietários e fim de mandato. Cada prédio tem a sua lista de proprietários, cada proprietário tem uma página com saldo, próximo pagamento, movimentos e recibos em PDF, o menu Importar cria prédios e proprietários a partir de um Excel o menu Emails serve para escrever e enviar avisos aos proprietários, a página Q&A explica o que se pode fazer e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo escuro e três tamanhos de letra. Aspeto minimalista, branco com azul-escuro e letra grande. Também: condominium or building manager, property portfolio list.">
+<link rel="preload" href="vendor/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<meta name="theme-color" content="#1b46c4">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#66666e,#a5a5ae);--line:light-dark(#e9e9ec,#2a2a2e);--fill:light-dark(#f5f5f6,#1c1c1f);--act:light-dark(#2456e6,#8fabff);--warn:light-dark(#a84300,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414);--bad:light-dark(#c41c1c,#ff8f8f);--badbg:light-dark(#fdeceb,#3a1b1d);--ok:light-dark(#15704a,#7fdcae);--okbg:light-dark(#e6f4ec,#17352a)}
+@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(vendor/geist-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(vendor/geist-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html[data-letra="2"]{font-size:112.5%}html[data-letra="3"]{font-size:128%}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#45454d,#bdbdc7);--line:light-dark(#dcdce1,#34343a);--edge:light-dark(#82828d,#7b7b87);--fill:light-dark(#f4f4f6,#1c1c1f);--act:light-dark(#1b46c4,#a3baff);--warn:light-dark(#7d3200,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414);--bad:light-dark(#9c1212,#ffa3a3);--badbg:light-dark(#fdeceb,#3a1b1d);--ok:light-dark(#0b5536,#8be3b8);--okbg:light-dark(#e6f4ec,#17352a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
 h1,h2{line-height:1.15;margin:0;font-weight:600;letter-spacing:-.02em}
-h1{font-size:34px}h2{font-size:22px}p{margin:0}
+h1{font-size:2.25rem}h2{font-size:1.5rem}p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--fill);cursor:pointer;font-weight:500;transition:opacity .15s}
+button{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--fill);cursor:pointer;font-weight:550;transition:opacity .15s}
 button:hover{opacity:.8}
-button.main{background:var(--ink);color:var(--bg)}
+button.main{background:var(--act);color:var(--bg)}
 button:disabled{opacity:.4;cursor:default}
-input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border:1px solid transparent;border-radius:12px;background:var(--fill)}
+button.main,button.danger{border-color:transparent}button.danger{background:var(--bad);color:var(--bg)}
+input,select,textarea{width:100%;min-height:50px;padding:10px 14px;border:1.5px solid var(--edge);border-radius:12px;background:var(--bg)}
+input:hover,select:hover,textarea:hover{border-color:var(--ink)}
 input::placeholder{color:var(--soft)}
-:focus-visible{outline:2px solid var(--act);outline-offset:1px}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{const m=localStorage.getItem('condominios.modo');if(m==='dark'||m==='light')document.documentElement.dataset.mode=m}catch(e){}</script>
+<script>try{const m=localStorage.getItem('condominios.modo');if(m==='dark'||m==='light')document.documentElement.dataset.mode=m;const z=localStorage.getItem('condominios.letra');if(z==='2'||z==='3')document.documentElement.dataset.letra=z}catch(e){}</script>
 </head>
 <body>
 <style>
 header{border-bottom:1px solid var(--line)}
-.wrap{max-width:960px;margin:auto;padding-inline:clamp(16px,4vw,32px)}
-header .wrap{display:flex;align-items:center;gap:24px;height:68px}
-#demo-n{background:var(--fill);color:var(--soft);font-size:14px;text-align:center;padding:9px 16px}
-.brand{display:flex;align-items:center;gap:11px;min-height:44px;color:inherit;text-decoration:none;font-size:18px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-.brand svg{flex:none;width:34px;height:34px;padding:7px;border-radius:10px;background:var(--act);color:var(--bg)}
-nav{height:100%;display:flex;gap:22px;padding-left:24px;position:relative}
-nav::before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:1px;background:var(--line)}
-nav a{display:flex;align-items:center;height:100%;text-decoration:none;color:var(--soft)}
+.wrap{max-width:1140px;margin:auto;padding-inline:clamp(16px,4vw,32px)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-top:12px}
+#demo-n{background:var(--fill);color:var(--soft);font-size:1rem;text-align:center;padding:9px 16px}
+.brand{display:flex;align-items:center;gap:12px;min-height:48px;color:inherit;text-decoration:none;font-size:1.375rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.brand svg{flex:none;width:42px;height:42px;padding:9px;border-radius:12px;background:var(--act);color:var(--bg)}
+nav{order:3;width:100%;display:flex;gap:6px}
+nav a{display:flex;align-items:center;gap:9px;min-height:54px;padding:0 14px;text-decoration:none;color:var(--soft);font-weight:500;border-bottom:3px solid transparent}
+nav a:first-child{margin-left:-14px}
+nav svg{flex:none;width:1.35em;height:1.35em}
 nav a:hover{color:var(--ink)}
-nav a[aria-current]{color:var(--ink);font-weight:500;box-shadow:inset 0 -2px var(--ink)}
-.prefs{margin-left:auto;display:flex;align-items:center;gap:8px}
-.lang{display:flex;background:var(--fill);border-radius:12px;padding:3px}
-.lang button{min-height:38px;min-width:40px;padding:0 8px;border-radius:9px;background:none;font-size:14px;color:var(--soft)}
-.lang button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600}
-#mode{width:44px;padding:0;display:grid;place-items:center}
-#mode svg{width:20px;height:20px}#mode .sun,#mode[aria-pressed=true] .moon{display:none}#mode[aria-pressed=true] .sun{display:block}
+nav a[aria-current]{color:var(--act);font-weight:650;border-color:var(--act)}
+.prefs{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lang{display:flex;background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:3px}
+.lang button{min-height:44px;min-width:44px;padding:0 8px;border:0;border-radius:9px;background:none;font-size:1rem;color:var(--soft)}
+.lang button[aria-pressed=true]{background:var(--act);color:var(--bg);font-weight:650}
+#z-1{font-size:1rem}#z-2{font-size:1.25rem}#z-3{font-size:1.5rem}
+#mode{display:flex;align-items:center;gap:8px;min-height:52px;font-size:1rem}
+#mode svg{width:20px;height:20px}#mode i{font-style:normal}#mode .sun,#mode[aria-pressed=true] .moon{display:none}#mode[aria-pressed=true] .sun{display:block}
+@media(max-width:700px){header .wrap{padding-bottom:12px}.brand{font-size:1.25rem}.prefs{margin:0;width:100%;gap:6px;justify-content:space-between}.lang button{min-width:36px;padding:0 5px}#mode{padding:0 10px;gap:6px}#mode-t i{display:none}#mode-t{text-transform:capitalize}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;justify-content:space-around;background:var(--bg);border-top:1px solid var(--edge);padding:0 4px env(safe-area-inset-bottom,0px)}
+nav a,nav a:first-child{flex-direction:column;justify-content:center;gap:2px;margin:0;padding:6px 4px;min-height:64px;font-size:min(.95rem,4vw);letter-spacing:-.01em;border:0;border-top:3px solid transparent}nav svg{width:26px;height:26px}
+main{padding-bottom:120px!important}#toast{bottom:88px!important}}
 #v-inicio h1{padding-block:44px 28px}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.home{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+#resumo{display:grid;gap:26px}#resumo h2{font-size:1.25rem;margin-bottom:6px}
+#resumo .card{padding:22px 24px}#resumo .card[data-s=bad]{background:var(--badbg)}#resumo .card[data-s=bad]>h2,#resumo .card[data-s=bad]>strong{color:var(--bad)}#resumo .card[data-s=ok]{background:var(--okbg)}#resumo .card[data-s=ok]>strong{color:var(--ok);font-size:1.75rem}
+.lnk{display:flex;justify-content:space-between;align-items:center;gap:4px 16px;padding:12px 0;min-height:56px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.lnk:hover b{text-decoration:underline}.lnk b{font-weight:600}.lnk>span:last-child{flex:none;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{display:block;color:inherit;text-decoration:none;padding:8px 0}.bar span{display:flex;justify-content:space-between;gap:12px}.bar i{display:block;height:10px;margin-top:5px;border-radius:5px;background:var(--bad)}.bar:hover b{text-decoration:underline}.bar b{font-weight:550}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .tiles a{aspect-ratio:1;display:flex;flex-direction:column;padding:22px;border-radius:22px;background:var(--fill);color:inherit;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
 .tiles svg{width:30px;height:30px;margin-bottom:auto;color:var(--act)}
-.tiles b{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.tiles b{font-size:1.375rem;font-weight:600;letter-spacing:-.02em;line-height:1.2}
 .tiles small{margin-top:3px;line-height:1.35}
 @media(hover:hover){.tiles a:hover{transform:scale(1.05);background:light-dark(#fff,#26262b);box-shadow:0 14px 36px light-dark(#18181b22,#0009)}}
 .tiles a:focus-visible{transform:scale(1.05)}.tiles a:active{transform:scale(.98)}
-@media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.tiles{gap:12px}.tiles a{padding:16px;border-radius:18px}.tiles b{font-size:18px}}
-@media(max-width:700px){header .wrap{flex-wrap:wrap;height:auto;gap:0 12px;padding-block:10px 0}.brand{font-size:16px;gap:9px;flex:1;white-space:normal;line-height:1.15}nav{order:3;width:100%;height:46px;padding:0}nav::before{display:none}}
-@media(max-width:480px){nav{gap:clamp(9px,3.2vw,18px);font-size:14px}}
+@media(max-width:860px){.home{grid-template-columns:minmax(0,1fr)}.tiles a{aspect-ratio:auto;min-height:9.500rem}}
+@media(max-width:480px){.tiles{gap:12px}.tiles a{padding:16px;border-radius:18px}.tiles b{font-size:1.25rem}}
 .head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:44px 28px}
 .head p{color:var(--soft);margin-top:4px}
 main{padding-bottom:100px}
-@media(max-width:600px){.head{padding-block:28px 20px}h1{font-size:30px}}
+@media(max-width:600px){.head{padding-block:28px 20px}h1{font-size:2rem}}
 </style>
 <header><div class="wrap">
 <a class="brand" href="#inicio"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 18V3.5h8V18M11 8h6v10M1.5 18h17M6 7h2M6 10.5h2M6 14h2M14 11.5v0M14 14.5v0"/></svg><span>Gestão de Condomínios</span></a>
-<nav aria-label="Menu principal"><a href="#predios">Prédios</a><a href="#importar">Importar</a><a href="#emails">Emails</a><a href="#documentos">Documentos</a><a href="#ajuda">Q&amp;A</a></nav>
-<div class="prefs"><div class="lang" role="group" aria-label="Idioma"><button id="l-pt" lang="pt" aria-label="Português">PT</button><button id="l-en" lang="en" aria-label="English">EN</button></div>
-<button id="mode" aria-label="Modo noturno" title="Modo noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.8A7.2 7.2 0 0 1 8.2 3 7.2 7.2 0 1 0 17 11.8Z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></svg></button></div>
+<nav aria-label="Menu principal"><a href="#predios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 21V4h9v17M13 9h7v12M2.5 21h19M7.5 8h2M7.5 12h2M7.5 16h2M16.5 13v0M16.5 17v0"/></svg><span>Prédios</span></a><a href="#importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 16v4.5h16V16"/></svg><span>Importar</span></a><a href="#emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7"/></svg><span>Emails</span></a><a href="#documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span>Documentos</span></a><a href="#ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v0"/></svg><span>Q&amp;A</span></a></nav>
+<div class="prefs"><div class="lang" role="group" aria-label="Tamanho da letra"><button id="z-1" aria-label="Letra normal">A</button><button id="z-2" aria-label="Letra grande">A</button><button id="z-3" aria-label="Letra muito grande">A</button></div><div class="lang" role="group" aria-label="Idioma"><button id="l-pt" lang="pt" aria-label="Português">PT</button><button id="l-en" lang="en" aria-label="English">EN</button></div>
+<button id="mode" aria-pressed="false"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.8A7.2 7.2 0 0 1 8.2 3 7.2 7.2 0 1 0 17 11.8Z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></svg><span id="mode-t"><i>Modo </i>escuro</span></button></div>
 </div></header>
-<p id="demo-n" hidden>Dados de demonstração. Podes editar tudo; ao recarregar a página, volta ao início.</p>
+<p id="demo-n" hidden>Demonstração: podes editar tudo, mas ao recarregar volta ao início.</p>
 <main class="wrap">
 <div id="v-inicio" hidden><h1>Gestão de Condomínios</h1>
-<div class="tiles">
+<div class="home"><div class="tiles">
 <a href="#predios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 21V4h9v17M13 9h7v12M2.5 21h19M7.5 8h2M7.5 12h2M7.5 16h2M16.5 13v0M16.5 17v0"/></svg><b>Prédios</b><small id="home-n"></small></a>
 <a href="#emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7"/></svg><b>Emails</b><small>Avisos aos proprietários</small></a>
 <a href="#documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg><b>Documentos</b><small>Modelos para descarregar</small></a>
 <a href="#importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 16v4.5h16V16"/></svg><b>Importar</b><small>Prédios a partir de um Excel</small></a>
-</div></div>
+</div>
+<div id="resumo"></div></div></div>
 <div id="v-lista" hidden>
 <div class="head"><div><h1>Prédios</h1><p id="sum" aria-live="polite">A carregar os teus prédios…</p></div><button class="main" id="add" disabled>Adicionar prédio</button></div>
 <style>
@@ -85,22 +103,22 @@ main{padding-bottom:100px}
 .empty p{max-width:44ch;color:var(--soft)}
 .empty button:not(.main){background:none;color:var(--soft)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-.tools{display:grid;grid-template-columns:minmax(0,1fr) 180px 180px;gap:10px;padding-bottom:16px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 13rem 13rem;gap:10px;padding-bottom:16px}
 table{width:100%;border-collapse:collapse}
-th{font-size:14px;color:var(--soft);font-weight:400;text-align:left;padding:10px 16px}
+th{font-size:1rem;color:var(--soft);font-weight:400;text-align:left;padding:10px 16px}
 td{padding:16px;border-top:1px solid var(--line)}
 tbody tr{cursor:pointer}
 @media(hover:hover){tbody tr:hover td{background:var(--fill)}}
-.n{text-align:right;font-variant-numeric:tabular-nums;width:110px}
-th:last-child{width:210px;padding-left:40px}td:last-child{padding-left:40px;font-variant-numeric:tabular-nums}
-.name{border-radius:4px;padding:0;min-height:0;background:none;font-weight:600;text-align:left}
+.n{text-align:right;font-variant-numeric:tabular-nums;width:9rem}
+th:last-child{width:15rem;padding-left:40px}td:last-child{padding-left:40px;font-variant-numeric:tabular-nums}
+.name{border:0;border-radius:4px;padding:0;min-height:0;background:none;font-weight:600;text-align:left}
 .name:hover{opacity:1}
-small{display:block;font-size:14px;color:var(--soft)}
+small{display:block;font-size:1rem;color:var(--soft)}
 small.warn{width:max-content;margin-top:4px;padding:1px 9px;border-radius:99px;background:var(--warnbg)}
 .warn{color:var(--warn)}
-.note{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-size:14px;color:var(--soft);padding-top:20px;border-top:1px solid var(--line)}
+.note{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-size:1rem;color:var(--soft);padding-top:20px;border-top:1px solid var(--line)}
 @media(max-width:700px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}#q{grid-column:1/-1}
-thead{display:none}tbody tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:16px 0;border-top:1px solid var(--line)}td,td:last-child{border:0;padding:0;font-size:14px;color:var(--soft)}td:first-child{width:100%;font-size:16px;color:var(--ink)}.n{width:auto}.n::after{content:" " attr(data-u)}td small.warn{display:inline-block;margin:0 0 0 8px}@media(hover:hover){tbody tr:hover td{background:none}}}
+thead{display:none}tbody tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:16px 0;border-top:1px solid var(--line)}td,td:last-child{border:0;padding:0;font-size:1rem;color:var(--soft)}td:first-child{width:100%;font-size:1.125rem;color:var(--ink)}.n{width:auto}.n::after{content:" " attr(data-u)}td small.warn{display:inline-block;margin:0 0 0 8px}@media(hover:hover){tbody tr:hover td{background:none}}}
 </style>
 <section class="empty" id="empty" hidden><h2>Adiciona o teu primeiro prédio</h2><p>Só precisas do nome, da morada e do número de frações e pisos.</p><div class="acts"><button class="main" id="first">Adicionar prédio</button><button id="demo">Ver com exemplos</button></div></section>
 <section id="listing" hidden>
@@ -114,17 +132,18 @@ thead{display:none}tbody tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:16p
 .back{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;color:var(--soft);text-decoration:none}
 .back+.head{padding-top:8px}
 dl{display:flex;flex-wrap:wrap;gap:18px 40px;margin:0;padding:20px 24px;background:var(--fill);border-radius:16px}
-dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}dl .w{flex-basis:100%}dl .w dd{font-weight:400}
+dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}dl .w{flex-basis:100%}dl .w dd{font-weight:400}
 .sub{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:36px 0 14px}
 #tq{margin-bottom:10px}
-#trows td{overflow-wrap:anywhere}#trows td:first-child{width:90px}#tt-t th:last-child{width:150px;padding-left:16px;text-align:right}#trows td:last-child{padding-left:16px;text-align:right}
-@media(max-width:700px){#trows td:first-child{width:auto;min-width:32px;font-weight:600}#trows td:nth-child(2){flex:1;font-size:16px;color:var(--ink)}#trows td:nth-child(3){margin-left:auto}#trows td:nth-child(n+4){width:100%}#trows td:nth-child(n+3):empty{display:none}#trows tr{gap:2px 10px}#trows td:last-child{padding-left:0;text-align:left}}
+#trows td{overflow-wrap:anywhere}#trows td:first-child{width:6.5rem}#tt-t th:last-child{width:11rem;padding-left:16px;text-align:right}#trows td:last-child{padding-left:16px;text-align:right}
+@media(max-width:700px){#trows td:first-child{width:auto;min-width:32px;font-weight:600}#trows td:nth-child(2){flex:1;font-size:1.125rem;color:var(--ink)}#trows td:nth-child(3){margin-left:auto}#trows td:nth-child(n+4){width:100%}#trows td:nth-child(n+3):empty{display:none}#trows tr{gap:2px 10px}#trows td:last-child{padding-left:0;text-align:left}}
+.wi{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:6px}small.bad,small.good{font-weight:500}
 .bad{color:var(--bad);font-weight:600}.good{color:var(--ok)}
 .tbar{display:flex;gap:10px;margin-bottom:10px}.tbar #tq{margin:0}#tdebt{flex:none}#tdebt[aria-pressed=true]{background:var(--badbg);color:var(--bad)}
 .drop{display:grid;gap:8px;justify-items:center;text-align:center;padding:clamp(32px,7vw,60px) 20px;border:1.5px dashed var(--soft);border-radius:20px;cursor:pointer}
 .drop.on{background:var(--fill);border-color:var(--act)}.drop:focus-within{outline:2px solid var(--act);outline-offset:2px}
 .drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.drop span,.help{color:var(--soft)}
-.help{margin-top:18px;font-size:15px;max-width:68ch}.help a{color:var(--act)}
+.help{margin-top:18px;font-size:1rem;max-width:68ch}.help a{color:var(--act)}
 #plist{list-style:none;margin:20px 0 0;padding:0}#plist li{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line)}
 #plist b{font-weight:600}#plist div:last-child{text-align:right}
 #preview .acts{justify-content:flex-start;margin-top:18px}
@@ -145,20 +164,20 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 <style>
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
 .card{border-radius:22px;padding:24px;background:var(--fill);display:flex;flex-direction:column;gap:4px}
-.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:var(--soft)}
-.card strong{font-size:clamp(28px,5vw,40px);line-height:1.15;letter-spacing:-.03em;font-weight:650;font-variant-numeric:tabular-nums}
+.card h2{font-size:1rem;font-weight:500;letter-spacing:0;color:var(--soft)}
+.card strong{font-size:clamp(1.9rem,5vw,2.75rem);line-height:1.15;letter-spacing:-.03em;font-weight:650;font-variant-numeric:tabular-nums}
 .card .acts{margin-top:auto;padding-top:18px;justify-content:flex-start}
 #bal[data-s=bad]{background:var(--badbg)}#bal[data-s=bad] strong,#bal[data-s=bad] h2{color:var(--bad)}#bal[data-s=bad] .main{background:var(--bad);color:var(--bg)}#bal[data-s=bad] button:not(.main){background:var(--bg)}
 #bal[data-s=ok]{background:var(--okbg)}#bal[data-s=ok] strong,#bal[data-s=ok] h2{color:var(--ok)}#bal[data-s=ok] button:not(.main){background:var(--bg)}
-.year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
-.year li{border-radius:10px;padding:10px 2px;text-align:center;font-size:13px;line-height:1.3;background:var(--okbg);color:var(--ok);font-weight:500}
+.year{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.7rem,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.year li{border-radius:10px;padding:10px 2px;text-align:center;font-size:1rem;line-height:1.3;background:var(--okbg);color:var(--ok);font-weight:500}
 .year li[data-s=no]{background:var(--badbg);color:var(--bad)}.year li[data-s=part]{background:var(--warnbg);color:var(--warn)}
-.year span{display:block;font-size:13px;font-weight:400}
+.year span{display:block;font-size:1rem;font-weight:400}
 #v-proprietario dl{margin-top:16px}
-#mrows td:nth-child(1){white-space:nowrap;width:120px;color:var(--soft)}#mrows td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}#mrows td:nth-child(4){white-space:nowrap;padding-right:0;text-align:right}
-#mrows tr{cursor:default}#mrows tr:hover td{background:none}#mrows button{min-height:44px;min-width:44px;padding:0;background:none;color:var(--soft)}#mrows .rec{color:var(--act);padding:0 10px;font-size:15px}#mrows .rec svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
-#mhead th:nth-child(3){text-align:right;width:140px}#mhead th:last-child{width:170px;padding:0}#n-quota{background:var(--bg)}
-@media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}.year{grid-template-columns:repeat(6,minmax(0,1fr))}#mrows tr{display:grid;grid-template-columns:minmax(0,1fr) auto 80px;gap:0 6px;align-items:center;padding:10px 0}#mrows td,#mrows td:nth-child(1){width:auto}#mrows td:nth-child(1){grid-column:1;grid-row:2;font-size:14px}#mrows td:nth-child(2){grid-column:1;grid-row:1;font-size:16px;color:var(--ink)}#mrows td:nth-child(3){grid-column:2;grid-row:1/3;font-size:16px;color:var(--ink)}#mrows td:nth-child(3).good{color:var(--ok)}#mrows td:nth-child(4){grid-column:3;grid-row:1/3}#mrows .rec{padding:0;min-width:36px}#mrows .rec svg{margin:0}#mrows .rec span{display:none}#mrows button{min-width:40px}}
+#mrows td:nth-child(1){white-space:nowrap;width:9rem;color:var(--soft)}#mrows td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}#mrows td:nth-child(4){white-space:nowrap;padding-right:0;text-align:right}
+#mrows tr{cursor:default}#mrows tr:hover td{background:none}#mrows button{min-height:44px;padding:0 10px;border:0;background:none;font-size:1rem;color:var(--soft);text-decoration:underline;text-underline-offset:3px}#mrows .rec{color:var(--act)}#mrows .rec svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
+#mhead th:nth-child(3){text-align:right;width:9rem}#mhead th:last-child{width:15rem;padding:0}#n-quota{background:var(--bg)}#bal[data-s=ok] .main{background:var(--ok)}
+@media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}#mrows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:10px 0}#mrows td,#mrows td:nth-child(1){width:auto}#mrows td:nth-child(1){grid-column:1;grid-row:2;font-size:1rem}#mrows td:nth-child(2){grid-column:1;grid-row:1;font-size:1.125rem;color:var(--ink)}#mrows td:nth-child(3){grid-column:2;grid-row:1/3;font-size:1.125rem;color:var(--ink)}#mrows td:nth-child(3).good{color:var(--ok)}#mrows td:nth-child(4){grid-column:1/-1;grid-row:3;text-align:left}#mrows td:nth-child(4):empty{display:none}#mrows button{padding:0 18px 0 0}}
 </style>
 <a class="back" id="iback" href="#predios"></a>
 <div class="head"><div><h1 id="in"></h1><p id="ia"></p></div><button id="iedit">Editar proprietário</button></div>
@@ -176,23 +195,23 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 </div>
 <div id="v-emails" hidden>
 <style>
-#ef{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:680px}
+#ef{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:46rem}
 #e-corpo{min-height:260px;field-sizing:content;max-height:70vh;resize:vertical;line-height:1.55}
 .ai{grid-column:1/-1;background:var(--fill);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
-.ai input{background:var(--bg)}.ai button{background:var(--act);color:var(--bg);min-height:46px}
+.ai button{background:var(--act);color:var(--bg);min-height:46px}
 #ef small{font-weight:400}
 #e-campos{grid-column:1/-1;margin:0;padding:18px;border:1.5px solid var(--act);border-radius:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #e-campos p{grid-column:1/-1;font-weight:600}#e-campos .bad{outline:2px solid var(--warn)}
 @media(max-width:380px){#e-campos{grid-template-columns:minmax(0,1fr)}}
 #e-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;max-height:260px;overflow:auto;padding:4px 2px}
-#e-lista label{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:400;font-size:15px}
+#e-lista label{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:400;font-size:1rem}
 #e-lista input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--act)}
 #ef .acts{position:static;margin:0;padding:0;justify-content:flex-start}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--fill);color:inherit;text-decoration:none;font-weight:500}
 #e-msg{grid-column:1/-1}#e-msg:empty{display:none}#e-msg.ok{color:var(--act)}
 #hist{list-style:none;margin:0;padding:0}#hist li{border-top:1px solid var(--line);padding:6px 0}
 #hist summary{color:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:8px 0}#hist summary::after{display:none}
-#hist summary small{grid-column:1/-1}#hist time{font-size:14px;color:var(--soft);font-weight:400}
+#hist summary small{grid-column:1/-1}#hist time{font-size:1rem;color:var(--soft);font-weight:400}
 #hist pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;padding:16px;background:var(--fill);border-radius:12px}
 @media(max-width:480px){.ai{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -215,7 +234,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 <div id="v-ajuda" hidden>
 <style>
 #a-q{margin-bottom:8px}
-#a-l h2{font-size:18px;padding:30px 0 8px}
+#a-l h2{font-size:1.25rem;padding:30px 0 8px}
 #a-l details{border-top:1px solid var(--line)}
 #a-l summary{color:inherit;justify-content:space-between;gap:16px;padding:14px 0;font-weight:500;line-height:1.35}
 #a-l summary::after{color:var(--soft);font-weight:400;flex:none}
@@ -251,21 +270,21 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 <p class="warn" id="fail" role="alert" hidden style="padding-top:28px"></p>
 </main>
 <style>
-dialog{scroll-padding-bottom:140px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:clamp(20px,5vw,32px);background:var(--bg);color:var(--ink);overflow:auto;box-shadow:0 24px 80px #0004}
+dialog{scroll-padding-bottom:140px;width:min(40rem,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:clamp(20px,5vw,32px);background:var(--bg);color:var(--ink);overflow:auto;box-shadow:0 24px 80px #0004}
 dialog::backdrop{background:#0006}
 form,.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 form{margin-top:22px}.more{padding-top:16px}
-form label{display:grid;gap:6px;font-size:14px;font-weight:500;align-content:start}
+form label{display:grid;gap:6px;font-size:1rem;font-weight:500;align-content:start}
 .w{grid-column:1/-1}
 summary{cursor:pointer;color:var(--act);font-weight:500;min-height:44px;display:flex;align-items:center;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";margin-left:8px;font-size:20px;line-height:1}details[open] summary::after{content:"−"}
-.lb{font-size:14px;font-weight:500;margin-bottom:6px}
-.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.45fr) minmax(0,.95fr) 24px;gap:7px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
-.fr input,.fr select{padding:10px}.fr button{padding:0;background:none;color:var(--soft)}
-#t_mais{background:none;color:var(--act);padding:0;min-height:40px}
-@media(max-width:480px){.fr{grid-template-columns:repeat(2,minmax(0,1fr))}.fr button{grid-column:1/-1;min-height:36px}}
-#o_lista{width:100%;font-size:15px}#o_lista td{padding:9px 0}#o_lista td+td{text-align:right;white-space:nowrap;padding-left:14px;font-variant-numeric:tabular-nums}#o_lista tr{cursor:default;display:table-row}#o_lista tr:hover td{background:none}#o_lista td:first-child{width:auto;color:var(--ink)}
+summary::after{content:"+";margin-left:8px;font-size:1.375rem;line-height:1}details[open] summary::after{content:"−"}
+.lb{font-size:1rem;font-weight:500;margin-bottom:6px}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.5fr) minmax(0,1fr);gap:8px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.fr input,.fr select{padding:10px}.fr button{grid-column:1/-1;justify-self:start;min-height:40px;padding:0;border:0;background:none;color:var(--bad);font-size:1rem}.fr>span{display:none}
+#t_mais,form .acts .del,#toast button{border:0}#t_mais{background:none;color:var(--act);padding:0;min-height:40px}
+@media(max-width:560px){.fr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#o_lista{width:100%;font-size:1rem}#o_lista td{padding:9px 0}#o_lista td+td{text-align:right;white-space:nowrap;padding-left:14px;font-variant-numeric:tabular-nums}#o_lista tr{cursor:default;display:table-row}#o_lista tr:hover td{background:none}#o_lista td:first-child{width:auto;color:var(--ink)}
 .msg{width:100%}.msg:empty{display:none}
 form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bottom:calc(-1*clamp(20px,5vw,32px));background:var(--bg);padding-block:14px clamp(20px,5vw,32px);margin-bottom:calc(-1*clamp(20px,5vw,32px))}.del{margin-right:auto;background:none;padding-left:0;color:var(--warn)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 20px;display:flex;gap:16px;align-items:center;min-height:52px}
@@ -323,6 +342,7 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 <div class="w" style="max-height:260px;overflow:auto"><table id="o_lista"></table></div>
 <div class="acts"><p id="omsg2" class="msg warn" role="alert"></p><button type="button" id="ocancel">Cancelar</button><button class="main" id="osave">Aplicar quotas</button></div>
 </form></dialog>
+<dialog id="cdlg" aria-labelledby="cdt" aria-describedby="cdx" style="width:min(30rem,calc(100vw - 24px))"><h2 id="cdt"></h2><p id="cdx" style="margin:12px 0 22px;color:var(--soft)"></p><div class="acts" style="justify-content:flex-end;margin:0"><button type="button" id="c-no">Cancelar</button><button type="button" id="c-ok"></button></div></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Anular</button></div>
 <script>
 {
@@ -331,7 +351,10 @@ const EN={
 "Gestão de Condomínios": "Condominium Management",
 "Menu principal": "Main menu",
 "Idioma": "Language",
-"Modo noturno": "Night mode",
+"Tamanho da letra": "Text size",
+"Letra normal": "Normal text",
+"Letra grande": "Large text",
+"Letra muito grande": "Very large text",
 "Prédios": "Buildings",
 "← Prédios": "← Buildings",
 "Importar": "Import",
@@ -451,7 +474,7 @@ const EN={
 "Pagamentos fictícios criados.": "Fictional payments created.",
 "Pagamentos fictícios removidos.": "Fictional payments removed.",
 "Não foi possível concluir. Tenta de novo.": "Could not finish. Try again.",
-"Dados de demonstração. Podes editar tudo; ao recarregar a página, volta ao início.": "Demo data. You can edit everything; reloading the page puts it back.",
+"Demonstração: podes editar tudo, mas ao recarregar volta ao início.": "Demo: you can edit everything, but reloading puts it back.",
 "Emails de teste": "Test emails",
 "Substituem os emails fictícios dos proprietários de demonstração. Separa-os por vírgulas.": "They replace the fictional emails of the demo owners. Separate them with commas.",
 "Recibo": "Receipt",
@@ -485,6 +508,19 @@ const EN={
 "Traduzir para português": "Translate to English",
 "A traduzir…": "Translating…",
 "Não foi possível traduzir o texto. Tenta de novo.": "Could not translate the text. Try again.",
+"Em atraso": "Overdue",
+"Pago adiantado": "Paid in advance",
+"Começa por aqui": "Start here",
+"Adiciona o primeiro prédio em Prédios, ou traz tudo de um Excel em Importar.": "Add your first building in Buildings, or bring everything from an Excel file in Import.",
+"Total em atraso": "Total overdue",
+"proprietário com pagamentos em atraso": "owner with overdue payments",
+"proprietários com pagamentos em atraso": "owners with overdue payments",
+"Quem deve há mais tempo": "Longest overdue",
+"Está tudo em dia": "Everything is up to date",
+"Não há pagamentos em atraso.": "There are no overdue payments.",
+"A tratar": "To do",
+"Mandato a terminar": "Term ending",
+"Permilagem por acertar": "Shares to correct",
 "Preenche os dados": "Fill in the details",
 "Data da assembleia": "Meeting date",
 "Hora da assembleia": "Meeting time",
@@ -642,7 +678,18 @@ function draw(){
   const cur=$('loc').value,ls=[...new Set(all.map(p=>p.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   $('loc').innerHTML=`<option value="">${T('Localidade')}</option>`+ls.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
   $('loc').value=ls.includes(cur)?cur:'';
-  rows();route();mails();
+  home();rows();route();mails();
+}
+// Resumo da página inicial: o que precisa de atenção.
+function home(){
+  const L1=ten.map(t=>({t,p:all.find(p=>p.id===t.predioId),g:ledger(t.id)})).filter(x=>x.p&&x.g?.debt),tot=L1.reduce((a,x)=>a+x.g.debt,0);
+  const by=all.map(p=>({p,v:owed(of(p.id))})).filter(x=>x.v).sort((a,b)=>b.v-a.v),old=[...L1].sort((a,b)=>a.g.late[0].data.localeCompare(b.g.late[0].data)||b.g.debt-a.g.debt).slice(0,5);
+  const end=all.filter(p=>/^\d{4}-\d\d-\d\d$/.test(p.fim||'')&&gap(p.fim)<=90).sort((a,b)=>a.fim.localeCompare(b.fim)),pm0=all.filter(p=>of(p.id).length&&Math.abs(permil(of(p.id))-1000)>.5);
+  $('resumo').innerHTML=!all.length?`<div class="card"><h2>${T('Começa por aqui')}</h2><p>${T('Adiciona o primeiro prédio em Prédios, ou traz tudo de um Excel em Importar.')}</p></div>`:
+   (tot?`<section class="card" data-s="bad"><h2>${warnI}${T('Total em atraso')}</h2><strong>${eur(tot)}</strong><p>${pl(L1.length,'proprietário com pagamentos em atraso','proprietários com pagamentos em atraso')}</p><div style="margin-top:10px">${by.slice(0,6).map(x=>`<a class="bar" href="#p-${esc(x.p.id)}"><span><b>${esc(x.p.nome)}</b>${eur(x.v)}</span><i style="width:${Math.max(3,x.v/by[0].v*100)}%"></i></a>`).join('')}</div></section>
+    <section><h2>${T('Quem deve há mais tempo')}</h2>${old.map(x=>`<a class="lnk" href="#i-${esc(x.t.id)}"><span><b>${esc(x.t.nome)}</b><small>${esc(x.p.nome)}, ${esc(fl(x.t))}</small></span><span class="bad">${eur(x.g.debt)}<small>${L('há ','')}${pl(-gap(x.g.late[0].data),'dia','dias')}${L('',' ago')}</small></span></a>`).join('')}</section>`
+    :`<section class="card" data-s="ok"><strong>${T('Está tudo em dia')}</strong><p>${T('Não há pagamentos em atraso.')}</p></section>`)
+   +(end.length||pm0.length?`<section><h2>${T('A tratar')}</h2>${end.map(p=>`<a class="lnk" href="#p-${esc(p.id)}"><span><b>${T('Mandato a terminar')}</b><small>${esc(p.nome)}</small></span><span>${fdate(p.fim)}<small>${gap(p.fim)<0?T('Terminado'):gap(p.fim)===0?T('Termina hoje'):L(gap(p.fim)===1?'falta ':'faltam ','in ')+pl(gap(p.fim),'dia','dias')}</small></span></a>`).join('')}${pm0.map(p=>`<a class="lnk" href="#p-${esc(p.id)}"><span><b>${T('Permilagem por acertar')}</b><small>${esc(p.nome)}</small></span><span>${pm(permil(of(p.id)))}</span></a>`).join('')}</section>`:'');
 }
 function route(){
   const h=location.hash.slice(1),t=h.startsWith('i-')&&ten.find(x=>x.id===h.slice(2)),p=t?all.find(x=>x.id===t.predioId):h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
@@ -683,7 +730,7 @@ function open(id,vals){
   if(!$('dlg').open)$('dlg').showModal();
   if(!p)$('nome').focus();
 }
-function toast(t,fn){clearTimeout(tm);$('tt').textContent=T(t);undoFn=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,8000)}
+function toast(t,fn){clearTimeout(tm);$('tt').textContent=T(t);undoFn=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,15000)}
 const strip=({id,...d})=>d;
 const nipcOk=s=>{if(!/^\d{9}$/.test(s))return false;let t=0;for(let i=0;i<8;i++)t+=s[i]*(9-i);const r=11-t%11;return +s[8]===(r>9?0:r)};
 function check(d){
@@ -714,8 +761,8 @@ async function removeAll(ps){
 }
 $('del').onclick=async()=>{
   const p=all.find(x=>x.id===editing);if(!p||busy)return;
-  const n=of(p.id).length,ask=L('Remover também ','Also remove ')+pl(n,'proprietário','proprietários')+'?';
-  if(n&&$('del').textContent!==ask){$('del').textContent=ask;return}
+  const n=of(p.id).length;
+  if(!await ask(L('Remover ','Remove ')+p.nome+'?',n?L('Saem também ','This also removes ')+pl(n,'proprietário','proprietários')+L(' e os respetivos pagamentos.',' and their payments.'):L('O prédio deixa de aparecer na lista.','The building will no longer be listed.'),T('Remover'))||busy)return;
   busy=true;
   try{const back=await removeAll([p]);$('dlg').close();if(pid===p.id||view==='predio')location.hash='predios';toast(p.nome+L(' foi removido.',' was removed.'),back)}
   catch(x){$('msg').textContent=T('Não foi possível remover tudo. Tenta de novo.')}
@@ -729,10 +776,12 @@ async function pool(jobs,tick){
   const res=await Promise.allSettled(Array.from({length:4},async()=>{while(i<jobs.length){await one(jobs[i++]);tick?.(++done)}}));
   const bad=res.find(x=>x.status==='rejected');if(bad)throw bad.reason;
 }
+// Pergunta antes de fazer algo difícil de desfazer. Devolve true se a pessoa confirmar.
+const ask=(t,x,ok,bad=true)=>new Promise(res=>{let v=false;$('cdt').textContent=t;$('cdx').textContent=x;$('c-ok').textContent=ok;$('c-ok').className=bad?'danger':'main';$('c-ok').onclick=()=>{v=true;$('cdlg').close()};$('c-no').onclick=()=>$('cdlg').close();$('cdlg').onclose=()=>res(v);$('cdlg').showModal();$('c-no').focus()});
 let tfr=[];
 function frows(){
   const o=['Esquerdo','Direito','Frente'];
-  $('t_fr').innerHTML=tfr.map((f,i)=>`<div class="fr" data-i="${i}"><label>${T('Fração')}<input id="tf${i}a" data-f="fracao" value="${esc(f.fracao)}" maxlength="20" autocomplete="off"></label><label>${T('Piso')}<input id="tf${i}b" data-f="piso" value="${esc(f.piso)}" maxlength="20" autocomplete="off"></label><label>${T('Lado')}<select id="tf${i}c" data-f="lado"><option value="">${T('Sem lado')}</option>${o.map(x=>`<option value="${x}"${x===f.lado?' selected':''}>${T(x)}</option>`).join('')}</select></label><label>${L('Permil. (‰)','Share (‰)')}<input id="tf${i}d" data-f="permilagem" value="${esc(String(f.permilagem??'').replace('.',lang==='en'?'.':','))}" inputmode="decimal" maxlength="7" autocomplete="off"></label>${tfr.length>1?`<button type="button" aria-label="${T('Remover fração')}">✕</button>`:'<span></span>'}</div>`).join('');
+  $('t_fr').innerHTML=tfr.map((f,i)=>`<div class="fr" data-i="${i}"><label>${T('Fração')}<input id="tf${i}a" data-f="fracao" value="${esc(f.fracao)}" maxlength="20" autocomplete="off"></label><label>${T('Piso')}<input id="tf${i}b" data-f="piso" value="${esc(f.piso)}" maxlength="20" autocomplete="off"></label><label>${T('Lado')}<select id="tf${i}c" data-f="lado"><option value="">${T('Sem lado')}</option>${o.map(x=>`<option value="${x}"${x===f.lado?' selected':''}>${T(x)}</option>`).join('')}</select></label><label>${L('Permil. (‰)','Share (‰)')}<input id="tf${i}d" data-f="permilagem" value="${esc(String(f.permilagem??'').replace('.',lang==='en'?'.':','))}" inputmode="decimal" maxlength="7" autocomplete="off"></label>${tfr.length>1?`<button type="button">${T('Remover fração')}</button>`:'<span></span>'}</div>`).join('');
 }
 $('t_fr').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)tfr[e.target.closest('.fr').dataset.i][f]=e.target.value});
 $('t_fr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tfr.splice(b.closest('.fr').dataset.i,1);frows()}});
@@ -759,7 +808,8 @@ $('tf').addEventListener('submit',async e=>{
   busy=false;$('tsave').disabled=false;
 });
 $('tdel').onclick=async()=>{
-  const t=ten.find(x=>x.id===tediting);if(!t||busy)return;busy=true;
+  const t=ten.find(x=>x.id===tediting);if(!t||busy)return;
+  if(!await ask(L('Remover ','Remove ')+t.nome+'?',L('Saem também as frações e os pagamentos desta pessoa.','This also removes this person\'s units and payments.'),T('Remover'))||busy)return;busy=true;
   const pg=pay[t.id];
   try{if(pg)await db.doc('pagamentos/'+t.id).delete();await db.doc('proprietarios/'+t.id).delete();$('tdlg').close();if(view==='proprietario')location.hash='p-'+t.predioId;toast(t.nome+L(' foi removido.',' was removed.'),async()=>{await db.doc('proprietarios/'+t.id).set(strip(t));if(pg)await db.doc('pagamentos/'+t.id).set(pg)})}
   catch(x){$('tmsg').textContent=T('Não foi possível remover. Tenta de novo.')}
@@ -800,13 +850,14 @@ function ledger(id){
 }
 const owed=ts=>ts.reduce((a,t)=>a+(ledger(t.id)?.debt||0),0);
 const cname=(c,l=lang)=>c.mes?(l==='en'?'Fee for ':'Quota de ')+mname(c.mes,undefined,l):c.desc;
-const saldo=id=>{const g=ledger(id);return!g?'<small>—</small>':g.debt?`<span class="bad">−${eur(g.debt)}</span>`:g.credit?`<span class="good">+${eur(g.credit)}</span>`:`<span class="good">${T('Em dia')}</span>`};
+const warnI='<svg class="wi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5 22 20.500H2zM12 10v4.500M12 17.300v0"/></svg>';
+const saldo=id=>{const g=ledger(id);return!g?'<small>—</small>':g.debt?`<span class="bad">${warnI}−${eur(g.debt)}<small class="bad">${T('Em atraso')}</small></span>`:g.credit?`<span class="good">+${eur(g.credit)}<small class="good">${T('Pago adiantado')}</small></span>`:`<span class="good">${T('Em dia')}</span>`};
 function person(t,p){
   const g=ledger(t.id),now=today();
   $('iback').textContent='← '+p.nome;$('iback').href='#p-'+p.id;$('in').textContent=t.nome;
   $('ia').textContent=[fl(t)&&(t.fracoes.length>1?L('Frações ','Units '):L('Fração ','Unit '))+fl(t),t.fracoes.length===1&&at(t.fracoes[0]),p.nome].filter(Boolean).join(', ');
   const st=!g?'':g.debt?'bad':'ok';$('bal').dataset.s=st;
-  $('b-t').textContent=T(!g?'Saldo':g.debt?'Em dívida':g.credit?'Crédito a favor':'Saldo');
+  $('b-t').innerHTML=(g?.debt?warnI:'')+T(!g?'Saldo':g.debt?'Em dívida':g.credit?'Crédito a favor':'Saldo');
   $('b-v').textContent=!g?'—':g.debt?'−'+eur(g.debt):g.credit?'+'+eur(g.credit):T('Em dia');
   $('b-d').textContent=!g?T('Sem quota definida'):g.debt?pl(g.late.length,'pagamento em atraso','pagamentos em atraso')+L(', o mais antigo há ',', the oldest by ')+pl(-gap(g.late[0].data),'dia','dias'):g.credit?L('Pago adiantado, desconta nas próximas quotas','Paid in advance, goes towards the next fees'):L('Não há nada em atraso','Nothing is overdue');
   $('b-mail').hidden=!g?.debt;$('b-rec').hidden=!g?.mv.some(x=>x.tipo==='pagamento');
@@ -819,7 +870,7 @@ function person(t,p){
   $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.quota.dia||g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>=from).reduce((a,x)=>a+x.valor,0))],['Permilagem',permil([t])&&pm(permil([t]))],['NIF',t.nif],['Telefone',t.telefone],['Email',t.email],['Morada do proprietário',t.morada],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
   $('ifacts').insertAdjacentHTML('beforeend',t.fracoes.length>1?`<div class="w"><dt>${T('Frações')}</dt><dd>${t.fracoes.map(f=>esc([f.fracao,at(f),f.permilagem&&pm(f.permilagem)].filter(Boolean).join(', '))).join('<br>')}</dd></div>`:'');
   const ms=g?[...g.ch.filter(c=>c.data<=now||!c.mes),...g.mv.filter(x=>x.tipo==='pagamento')].sort((a,b)=>b.data.localeCompare(a.data)||(a.tipo==='pagamento'?-1:1)):[],show=allMov?ms:ms.slice(0,10);
-  $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${c?'':`<button class="rec" data-r="${esc(x.id)}" aria-label="${L('Descarregar recibo de ','Download receipt for ')}${esc(fdate(x.data))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></svg><span>${T('Recibo')}</span></button>`}${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento','Remove transaction')}">✕</button>`:''}</td></tr>`}).join('');
+  $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${c?'':`<button class="rec" data-r="${esc(x.id)}" aria-label="${L('Descarregar recibo de ','Download receipt for ')}${esc(fdate(x.data))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></svg><span>${T('Recibo')}</span></button>`}${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento de ','Remove transaction from ')}${esc(fdate(x.data))}">${T('Remover')}</button>`:''}</td></tr>`}).join('');
   $('mt').hidden=!ms.length;$('mnone').hidden=!!ms.length;$('mall').hidden=ms.length<=10||allMov;$('mall').textContent=L('Ver todos os ','See all ')+ms.length;
   $('ifict').hidden=DEMO||!g?.d.ficticio;
 }
@@ -847,7 +898,8 @@ $('mf').addEventListener('submit',async e=>{
   catch(x){$('mmsg').textContent=T(saveErr())}
   busy=false;$('msave').disabled=false;
 });
-$('mrows').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b||busy)return;busy=true;try{toast('Movimento removido.',await savePay(iid,d=>{d.movimentos=d.movimentos.filter(m=>m.id!==b.dataset.m)}))}catch(x){toast('Não foi possível remover. Tenta de novo.')}busy=false});
+$('mrows').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b||busy)return;const mv=pay[iid]?.movimentos.find(m=>m.id===b.dataset.m);if(!mv)return;
+  if(!await ask(mv.tipo==='pagamento'?L('Remover este pagamento?','Remove this payment?'):L('Remover esta cobrança?','Remove this charge?'),`${eur(mv.valor)}, ${long(mv.data)}. ${L('O saldo é calculado de novo.','The balance is worked out again.')}`,T('Remover'))||busy)return;busy=true;try{toast('Movimento removido.',await savePay(iid,d=>{d.movimentos=d.movimentos.filter(m=>m.id!==b.dataset.m)}))}catch(x){toast('Não foi possível remover. Tenta de novo.')}busy=false});
 $('mall').onclick=()=>{allMov=true;route()};$('iedit').onclick=()=>topen(iid);
 $('n-quota').onclick=()=>{
   const g=ledger(iid),m=today().slice(0,7);$('q_valor').value=g?.quota?plain(g.quota.valor):'';$('q_dia').value=g?.quota?.dia||g?.d.dia||8;$('qmsg').textContent='';
@@ -1272,8 +1324,8 @@ function gmailInput(m,schema){
 const GERR={needs_reauth:1,server_not_connected:1,server_not_found:1,selection_required:1,approval_required:2,consent_required:2,cancelled:2,not_in_manifest:2,blocked_by_policy:3,not_granted:3,capability_disabled:3,capability_removed:3,held_export:3};
 $('ef').addEventListener('submit',async e=>{
   e.preventDefault();if(busy||$('e-enviar').hidden)return;const m=mail();if(!m)return;
-  const b=$('e-enviar'),ask=L('Confirmar envio a ','Confirm sending to ')+pl(m.n,'proprietário','proprietários');
-  if(m.bcc.length&&b.textContent!==ask){b.textContent=ask;return}
+  const b=$('e-enviar');
+  if(m.bcc.length&&(!await ask(L('Enviar este email a ','Send this email to ')+pl(m.n,'proprietário','proprietários')+'?',m.para+'. '+m.a,T('Enviar'),false)||busy))return;
   busy=true;b.disabled=true;b.textContent=T('A enviar…');emsg();
   try{
     const g=await window.claude.use('mcp');if(!g)throw{code:'not_granted'};
@@ -1291,7 +1343,7 @@ if(window.claude?.use){$('e-enviar').hidden=false;$('e-ai').hidden=false}
 
 // ---- Perguntas e respostas: [grupo pt, en, [[pergunta pt, en, resposta pt, en, ligação, texto pt, en]]]
 const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informação posso ter de cada prédio?", "What can I keep about each building?", "Nome, morada, NIPC, número de frações, pisos e elevadores, datas do mandato, orçamento anual e notas. Quando faltam 60 dias ou menos para o fim do mandato, aparece um aviso na lista.", "Name, address, tax ID, number of units, floors and lifts, term dates, annual budget and notes. When the term ends in 60 days or less, the list shows a warning.", "predios", "Abrir Prédios", "Open Buildings"],
-["Como adiciono, edito ou removo um prédio?", "How do I add, edit or remove a building?", "Em Prédios, usa o botão Adicionar prédio. Para mudar ou remover, abre o prédio e carrega em Editar prédio. Ao remover, saem também os proprietários e os pagamentos, mas podes anular logo a seguir.", "In Buildings, use Add building. To change or remove one, open it and press Edit building. Removing it also removes its owners and payments, but you can undo right after."],
+["Como adiciono, edito ou removo um prédio?", "How do I add, edit or remove a building?", "Em Prédios, usa o botão Adicionar prédio. Para mudar ou remover, abre o prédio e carrega em Editar prédio. Ao remover, saem também os proprietários e os pagamentos. O site pede confirmação e podes anular logo a seguir.", "In Buildings, use Add building. To change or remove one, open it and press Edit building. Removing it also removes its owners and payments. You are asked to confirm, and you can undo right after."],
 ["Um proprietário pode ter várias frações?", "Can an owner have several units?", "Sim. Ao editar o proprietário, carrega em Adicionar fração. Cada fração tem piso, lado (esquerdo, direito ou frente) e permilagem, e o saldo é um só. Se a mesma pessoa tiver frações em dois prédios, regista-a em cada um, porque as contas dos condomínios são separadas.", "Yes. When editing the owner, press Add unit. Each unit has a floor, a side (left, right or front) and a share, and there is a single balance. If someone owns units in two buildings, add them to each one, because the condominiums' accounts are separate."],
 ["Para que serve a permilagem?", "What is the share (‰) for?", "É a parte de cada fração no prédio, em mil. Serve para calcular as quotas. A página do prédio avisa se a soma não der 1000 ‰.", "It is each unit's part of the building, out of a thousand. It is used to work out the fees. The building page warns you if the total is not 1000 ‰."]]],
 ["Quotas e pagamentos", "Fees and payments", [["Como calculo as quotas a partir do orçamento?", "How do I work out the fees from the budget?", "Abre o prédio e carrega em Orçamento e quotas. Escreves o orçamento anual e a percentagem do fundo de reserva, e vês a quota atual e a nova de cada proprietário antes de aplicar.", "Open the building and press Budget and fees. Enter the annual budget and the reserve fund percentage, and you see each owner's current and new fee before applying them."],
@@ -1303,14 +1355,16 @@ const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informaç
 ["Emails", "Emails", [["Como envio um aviso aos proprietários?", "How do I send a notice to the owners?", "Em Emails, escolhe o prédio e, se quiseres, só alguns proprietários. Escolhe um modelo, preenche os campos e o texto completa-se sozinho. Vai em BCC, por isso ninguém vê os emails dos outros.", "In Emails, choose the building and, if you like, only some owners. Pick a template, fill in the fields and the text completes itself. It goes in BCC, so nobody sees the others' addresses.", "emails", "Abrir Emails", "Open Emails"],
 ["Porque só vejo o botão Abrir no Gmail?", "Why do I only see the Open in Gmail button?", "O envio direto e a escrita com o Claude só existem na versão aberta no Claude, com o Gmail ligado. No site público, Abrir no Gmail abre a mensagem já preenchida e és tu que a envias.", "Direct sending and writing with Claude only exist in the version opened in Claude, with Gmail connected. On the public site, Open in Gmail opens the message already filled in and you send it yourself."],
 ["Porque aparecem 0 destinatários?", "Why does it say 0 recipients?", "Os emails de demonstração não existem e são ignorados. Em Emails, em O meu email e assinatura, podes escrever emails de teste que os substituem.", "The demo addresses do not exist and are skipped. In Emails, under My email and signature, you can enter test addresses that replace them."],
-["Os emails saem em português ou em inglês?","Are the emails in Portuguese or English?","No idioma que tiveres escolhido em cima, à direita. Se mudares de idioma com um modelo ou lembrete aberto, o texto muda também e os dados preenchidos mantêm-se.","In the language chosen at the top right. If you switch language with a template or reminder open, the text switches too and the details you filled in stay."],["Como envio um lembrete a quem deve?", "How do I remind someone who owes money?", "Na página do proprietário, carrega em Enviar lembrete. O email abre com o valor e as quotas em atraso, para reveres antes de enviar.", "On the owner's page, press Send reminder. The email opens with the amount and the overdue fees, for you to check before sending."]]],
+["Os emails saem em português ou em inglês?","Are the emails in Portuguese or English?","No idioma que tiveres escolhido no topo. Se mudares de idioma com um modelo ou lembrete aberto, o texto muda também e os dados preenchidos mantêm-se.","In the language chosen at the top. If you switch language with a template or reminder open, the text switches too and the details you filled in stay."],["Como envio um lembrete a quem deve?", "How do I remind someone who owes money?", "Na página do proprietário, carrega em Enviar lembrete. O email abre com o valor e as quotas em atraso, para reveres antes de enviar.", "On the owner's page, press Send reminder. The email opens with the amount and the overdue fees, for you to check before sending."]]],
 ["Excel e documentos", "Excel and documents", [["Como importo prédios de um Excel?", "How do I import buildings from Excel?", "Descarrega o modelo em Documentos, preenche uma aba por prédio e uma linha por fração, e abre-o em Importar. Vês o que vai entrar antes de gravar.", "Download the template in Documents, fill in one sheet per building and one row per unit, and open it in Import. You see what will be added before saving.", "documentos", "Abrir Documentos", "Open Documents"],
 ["Se importar o mesmo ficheiro duas vezes, fica tudo repetido?", "If I import the same file twice, is everything duplicated?", "Não. Os prédios e proprietários que já existem são atualizados. A importação nunca apaga ninguém: se uma fração mudou de dono, corrige-a à mão.", "No. Buildings and owners that already exist are updated. Importing never deletes anyone: if a unit changed hands, correct it by hand."]]],
 ["Dados e definições", "Data and settings", [["Os meus dados ficam guardados?", "Is my data saved?", "@DEMO", "@DEMO"],
-["Posso usar em inglês ou em modo noturno?", "Can I use it in English or in night mode?", "Sim, com os botões no canto superior direito. A escolha fica guardada no teu browser.", "Yes, with the buttons in the top right corner. Your choice is saved in your browser."],
-["Funciona no telemóvel?", "Does it work on a phone?", "Sim, no browser. Não é preciso instalar nada.", "Yes, in the browser. There is nothing to install."],
+["O que mostra a página inicial?", "What does the home page show?", "O total em atraso, por prédio, quem deve há mais tempo e o que há a tratar, como mandatos que terminam nos próximos 90 dias. Carrega em qualquer linha para abrir a página respetiva.", "The total overdue, by building, who has owed the longest, and what needs doing, such as terms ending in the next 90 days. Press any row to open its page."],
+["Posso aumentar a letra?", "Can I make the text bigger?", "Sim. No topo há três letras A: normal, grande e muito grande. A escolha fica guardada no teu browser.", "Yes. At the top there are three letter As: normal, large and very large. Your choice is saved in your browser."],
+["Posso usar em inglês ou com fundo escuro?", "Can I use it in English or with a dark background?", "Sim, com os botões PT, EN e Modo escuro, no topo. A escolha fica guardada no teu browser.", "Yes, with the PT, EN and Dark mode buttons at the top. Your choice is saved in your browser."],
+["Funciona no telemóvel?", "Does it work on a phone?", "Sim, no browser, com o menu em baixo. No site público também o podes pôr no ecrã inicial: abre o menu do browser e escolhe Adicionar ao ecrã principal. Fica com ícone, como uma aplicação.", "Yes, in the browser, with the menu at the bottom. On the public site you can also put it on your home screen: open the browser menu and choose Add to Home screen. It gets an icon, like an app."],
 ["O que ainda não é possível fazer?", "What can't it do yet?", "Entrar com login, partilhar com colegas, registar despesas e fornecedores, fazer assembleias e atas, guardar documentos por prédio e enviar recibos ou lembretes em lote.", "Log in, share with colleagues, record expenses and suppliers, run meetings and minutes, store documents per building, or send receipts and reminders in bulk."]]]];
-const demoA=()=>DEMO?L('Ainda não. Os prédios, proprietários e pagamentos são de demonstração: podes mudar tudo, mas voltam ao início quando recarregas a página. Ficam guardados só o idioma, o tema, o teu email, a assinatura, os emails de teste, o rascunho e, na versão do Claude, o registo dos emails enviados.','Not yet. The buildings, owners and payments are demo data: you can change everything, but it goes back to the start when you reload the page. Only the language, theme, your email, signature, test addresses, draft and, in the Claude version, the log of sent emails are saved.'):window.claude?.use?L('Sim, na tua conta Claude, e aparecem em todos os teus dispositivos.','Yes, in your Claude account, and it shows up on all your devices.'):L('Sim, mas só neste browser. Não passam para outros dispositivos e perdem-se se limpares os dados do browser.','Yes, but only in this browser. It does not reach other devices and is lost if you clear the browser data.');
+const demoA=()=>DEMO?L('Ainda não. Os prédios, proprietários e pagamentos são de demonstração: podes mudar tudo, mas voltam ao início quando recarregas a página. Ficam guardados só o idioma, o tema, o tamanho da letra, o teu email, a assinatura, os emails de teste, o rascunho e, na versão do Claude, o registo dos emails enviados.','Not yet. The buildings, owners and payments are demo data: you can change everything, but it goes back to the start when you reload the page. Only the language, theme, text size, your email, signature, test addresses, draft and, in the Claude version, the log of sent emails are saved.'):window.claude?.use?L('Sim, na tua conta Claude, e aparecem em todos os teus dispositivos.','Yes, in your Claude account, and it shows up on all your devices.'):L('Sim, mas só neste browser. Não passam para outros dispositivos e perdem-se se limpares os dados do browser.','Yes, but only in this browser. It does not reach other devices and is lost if you clear the browser data.');
 function help(){
   const e=lang==='en'?1:0,q=norm($('a-q').value.trim());let n=0;
   $('a-l').innerHTML=QA.map(g=>{const x=g[2].map(i=>[i[e],i[2+e]==='@DEMO'?demoA():i[2+e],i[4],i[5+e]]).filter(i=>norm(i[0]+' '+i[1]).includes(q));n+=x.length;
@@ -1361,11 +1415,13 @@ function setLang(l){
   for(const[f,k]of fixed)f(T(k));
   for(const x of['pt','en'])$('l-'+x).setAttribute('aria-pressed',x===l);
   $('toast').hidden=true;$('dstat').textContent='';ierr();emsg();if(!$('e-gerar').disabled)$('e-gerar').textContent=T('Gerar texto');if(failed)$('fail').textContent=T(failed);
-  help();if(loaded>1)draw();relang();if(plan)showPlan();
+  markMode();help();if(loaded>1)draw();relang();if(plan)showPlan();
 }
 for(const x of['pt','en'])$('l-'+x).onclick=()=>{try{localStorage.setItem('condominios.idioma',x)}catch(e){}setLang(x)};
 const sys=matchMedia('(prefers-color-scheme:dark)'),root=document.documentElement;
-const isDark=()=>{const m=root.dataset.mode||root.dataset.theme;return m?m==='dark':sys.matches},markMode=()=>$('mode').setAttribute('aria-pressed',isDark());
+const isDark=()=>{const m=root.dataset.mode||root.dataset.theme;return m?m==='dark':sys.matches},markMode=()=>{$('mode').setAttribute('aria-pressed',isDark());$('mode-t').innerHTML=isDark()?L('<i>Modo </i>claro','Light<i> mode</i>'):L('<i>Modo </i>escuro','Dark<i> mode</i>')};
+const zoom=n=>{if(n>1)root.dataset.letra=n;else delete root.dataset.letra;for(const i of[1,2,3])$('z-'+i).setAttribute('aria-pressed',i===n)};
+for(const i of[1,2,3])$('z-'+i).onclick=()=>{zoom(i);try{localStorage.setItem('condominios.letra',i)}catch(e){}};zoom(+root.dataset.letra||1);
 $('mode').onclick=()=>{const m=isDark()?'light':'dark';root.dataset.mode=m;try{localStorage.setItem('condominios.modo',m)}catch(e){}};
 const modeWatch=new MutationObserver(markMode);modeWatch.observe(root,{attributes:true,attributeFilter:['data-mode','data-theme']});sys.addEventListener('change',markMode);markMode();
 let pending=null;
@@ -1463,7 +1519,7 @@ function localDb(){
   return{collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const[c,id]=path.split('/');return{
     async set(d){put(c,{...read(c),[id]:d})},async delete(){const o=read(c);delete o[id];put(c,o)}}}};
 }
-help();$('demo-n').hidden=!DEMO;$('e-tl').hidden=!DEMO;
+help();if(!window.claude){const m=document.createElement('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}$('demo-n').hidden=!DEMO;$('e-tl').hidden=!DEMO;
 if(lang==='en')setLang('en');else $('l-pt').setAttribute('aria-pressed',true);
 route();
 (async()=>{
