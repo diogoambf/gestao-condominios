@@ -10,7 +10,7 @@ Aplicação web para gerir os prédios a cargo de um administrador de condomíni
 - Adicionar, editar e remover prédios (com opção de anular)
 - Pesquisa, filtro por localidade e ordenação
 - Ficha de cada prédio com a lista de inquilinos (adicionar, editar, remover, pesquisar)
-- Página de cada inquilino: saldo (dívidas a vermelho), próximo pagamento, últimas quotas e movimentos; registo de pagamentos, cobranças e quota; lembrete por email
+- Página de cada inquilino: saldo (dívidas a vermelho), próximo pagamento, últimas quotas e movimentos; registo de pagamentos, cobranças e quota; lembrete por email; recibo em PDF de cada pagamento, com numeração por prédio e ano
 - Menu **Importar**: cria prédios e inquilinos a partir de um Excel, com uma aba por prédio
 - Menu **Documentos**: descarrega o modelo do Excel em branco
 - Menu **Emails**: escreve avisos (com modelos e campos próprios para datas, horas e outros dados), escolhe os destinatários e envia. No Claude envia pelo Gmail ligado à conta; neste site abre o email já preenchido no Gmail
@@ -33,3 +33,5 @@ Para guardar dados a sério, muda `const DEMO=true` para `false` em `index.html`
 ## Bibliotecas
 
 `vendor/exceljs.min.js`: [ExcelJS](https://github.com/exceljs/exceljs) 4.4.0, licença MIT. Só é carregada ao importar.
+
+`vendor/pdf-lib.min.js`: [pdf-lib](https://github.com/Hopding/pdf-lib) 1.17.1, licença MIT. Só é carregada ao gerar um recibo.

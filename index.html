@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão de condomínios</title>
-<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, inquilinos e fim de mandato. Cada prédio tem a sua lista de inquilinos, cada inquilino tem uma página com saldo, próximo pagamento e movimentos, o menu Importar cria prédios e inquilinos a partir de um Excel o menu Emails serve para escrever e enviar avisos aos inquilinos e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
+<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, inquilinos e fim de mandato. Cada prédio tem a sua lista de inquilinos, cada inquilino tem uma página com saldo, próximo pagamento, movimentos e recibos em PDF, o menu Importar cria prédios e inquilinos a partir de um Excel o menu Emails serve para escrever e enviar avisos aos inquilinos e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#66666e,#a5a5ae);--line:light-dark(#e9e9ec,#2a2a2e);--fill:light-dark(#f5f5f6,#1c1c1f);--act:light-dark(#2456e6,#8fabff);--warn:light-dark(#a84300,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414);--bad:light-dark(#c41c1c,#ff8f8f);--badbg:light-dark(#fdeceb,#3a1b1d);--ok:light-dark(#15704a,#7fdcae);--okbg:light-dark(#e6f4ec,#17352a)}
@@ -154,15 +154,15 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 .year li[data-s=no]{background:var(--badbg);color:var(--bad)}.year li[data-s=part]{background:var(--warnbg);color:var(--warn)}
 .year span{display:block;font-size:13px;font-weight:400}
 #v-inquilino dl{margin-top:16px}
-#mrows td:nth-child(1){white-space:nowrap;width:120px;color:var(--soft)}#mrows td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}#mrows td:nth-child(4){width:60px;padding-right:0;text-align:right}
-#mrows tr{cursor:default}#mrows tr:hover td{background:none}#mrows button{min-height:44px;min-width:44px;padding:0;background:none;color:var(--soft)}
-#mhead th:nth-child(3){text-align:right;width:140px}#mhead th:last-child{width:76px;padding:0}#n-quota{background:var(--bg)}
-@media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}.year{grid-template-columns:repeat(6,minmax(0,1fr))}#mrows tr{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:0 8px;align-items:center;padding:10px 0}#mrows td,#mrows td:nth-child(1){width:auto}#mrows td:nth-child(1){grid-column:1;grid-row:2;font-size:14px}#mrows td:nth-child(2){grid-column:1;grid-row:1;font-size:16px;color:var(--ink)}#mrows td:nth-child(3){grid-column:2;grid-row:1/3;font-size:16px;color:var(--ink)}#mrows td:nth-child(3).good{color:var(--ok)}#mrows td:nth-child(4){grid-column:3;grid-row:1/3}}
+#mrows td:nth-child(1){white-space:nowrap;width:120px;color:var(--soft)}#mrows td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}#mrows td:nth-child(4){white-space:nowrap;padding-right:0;text-align:right}
+#mrows tr{cursor:default}#mrows tr:hover td{background:none}#mrows button{min-height:44px;min-width:44px;padding:0;background:none;color:var(--soft)}#mrows .rec{color:var(--act);padding:0 10px;font-size:15px}#mrows .rec svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
+#mhead th:nth-child(3){text-align:right;width:140px}#mhead th:last-child{width:170px;padding:0}#n-quota{background:var(--bg)}
+@media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}.year{grid-template-columns:repeat(6,minmax(0,1fr))}#mrows tr{display:grid;grid-template-columns:minmax(0,1fr) auto 80px;gap:0 6px;align-items:center;padding:10px 0}#mrows td,#mrows td:nth-child(1){width:auto}#mrows td:nth-child(1){grid-column:1;grid-row:2;font-size:14px}#mrows td:nth-child(2){grid-column:1;grid-row:1;font-size:16px;color:var(--ink)}#mrows td:nth-child(3){grid-column:2;grid-row:1/3;font-size:16px;color:var(--ink)}#mrows td:nth-child(3).good{color:var(--ok)}#mrows td:nth-child(4){grid-column:3;grid-row:1/3}#mrows .rec{padding:0;min-width:36px}#mrows .rec svg{margin:0}#mrows .rec span{display:none}#mrows button{min-width:40px}}
 </style>
 <a class="back" id="iback" href="#predios"></a>
 <div class="head"><div><h1 id="in"></h1><p id="ia"></p></div><button id="iedit">Editar inquilino</button></div>
 <div class="duo">
-<section class="card" id="bal"><h2 id="b-t"></h2><strong id="b-v"></strong><p id="b-d"></p><div class="acts"><button class="main" id="b-pay">Registar pagamento</button><button id="b-mail">Enviar lembrete</button></div></section>
+<section class="card" id="bal"><h2 id="b-t"></h2><strong id="b-v"></strong><p id="b-d"></p><div class="acts"><button class="main" id="b-pay">Registar pagamento</button><button id="b-mail">Enviar lembrete</button><button id="b-rec">Último recibo</button></div></section>
 <section class="card"><h2>Próximo pagamento</h2><strong id="n-v"></strong><p id="n-d"></p><div class="acts"><button id="n-quota">Definir quota</button></div></section>
 </div>
 <div id="iyear"><div class="sub" style="padding-top:20px"><h2>Últimas quotas</h2></div><ul class="year" id="year"></ul></div>
@@ -422,6 +422,11 @@ const EN={
 "Dados de demonstração. Podes editar tudo; ao recarregar a página, volta ao início.": "Demo data. You can edit everything; reloading the page puts it back.",
 "Emails de teste": "Test emails",
 "Substituem os emails fictícios dos inquilinos de demonstração. Separa-os por vírgulas.": "They replace the fictional emails of the demo tenants. Separate them with commas.",
+"Recibo": "Receipt",
+"Último recibo": "Latest receipt",
+"A preparar o recibo…": "Preparing the receipt…",
+"Recibo pronto.": "Receipt ready.",
+"Não foi possível gerar o recibo. Tenta de novo.": "Could not create the receipt. Try again.",
 "Preenche os dados": "Fill in the details",
 "Data da assembleia": "Meeting date",
 "Hora da assembleia": "Meeting time",
@@ -721,7 +726,7 @@ function person(t,p){
   $('b-t').textContent=T(!g?'Saldo':g.debt?'Em dívida':g.credit?'Crédito a favor':'Saldo');
   $('b-v').textContent=!g?'—':g.debt?'−'+eur(g.debt):g.credit?'+'+eur(g.credit):T('Em dia');
   $('b-d').textContent=!g?T('Sem quota definida'):g.debt?pl(g.late.length,'pagamento em atraso','pagamentos em atraso')+L(', o mais antigo há ',', the oldest by ')+pl(-gap(g.late[0].data),'dia','dias'):g.credit?L('Pago adiantado, desconta nas próximas quotas','Paid in advance, goes towards the next fees'):L('Não há nada em atraso','Nothing is overdue');
-  $('b-mail').hidden=!g?.debt;
+  $('b-mail').hidden=!g?.debt;$('b-rec').hidden=!g?.mv.some(x=>x.tipo==='pagamento');
   const n=g?.next;$('n-v').textContent=n?long(n.data):T(g?'Sem pagamentos previstos':'Sem quota definida');
   if(n){const k=gap(n.data);$('n-d').textContent=`${eur(n.valor-n.pago)}, ${cname(n)}. ${k?L('Faltam ','Due in ')+pl(k,'dia','dias'):L('Vence hoje','Due today')}.`}else $('n-d').textContent='';
   $('n-quota').textContent=T(g?.quota?'Alterar quota':'Definir quota');
@@ -730,7 +735,7 @@ function person(t,p){
   const from=dstr(new Date(new Date().setFullYear(new Date().getFullYear()-1)));
   $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>=from).reduce((a,x)=>a+x.valor,0))],['Telefone',t.telefone],['Email',t.email],['Contrato desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
   const ms=g?[...g.ch.filter(c=>c.data<=now||!c.mes),...g.mv.filter(x=>x.tipo==='pagamento')].sort((a,b)=>b.data.localeCompare(a.data)||(a.tipo==='pagamento'?-1:1)):[],show=allMov?ms:ms.slice(0,10);
-  $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento','Remove transaction')}">✕</button>`:''}</td></tr>`}).join('');
+  $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${c?'':`<button class="rec" data-r="${esc(x.id)}" aria-label="${L('Descarregar recibo de ','Download receipt for ')}${esc(fdate(x.data))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></svg><span>${T('Recibo')}</span></button>`}${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento','Remove transaction')}">✕</button>`:''}</td></tr>`}).join('');
   $('mt').hidden=!ms.length;$('mnone').hidden=!!ms.length;$('mall').hidden=ms.length<=10||allMov;$('mall').textContent=L('Ver todos os ','See all ')+ms.length;
   $('ifict').hidden=DEMO||!g?.d.ficticio;
 }
@@ -780,6 +785,83 @@ $('b-mail').onclick=()=>{
   fill(`Lembrete: valor em dívida, fração ${t.fracao}`,`Caro(a) ${t.nome},\n\nSegundo os nossos registos, está por pagar o valor de ${e2(g.debt)}, relativo à fração ${t.fracao} do condomínio ${p.nome}:\n\n${g.late.map(c=>`- ${cname(c,'pt')}: ${e2(c.valor-c.pago)}`).join('\n')}\n\nAgradecemos a regularização assim que possível. Se já fez o pagamento, ignore este aviso ou envie-nos o comprovativo.`+bye());
   mails();
 };
+// ---- Recibos em PDF. O texto é sempre em português, porque é um documento para o inquilino.
+const loadPdf=()=>window.PDFLib?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/pdf-lib.min.js';x.onload=ok;x.onerror=()=>no(new Error('lib'));document.head.append(x)});
+const ePt=c=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(c/100).replace(/\s/g,' ');
+const dPt=d=>new Date(d+'T12:00').toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'});
+function extenso(c){
+  const U='zero um dois três quatro cinco seis sete oito nove dez onze doze treze catorze quinze dezasseis dezassete dezoito dezanove'.split(' '),D='- - vinte trinta quarenta cinquenta sessenta setenta oitenta noventa'.split(' '),C='- cento duzentos trezentos quatrocentos quinhentos seiscentos setecentos oitocentos novecentos'.split(' ');
+  const cem=n=>n===100?'cem':[n>=100?C[Math.floor(n/100)]:'',n%100?(n%100<20?U[n%100]:D[Math.floor(n%100/10)]+(n%10?' e '+U[n%10]:'')):''].filter(Boolean).join(' e ');
+  const num=n=>{const m=Math.floor(n/1000),x=n%1000;return m?(m===1?'mil':cem(m)+' mil')+(x?(x<100||x%100===0?' e ':' ')+cem(x):''):cem(x)};
+  const e=Math.floor(c/100),q=c%100;if(e>999999)return ePt(c);
+  return[e?num(e)+(e===1?' euro':' euros'):'',q?num(q)+(q===1?' cêntimo':' cêntimos'):''].filter(Boolean).join(' e ');
+}
+// O que cada pagamento cobriu: os pagamentos, por ordem de data, abatem às cobranças mais antigas.
+function covers(g,id){
+  const ch=g.ch.map(c=>({c,left:c.valor}));let i=0;
+  for(const p of g.mv.filter(x=>x.tipo==='pagamento').sort((a,b)=>a.data.localeCompare(b.data))){
+    let v=p.valor;const out=[];
+    while(v>0&&i<ch.length){const u=Math.min(v,ch[i].left);out.push([cname(ch[i].c,'pt')+(u<ch[i].c.valor?' (parte)':''),u]);v-=u;ch[i].left-=u;if(!ch[i].left)i++}
+    if(p.id===id){if(v)out.push(['Crédito a favor',v]);return out}
+  }
+  return[];
+}
+async function receiptPdf(t,p,m){
+  await loadPdf();
+  const{PDFDocument,StandardFonts,rgb,degrees}=window.PDFLib,doc=await PDFDocument.create(),pg=doc.addPage([595.28,841.89]),F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold);
+  const ink=rgb(.09,.09,.11),soft=rgb(.4,.4,.44),line=rgb(.87,.87,.89),blue=rgb(.14,.34,.9),fill=rgb(.955,.96,.975),X=56,R=539.28,W=R-X,ok=new Set(F.getCharacterSet());
+  const cl=x=>[...String(x??'').replace(/[\s\u202f]+/g,' ')].map(k=>ok.has(k.codePointAt(0))?k:(k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').split('').every(z=>ok.has(z.codePointAt(0)))?k.normalize('NFD').replace(/[\u0300-\u036f]/g,''):'?')).join('');
+  const tx=(v,x,y,z=10.5,f=F,c=ink)=>pg.drawText(cl(v),{x,y,size:z,font:f,color:c}),rt=(v,x,y,z=10.5,f=F,c=ink)=>tx(v,x-f.widthOfTextAtSize(cl(v),z),y,z,f,c);
+  const wrap=(v,w,z,f=F)=>{const o=[];let l='';for(const k of cl(v).split(' ')){const n=l?l+' '+k:k;if(l&&f.widthOfTextAtSize(n,z)>w){o.push(l);l=k}else l=n}if(l)o.push(l);return o};
+  const para=(v,x,y,w,z=10.5,f=F,c=ink)=>{for(const l of wrap(v,w,z,f)){tx(l,x,y,z,f,c);y-=z*1.4}return y};
+  const rule=y=>pg.drawLine({start:{x:X,y},end:{x:R,y},thickness:.8,color:line}),rec=m.recibo;
+  doc.setTitle(`Recibo ${rec.num}`);doc.setLanguage('pt-PT');
+  if(DEMO)pg.drawText('DEMONSTRAÇÃO',{x:92,y:255,size:62,font:B,color:rgb(.9,.91,.94),rotate:degrees(38)});
+  // cabeçalho: prédio à esquerda, recibo à direita
+  pg.drawRectangle({x:0,y:833,width:595.28,height:9,color:blue});
+  let y=para(p.nome,X,776,300,17,B);y=para('Administração do condomínio',X,y+2,300,10,F,soft);
+  y=para([p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '),X,y,300,10,F,soft);if(p.nipc)y=para('NIPC '+p.nipc,X,y,300,10,F,soft);
+  rt('Recibo',R,772,26,B);rt('N.º '+rec.num,R,752,11,B,blue);rt('Emitido em '+dPt(rec.data),R,736,10,F,soft);
+  y=Math.min(y,730)-14;rule(y);
+  // valor
+  y-=88;pg.drawRectangle({x:X,y,width:W,height:70,color:fill});tx('Valor recebido',X+18,y+46,10,F,soft);tx(ePt(m.valor),X+18,y+18,24,B);
+  const ex=wrap(extenso(m.valor),230,10);let ey=y+35+(ex.length-1)*7-4;for(const l of ex){rt(l,R-18,ey,10,F,soft);ey-=14}
+  // dados do inquilino e do pagamento
+  y-=34;const col=(h,rows,x)=>{tx(h,x,y,10,F,soft);let k=y-18;for(const[i,v]of rows.filter(Boolean).entries())k=para(v,x,k,W/2-16,i?10.5:12,i?F:B);return k};
+  const a=col('Recebemos de',[t.nome,t.fracao&&'Fração '+t.fracao,[t.piso&&'Piso '+t.piso,t.lado].filter(Boolean).join(', '),t.email],X),b=col('Pagamento',[dPt(m.data),m.metodo,m.desc],X+W/2+8);
+  y=Math.min(a,b)-16;
+  // o que foi pago
+  tx('Este pagamento refere-se a',X,y,10,F,soft);rt('Valor',R,y,10,F,soft);y-=9;rule(y);
+  let ls=rec.linhas;if(ls.length>10)ls=[...ls.slice(0,9),[`Outras ${ls.length-9} quotas e cobranças`,ls.slice(9).reduce((q,l)=>q+l[1],0)]];
+  for(const[n,v]of ls){y-=17;const w=wrap(n,W-110,10.5);tx(w[0]+(w.length>1?'...':''),X,y);rt(ePt(v),R,y);y-=7;rule(y)}
+  y-=19;tx('Total',X,y,12,B);rt(ePt(m.valor),R,y,12,B);
+  y-=30;tx('Situação na data de emissão: '+(rec.debt?`em dívida ${ePt(rec.debt)}`:rec.credit?`em dia, com ${ePt(rec.credit)} pagos adiantados`:'em dia, sem valores em atraso')+'.',X,y,10,F,soft);
+  // assinatura e rodapé
+  const by=112;pg.drawLine({start:{x:R-210,y:by},end:{x:R,y:by},thickness:.8,color:ink});tx('A Administração',R-210,by-14,10,F,soft);const as=wrap((conf.assinatura||'').replace(/\n+/g,', '),210,10,B)[0];if(as&&norm(as)!=='a administracao')tx(as,R-210,by-28,10,B);
+  tx(DEMO?'Documento de demonstração, com dados fictícios. Não serve de comprovativo.':`Recibo de pagamento ao condomínio ${p.nome}.`,X,48,8.5,F,soft);
+  return new Blob([await doc.save()],{type:'application/pdf'});
+}
+// O número é atribuído na primeira vez, por prédio e por ano, e fica guardado com o pagamento.
+async function receipt(id){
+  if(busy)return;const t=ten.find(x=>x.id===iid),p=all.find(x=>x.id===t?.predioId);if(!t||!p)return;
+  busy=true;toast('A preparar o recibo…');
+  try{
+    let m=pay[t.id].movimentos.find(x=>x.id===id);
+    if(!m.recibo){
+      const g=ledger(t.id),y=today().slice(0,4),n=of(p.id).flatMap(x=>pay[x.id]?.movimentos||[]).map(x=>x.recibo?.num||'').filter(x=>x.startsWith(y+'/')).reduce((a,x)=>Math.max(a,+x.slice(5)),0)+1;
+      m={...m,recibo:{num:y+'/'+String(n).padStart(4,'0'),data:today(),linhas:covers(g,id).map(([nome,valor])=>({nome,valor})),debt:g.debt,credit:g.credit}};
+      await savePay(t.id,d=>{d.movimentos=d.movimentos.map(x=>x.id===id?m:x)});
+    }
+    const blob=await receiptPdf(t,p,{...m,recibo:{...m.recibo,linhas:m.recibo.linhas.map(l=>[l.nome,l.valor])}});
+    const f=`Recibo-${m.recibo.num.replace('/','-')}-${t.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}.pdf`;
+    if(window.claude?.use){const d=await window.claude.use('downloads');if(!d)throw 0;try{await d.save({filename:f,data:blob})}catch(x){if(/declin|cancel|denied/.test(x?.code||'')){$('toast').hidden=true;busy=false;return}throw x}}
+    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=f;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+    toast('Recibo pronto.');
+  }catch(x){toast('Não foi possível gerar o recibo. Tenta de novo.')}
+  busy=false;
+}
+$('mrows').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)receipt(b.dataset.r)});
+$('b-rec').onclick=()=>{const l=ledger(iid)?.mv.filter(x=>x.tipo==='pagamento').sort((a,b)=>b.data.localeCompare(a.data))[0];if(l)receipt(l.id)};
 // ---- Dados fictícios, só para inquilinos que ainda não têm pagamentos
 function fictNote(){
   if(DEMO){$('fnote').hidden=true;return}
