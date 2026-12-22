@@ -138,10 +138,13 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 <div id="v-emails" hidden>
 <style>
 #ef{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:680px}
-#e-corpo{min-height:260px;resize:vertical;line-height:1.55}
+#e-corpo{min-height:260px;field-sizing:content;max-height:70vh;resize:vertical;line-height:1.55}
 .ai{grid-column:1/-1;background:var(--fill);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
 .ai input{background:var(--bg)}.ai button{background:var(--act);color:var(--bg);min-height:46px}
 #ef small{font-weight:400}
+#e-campos{grid-column:1/-1;margin:0;padding:18px;border:1.5px solid var(--act);border-radius:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#e-campos p{grid-column:1/-1;font-weight:600}#e-campos .bad{outline:2px solid var(--warn)}
+@media(max-width:380px){#e-campos{grid-template-columns:minmax(0,1fr)}}
 #e-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;max-height:260px;overflow:auto;padding:4px 2px}
 #e-lista label{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:400;font-size:15px}
 #e-lista input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--act)}
@@ -160,6 +163,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 <label>Modelo<select id="e-modelo"><option value="">Escolher modelo</option><option value="assembleia">Convocatória de assembleia</option><option value="obras">Obras no prédio</option><option value="corte">Corte de água ou luz</option><option value="quota">Lembrete de quota</option></select></label>
 <div class="w"><small id="e-info"></small><details id="e-det" hidden><summary>Escolher inquilinos</summary><div id="e-lista"></div></details></div>
 <div class="ai" id="e-ai" hidden><label>Escrever com o Claude<input id="e-pedido" maxlength="600" placeholder="Ex.: o elevador fica parado na terça de manhã" autocomplete="off"></label><button type="button" id="e-gerar">Gerar texto</button></div>
+<div id="e-campos" role="group" aria-labelledby="e-ct" hidden><p id="e-ct">Preenche os dados</p></div>
 <label class="w">Assunto<input id="e-assunto" maxlength="200" autocomplete="off"></label>
 <label class="w">Mensagem<textarea id="e-corpo" maxlength="20000"></textarea></label>
 <details class="w" id="e-def"><summary>O meu email e assinatura</summary><div class="more"><label class="w">O meu email<input id="e-meu" type="email" maxlength="160" autocomplete="email"></label><label class="w">Assinatura<textarea id="e-ass" rows="2" maxlength="300" placeholder="A Administração"></textarea></label></div></details>
@@ -307,6 +311,28 @@ const EN={
 "Ex.: o elevador fica parado na terça de manhã": "E.g. the lift will be off on Tuesday morning",
 "Gerar texto": "Generate text",
 "A escrever…": "Writing…",
+"Preenche os dados": "Fill in the details",
+"Data da assembleia": "Meeting date",
+"Hora da assembleia": "Meeting time",
+"Local": "Place",
+"Ordem de trabalhos": "Agenda",
+"Data da 2.ª convocatória": "Second call date",
+"Hora da 2.ª convocatória": "Second call time",
+"Data de início": "Start date",
+"Data de fim": "End date",
+"Hora de início": "Start time",
+"Hora de fim": "End time",
+"Trabalhos previstos": "Planned works",
+"Água ou luz": "Water or power",
+"Data do corte": "Cut date",
+"Motivo": "Reason",
+"Mês da quota": "Fee month",
+"Data limite": "Due date",
+"Escolher": "Choose",
+"Um ponto por linha. “Outros assuntos” é acrescentado no fim.": "One item per line. “Outros assuntos” (any other business) is added at the end.",
+"A data de fim é anterior à data de início.": "The end date is before the start date.",
+"A hora de fim tem de ser depois da hora de início.": "The end time must be after the start time.",
+"A 2.ª convocatória tem de ser depois da primeira.": "The second call must be after the first.",
 "Assunto": "Subject",
 "Mensagem": "Message",
 "O meu email e assinatura": "My email and signature",
@@ -626,13 +652,13 @@ $('go').onclick=async()=>{
 // ---- Emails
 let conf={},sent=[],off=new Set(),listKey='';
 const okMail=e=>/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(e||''),fake=e=>/@(.+\.)?example\.(com|org|net)$/i.test(e);
-const emsg=(t,ok)=>{$('e-msg').textContent=T(t||'');$('e-msg').classList.toggle('ok',!!ok)};
+const emsg=(t,ok)=>{$('e-msg').textContent=T(t||'');$('e-msg').classList.toggle('ok',!!ok);$('e-ct').textContent=T('Preenche os dados');$('e-ct').classList.remove('warn')};
 const toB=()=>all.find(p=>p.id===$('e-para').value);
 const TPL={
- assembleia:['Convocatória de assembleia de condóminos: {p}','Caros condóminos e inquilinos,\n\nConvocamos a assembleia de condóminos do {p}, a realizar no dia [data], às [hora], em [local].\n\nOrdem de trabalhos:\n1. [ponto 1]\n2. [ponto 2]\n3. Outros assuntos\n\nSe não houver quórum à hora marcada, a assembleia reúne em segunda convocatória no dia [data], às [hora], no mesmo local.'],
- obras:['Obras no {p}','Caros vizinhos,\n\nInformamos que vão decorrer obras no {p}, de [data de início] a [data de fim], entre as [hora] e as [hora].\n\nTrabalhos previstos: [descrição].\n\nPode haver ruído e limitações de passagem nesse período. Pedimos desculpa pelo incómodo e agradecemos a compreensão.'],
- corte:['Corte de [água ou luz] no {p}','Caros vizinhos,\n\nInformamos que haverá um corte de [água ou luz] no {p} no dia [data], entre as [hora] e as [hora], devido a [motivo].\n\nRecomendamos que se preparem com antecedência. Avisaremos se houver alterações.'],
- quota:['Lembrete: quota de condomínio de [mês]','Caros condóminos,\n\nLembramos que a quota de condomínio de [mês] do {p} deve ser paga até [data].\n\nSe já fez o pagamento, ignore este aviso. Para qualquer dúvida sobre o valor ou a forma de pagamento, responda a este email.'],
+ assembleia:['Convocatória de assembleia de condóminos: [prédio]','Caros condóminos e inquilinos,\n\nConvocamos a assembleia de condóminos do condomínio [prédio], a realizar no dia [data da assembleia], às [hora da assembleia], em [local].\n\nOrdem de trabalhos:\n[ordem de trabalhos]\n\nSe não houver quórum à hora marcada, a assembleia reúne em segunda convocatória no dia [data da 2.ª convocatória], às [hora da 2.ª convocatória], no mesmo local.'],
+ obras:['Obras no condomínio [prédio]','Caros vizinhos,\n\nInformamos que vão decorrer obras no condomínio [prédio], de [data de início] a [data de fim], entre as [hora de início] e as [hora de fim].\n\nTrabalhos previstos: [trabalhos previstos].\n\nPode haver ruído e limitações de passagem nesse período. Pedimos desculpa pelo incómodo e agradecemos a compreensão.'],
+ corte:['Corte de [água ou luz] no condomínio [prédio]','Caros vizinhos,\n\nInformamos que haverá um corte de [água ou luz] no condomínio [prédio] no dia [data do corte], entre as [hora de início] e as [hora de fim].\n\nMotivo: [motivo].\n\nRecomendamos que se preparem com antecedência. Avisaremos se houver alterações.'],
+ quota:['Lembrete: quota de condomínio de [mês da quota]','Caros condóminos,\n\nLembramos que a quota de condomínio de [mês da quota] do condomínio [prédio] deve ser paga até [data limite].\n\nSe já fez o pagamento, ignore este aviso. Para qualquer dúvida sobre o valor ou a forma de pagamento, responda a este email.'],
 };
 function people(){
   const p=toB(),a=p?of(p.id):[],seen=new Set(),to=[];let none=0,ex=0;
@@ -655,19 +681,74 @@ function mails(){
   if(!conf.meu)$('e-def').open=true;
   $('e-hist').hidden=!sent.length;
   $('hist').innerHTML=[...sent].sort((a,b)=>String(b.data).localeCompare(a.data)).slice(0,30).map(m=>`<li><details><summary>${esc(m.assunto)}<time>${esc(new Date(m.data).toLocaleString(lang==='en'?'en-GB':'pt-PT',{dateStyle:'short',timeStyle:'short'}))}</time><small>${esc(m.para)}${m.n>1?` (${esc(m.n)})`:''}</small></summary><pre>${esc(m.corpo)}</pre></details></li>`).join('');
-  info();
+  auto();fields();info();
 }
-const DK='condominios.rascunho',draft=()=>{try{localStorage.setItem(DK,JSON.stringify([$('e-assunto').value,$('e-corpo').value]))}catch(e){}};
-try{const d=JSON.parse(localStorage.getItem(DK)||'[]');$('e-assunto').value=d[0]||'';$('e-corpo').value=d[1]||''}catch(e){}
-function fill(a,c){
-  const old=[$('e-assunto').value,$('e-corpo').value],put=x=>{$('e-assunto').value=x[0];$('e-corpo').value=x[1];draft();info()};
-  put([a,c]);emsg();if(old[0]||old[1])toast('Texto preenchido.',()=>put(old));
+// ---- Campos do email: cada [campo] do texto tem um input por cima, e o texto acompanha o que lá se escreve.
+// marks guarda onde está cada campo (f: a = assunto, c = corpo), para continuar certo mesmo que o texto seja editado à mão.
+const box={a:$('e-assunto'),c:$('e-corpo')},prev={a:'',c:''};
+let marks=[],vals={},ml='pt',fkey='';
+const kind=k=>{const n=norm(k),d=/\bdata\b/.test(n),h=/\bhoras?\b/.test(n);return n==='predio'?'predio':n==='ordem de trabalhos'?'lista':n==='agua ou luz'?'corte':/^mes\b/.test(n)?'mes':d&&!h?'date':h&&!d?'time':'text'};
+function say(k){
+  const v=String(vals[k]||'').replace(/[\[\]]/g,'').trim();if(!v)return'['+k+']';
+  const t=kind(k),loc=ml==='en'?'en-GB':'pt-PT',dt=o=>new Date(v+(t==='mes'?'-01':'')+'T12:00').toLocaleDateString(loc,o);
+  return t==='date'?dt({day:'numeric',month:'long',year:'numeric'}):t==='mes'?dt({month:'long',year:'numeric'}):t==='lista'?[...v.split('\n').map(x=>x.replace(/^\s*(\d+[.)]|[-•])\s*/,'').trim()).filter(x=>x&&norm(x)!=='outros assuntos'),ml==='en'?'Any other business':'Outros assuntos'].map((x,i)=>i+1+'. '+x).join('\n'):v;
 }
-const bye=()=>'\n\nCom os melhores cumprimentos,\n'+(conf.assinatura||'A Administração');
-$('e-modelo').onchange=()=>{const t=TPL[$('e-modelo').value];if(!t)return;const n=toB()?.nome||'[prédio]',f=x=>x.replaceAll('{p}',()=>n);fill(f(t[0]),f(t[1])+bye());$('e-modelo').value=''};
-$('e-para').onchange=()=>{off.clear();listKey='';emsg();mails()};
+function scan(){
+  for(const f in box)for(const m of box[f].value.matchAll(/\[([^\[\]\n]{1,60})\]/g)){const s=m.index,e=s+m[0].length;if(m[1].trim()&&!marks.some(x=>x.f===f&&x.s<e&&x.e>s))marks.push({f,k:m[1].trim().toLowerCase(),s,e})}
+}
+function put(k){
+  const t=say(k);
+  for(const f in box){let v=box[f].value;
+    for(const m of marks.filter(m=>m.f===f&&m.k===k).sort((a,b)=>b.s-a.s)){const d=t.length-(m.e-m.s),end=m.e;v=v.slice(0,m.s)+t+v.slice(end);for(const o of marks)if(o!==m&&o.f===f&&o.s>=end){o.s+=d;o.e+=d}m.e+=d}
+    if(v!==box[f].value)box[f].value=v;prev[f]=box[f].value}
+}
+// O texto foi editado à mão: desloca os campos que vêm a seguir e larga os que foram alterados.
+function typed(f){
+  const a=prev[f],b=box[f].value,n=Math.min(a.length,b.length);let p=0,q=0;
+  while(p<n&&a[p]===b[p])p++;while(q<n-p&&a[a.length-1-q]===b[b.length-1-q])q++;
+  const end=a.length-q,d=b.length-a.length;
+  marks=marks.filter(m=>m.f!==f||m.e<=p||m.s>=end);for(const m of marks)if(m.f===f&&m.s>=end&&m.e>p){m.s+=d;m.e+=d}
+  prev[f]=b;scan();fields();
+}
+const months=()=>Array.from({length:15},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+i-2);return[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),d.toLocaleDateString(lang==='en'?'en-GB':'pt-PT',{month:'long',year:'numeric'})]});
+function fields(){
+  const p=toB(),order=[...marks].sort((x,y)=>(x.f===y.f?x.s-y.s:x.f==='c'?-1:1)),ks=[...new Set(order.map(m=>m.k))].filter(k=>!(p&&kind(k)==='predio'));
+  const sig=JSON.stringify([ks,lang,ks.some(k=>kind(k)==='predio')?all.map(x=>x.nome):0]);
+  $('e-campos').hidden=!ks.length;if(sig===fkey)return;fkey=sig;
+  const opt=(o,v)=>`<option value="">${T('Escolher')}</option>`+o.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('');
+  $('e-campos').querySelectorAll('label').forEach(x=>x.remove());
+  $('e-campos').insertAdjacentHTML('beforeend',ks.map(k=>{
+    const t=kind(k),v=vals[k]||'',at=`data-k="${esc(k)}"`,n=T(k[0].toUpperCase()+k.slice(1));
+    const c=t==='lista'?`<textarea ${at} rows="3" maxlength="2000">${esc(v)}</textarea><small>${T('Um ponto por linha. “Outros assuntos” é acrescentado no fim.')}</small>`
+     :t==='mes'?`<select ${at}>${opt(months(),v)}</select>`
+     :t==='corte'?`<select ${at}>${opt([['água',L('Água','Water')],['luz',L('Luz','Power')],['água e luz',L('Água e luz','Water and power')]],v)}</select>`
+     :t==='predio'&&all.length?`<select ${at}>${opt(all.map(x=>[x.nome,x.nome]),v)}</select>`
+     :`<input ${at} type="${t==='date'||t==='time'?t:'text'}" value="${esc(v)}" maxlength="300" autocomplete="off">`;
+    return`<label${t==='date'||t==='time'||t==='mes'||t==='corte'?'':' class="w"'}>${esc(n)}${c}</label>`}).join(''));
+}
+$('e-campos').addEventListener('input',e=>{const k=e.target.dataset.k;if(k===undefined)return;vals[k]=e.target.value;e.target.classList.remove('bad');put(k);draft();emsg();info()});
+const auto=()=>{const p=toB();if(p)for(const k of new Set(marks.map(m=>m.k)))if(kind(k)==='predio'&&vals[k]!==p.nome){vals[k]=p.nome;put(k)}};
+// Devolve o que falta ou está errado nos campos: [mensagem, campo].
+function check2(all_){
+  const has=k=>marks.some(m=>m.k===k),v=k=>has(k)?vals[k]||'':'',miss=marks.find(m=>say(m.k)==='['+m.k+']');
+  if(all_&&miss)return[L('Falta preencher: ','Still to fill in: ')+T(miss.k[0].toUpperCase()+miss.k.slice(1)),miss.k];
+  const di=v('data de início'),df=v('data de fim'),hi=v('hora de início'),hf=v('hora de fim'),d1=v('data da assembleia'),d2=v('data da 2.ª convocatória'),h1=v('hora da assembleia'),h2=v('hora da 2.ª convocatória');
+  if(di&&df&&df<di)return['A data de fim é anterior à data de início.','data de fim'];
+  if(hi&&hf&&hf<=hi)return['A hora de fim tem de ser depois da hora de início.','hora de fim'];
+  if(d1&&d2&&(d2<d1||d2===d1&&h1&&h2&&h2<=h1))return['A 2.ª convocatória tem de ser depois da primeira.',d2<d1?'data da 2.ª convocatória':'hora da 2.ª convocatória'];
+}
+const DK='condominios.rascunho',state=()=>({a:box.a.value,c:box.c.value,m:marks.map(m=>({...m})),v:{...vals},l:ml});
+const draft=()=>{try{localStorage.setItem(DK,JSON.stringify(state()))}catch(e){}};
+function load(d){box.a.value=prev.a=d.a||'';box.c.value=prev.c=d.c||'';marks=(d.m||[]).filter(m=>box[m.f]&&m.e<=box[m.f].value.length);vals=d.v||{};ml=d.l||'pt';scan();auto();fkey='';fields()}
+try{let d=JSON.parse(localStorage.getItem(DK)||'{}');if(Array.isArray(d))d={a:d[0],c:d[1]};load(d)}catch(e){}
+function fill(a,c,l){
+  const old=state();load({a,c,v:{},l});draft();emsg();info();if(old.a||old.c)toast('Texto preenchido.',()=>{load(old);draft();info()});
+}
+const bye=l=>(l==='en'?'\n\nKind regards,\n':'\n\nCom os melhores cumprimentos,\n')+(conf.assinatura||(l==='en'?'The management':'A Administração'));
+$('e-modelo').onchange=()=>{const t=TPL[$('e-modelo').value];if(!t)return;fill(t[0],t[1]+bye());$('e-modelo').value=''};
+$('e-para').onchange=()=>{off.clear();listKey='';emsg();mails();draft()};
 $('e-lista').onchange=e=>{const i=e.target.dataset.t;if(e.target.checked)off.delete(i);else off.add(i);info()};
-$('e-assunto').oninput=$('e-corpo').oninput=()=>{draft();emsg();info()};
+for(const f in box)box[f].oninput=()=>{typed(f);draft();emsg();info()};
 $('e-meu').onchange=$('e-ass').onchange=async()=>{
   const d={meu:$('e-meu').value.trim(),assinatura:$('e-ass').value.trim()};if(d.meu&&!okMail(d.meu))return emsg('Este email não é válido.');
   if(!db)return;conf=d;info();emsg();try{await db.doc('definicoes/emails').set(d)}catch(x){emsg('Não foi possível guardar o email e a assinatura.')}
@@ -677,8 +758,8 @@ function mail(){
   const{p,to}=people(),me=$('e-meu').value.trim(),a=$('e-assunto').value.trim(),c=$('e-corpo').value.trim();
   const bad=!okMail(me)?['Indica o teu email em “O meu email e assinatura”.','e-meu']:p&&!to.length?['Escolhe pelo menos um inquilino com email.','e-para']:!a?['Escreve o assunto.','e-assunto']:!c?['Escreve a mensagem.','e-corpo']:null;
   if(bad){emsg(bad[0]);if(bad[1]==='e-meu')$('e-def').open=true;$(bad[1]).focus();return null}
-  const gap=p&&(a+' '+c).match(/\[[^\]\n]{1,40}\]/);
-  if(gap){emsg(L('Falta preencher ','Still to fill in: ')+gap[0]);$('e-corpo').focus();return null}
+  const f=check2(!!p);
+  if(f){emsg(f[0]);const i=[...$('e-campos').querySelectorAll('[data-k]')].find(x=>x.dataset.k===f[1]);if(i){$('e-ct').textContent=T(f[0]);$('e-ct').classList.add('warn');i.classList.add('bad');i.focus()}else $('e-corpo').focus();return null}
   return{me,bcc:p?to:[],a,c,para:p?p.nome:me,n:p?to.length:1};
 }
 $('e-abrir').onclick=e=>{
@@ -692,9 +773,9 @@ $('e-gerar').onclick=async()=>{
   const b=$('e-gerar');b.disabled=true;b.textContent=T('A escrever…');emsg();
   try{
     const ai=await window.claude.use('sample');if(!ai)throw 0;
-    const o=await ai.json(`Escreve um email de um administrador de condomínio para os moradores, em português de Portugal, claro, cordial e curto. ${lang==='en'?'Se o pedido estiver em inglês, escreve o email em inglês. ':''}Usa só os factos do pedido; onde faltar um dado essencial põe um campo entre parênteses retos, como [data]. Não inventes datas, valores nem nomes. Não incluas despedida nem assinatura.\nPrédio: ${toB()?.nome||'não indicado'}\nPedido: ${q}\nResponde só com JSON: {"assunto":"...","mensagem":"..."}`);
+    const o=await ai.json(`Escreve um email de um administrador de condomínio para os moradores, em português de Portugal, claro, cordial e curto. ${lang==='en'?'Se o pedido estiver em inglês, escreve o email em inglês. ':''}Usa só os factos do pedido; onde faltar um dado essencial põe um campo entre parênteses retos com o nome do dado, como [data de início], [hora de fim] ou [local], um dado por campo e nunca data e hora juntas. Não inventes datas, valores nem nomes. Não incluas despedida nem assinatura.\nPrédio: ${toB()?.nome||'não indicado'}\nPedido: ${q}\nResponde só com JSON: {"assunto":"...","mensagem":"...","lingua":"pt ou en"}`);
     if(typeof o?.assunto!=='string'||typeof o?.mensagem!=='string')throw 0;
-    fill(o.assunto,o.mensagem.trim()+bye());
+    const l=o.lingua==='en'?'en':'pt';fill(o.assunto,o.mensagem.trim()+bye(l),l);
   }catch(x){emsg('Não foi possível gerar o texto. Tenta de novo.')}
   b.disabled=false;b.textContent=T('Gerar texto');
 };
