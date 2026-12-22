@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão de condomínios</title>
-<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, inquilinos e fim de mandato. Cada prédio tem a sua lista de inquilinos, e o menu Importar cria prédios e inquilinos a partir de um Excel. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
+<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, inquilinos e fim de mandato. Cada prédio tem a sua lista de inquilinos, e o menu Importar cria prédios e inquilinos a partir de um Excel. Tem uma página inicial, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#66666e,#a5a5ae);--line:light-dark(#e9e9ec,#2a2a2e);--fill:light-dark(#f5f5f6,#1c1c1f);--act:light-dark(#2456e6,#8fabff);--warn:light-dark(#a84300,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
@@ -24,25 +25,42 @@ input::placeholder{color:var(--soft)}
 :focus-visible{outline:2px solid var(--act);outline-offset:1px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try{const m=localStorage.getItem('condominios.modo');if(m==='dark'||m==='light')document.documentElement.dataset.mode=m}catch(e){}</script>
 </head>
 <body>
 <style>
 header{border-bottom:1px solid var(--line)}
 .wrap{max-width:960px;margin:auto;padding-inline:clamp(16px,4vw,32px)}
-header .wrap{display:flex;align-items:center;gap:28px;height:64px}
-header b{font-weight:600;letter-spacing:-.01em}
-nav{height:100%;display:flex;gap:22px}
-nav a{display:flex;align-items:center;height:100%;color:inherit;text-decoration:none;color:var(--soft)}
+header .wrap{display:flex;align-items:center;gap:24px;height:68px}
+.brand{display:flex;align-items:center;gap:11px;min-height:44px;color:inherit;text-decoration:none;font-size:18px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.brand svg{flex:none;width:34px;height:34px;padding:7px;border-radius:10px;background:var(--act);color:var(--bg)}
+nav{height:100%;display:flex;gap:22px;padding-left:24px;position:relative}
+nav::before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:1px;background:var(--line)}
+nav a{display:flex;align-items:center;height:100%;text-decoration:none;color:var(--soft)}
+nav a:hover{color:var(--ink)}
 nav a[aria-current]{color:var(--ink);font-weight:500;box-shadow:inset 0 -2px var(--ink)}
-@media(max-width:420px){header .wrap{gap:14px}header b{font-size:14px}nav{gap:14px}}
+.prefs{margin-left:auto;display:flex;align-items:center;gap:8px}
+.lang{display:flex;background:var(--fill);border-radius:12px;padding:3px}
+.lang button{min-height:38px;min-width:40px;padding:0 8px;border-radius:9px;background:none;font-size:14px;color:var(--soft)}
+.lang button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600}
+#mode{width:44px;padding:0;display:grid;place-items:center}
+#mode svg{width:20px;height:20px}#mode .sun,#mode[aria-pressed=true] .moon{display:none}#mode[aria-pressed=true] .sun{display:block}
+#v-inicio h1{padding-block:44px}
+@media(max-width:700px){header .wrap{flex-wrap:wrap;height:auto;gap:0 12px;padding-block:10px 0}.brand{font-size:16px;gap:9px;flex:1;white-space:normal;line-height:1.15}nav{order:3;width:100%;height:46px;padding:0}nav::before{display:none}}
 .head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:44px 28px}
 .head p{color:var(--soft);margin-top:4px}
 main{padding-bottom:100px}
-@media(max-width:600px){.head{padding-block:28px 20px}h1{font-size:30px}header .wrap{justify-content:space-between}}
+@media(max-width:600px){.head{padding-block:28px 20px}h1{font-size:30px}}
 </style>
-<header><div class="wrap"><b>Gestão de condomínios</b><nav aria-label="Menu principal"><a href="#predios">Prédios</a><a href="#importar">Importar</a></nav></div></header>
+<header><div class="wrap">
+<a class="brand" href="#inicio"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 18V3.5h8V18M11 8h6v10M1.5 18h17M6 7h2M6 10.5h2M6 14h2M14 11.5v0M14 14.5v0"/></svg><span>Gestão de Condomínios</span></a>
+<nav aria-label="Menu principal"><a href="#predios">Prédios</a><a href="#importar">Importar</a></nav>
+<div class="prefs"><div class="lang" role="group" aria-label="Idioma"><button id="l-pt" lang="pt" aria-label="Português">PT</button><button id="l-en" lang="en" aria-label="English">EN</button></div>
+<button id="mode" aria-label="Modo noturno" title="Modo noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.8A7.2 7.2 0 0 1 8.2 3 7.2 7.2 0 1 0 17 11.8Z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></svg></button></div>
+</div></header>
 <main class="wrap">
-<div id="v-lista">
+<div id="v-inicio" hidden><h1>Gestão de Condomínios</h1></div>
+<div id="v-lista" hidden>
 <div class="head"><div><h1>Prédios</h1><p id="sum" aria-live="polite">A carregar os teus prédios…</p></div><button class="main" id="add" disabled>Adicionar prédio</button></div>
 <style>
 .empty{background:var(--fill);border-radius:20px;padding:clamp(32px,8vw,72px) 24px;display:grid;gap:12px;justify-items:center;text-align:center}
@@ -156,67 +174,181 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Anular</button></div>
 <script>
 {
+// Idioma: o português é a chave, o inglês a tradução.
+const EN={
+"Gestão de Condomínios": "Condominium Management",
+"Menu principal": "Main menu",
+"Idioma": "Language",
+"Modo noturno": "Night mode",
+"Prédios": "Buildings",
+"← Prédios": "← Buildings",
+"Importar": "Import",
+"A carregar os teus prédios…": "Loading your buildings…",
+"Adicionar prédio": "Add building",
+"Adiciona o teu primeiro prédio": "Add your first building",
+"Só precisas do nome, da morada e do número de frações e pisos.": "All you need is the name, the address and the number of units and floors.",
+"Ver com exemplos": "Show me examples",
+"Pesquisar": "Search",
+"Pesquisar por nome, morada ou NIPC": "Search by name, address or tax ID",
+"Localidade": "City",
+"Filtrar por localidade": "Filter by city",
+"Ordenar": "Sort",
+"Por nome": "By name",
+"Mais frações": "Most units",
+"Fim do mandato": "End of term",
+"Início do mandato": "Start of term",
+"Prédio": "Building",
+"Frações": "Units",
+"Fração": "Unit",
+"Pisos": "Floors",
+"Piso": "Floor",
+"Inquilinos": "Tenants",
+"Inquilino": "Tenant",
+"Contacto": "Contact",
+"Desde": "Since",
+"Elevadores": "Lifts",
+"NIPC": "Tax ID (NIPC)",
+"NIPC do condomínio": "Condominium tax ID (NIPC)",
+"Notas": "Notes",
+"Nenhum prédio corresponde à pesquisa.": "No building matches your search.",
+"Os prédios marcados “exemplo” são fictícios.": "Buildings marked “example” are fictional.",
+"exemplo": "example",
+"Remover exemplos": "Remove examples",
+"Editar prédio": "Edit building",
+"Adicionar inquilino": "Add tenant",
+"Pesquisar inquilino ou fração": "Search tenant or unit",
+"Pesquisar inquilinos": "Search tenants",
+"Cria prédios e inquilinos a partir de um ficheiro Excel": "Create buildings and tenants from an Excel file",
+"Escolher ficheiro Excel": "Choose an Excel file",
+"ou arrasta-o para aqui (.xlsx)": "or drag it here (.xlsx)",
+"Cancelar": "Cancel",
+"Guardar": "Save",
+"Remover": "Remove",
+"Anular": "Undo",
+"Descarregar ficheiro de exemplo": "Download sample file",
+"Cada aba do ficheiro é um prédio. No topo ficam os dados do prédio (Prédio, Morada, Localidade, Frações, Pisos) e, por baixo, uma tabela com as colunas Fração e Inquilino. Piso, Telefone, Email e Início do contrato são opcionais. Se importares o mesmo ficheiro outra vez, os dados são atualizados, sem duplicar nem apagar nada.": "Each sheet in the file is one building. The building details go at the top (Building, Address, City, Units, Floors), with a table below that has the columns Unit and Tenant. Floor, Phone, Email and Contract start are optional. The same labels in Portuguese also work. If you import the same file again, the data is updated, with nothing duplicated or deleted.",
+"Nome": "Name",
+"Morada": "Address",
+"Código postal": "Postal code",
+"Mais detalhes": "More details",
+"Telefone": "Phone",
+"Email": "Email",
+"Início do contrato": "Contract start",
+"Nenhum prédio a teu cargo": "No buildings under your management",
+"prédio": "building",
+"prédios": "buildings",
+"fração": "unit",
+"frações": "units",
+"inquilino": "tenant",
+"inquilinos": "tenants",
+"dia": "day",
+"dias": "days",
+"Sem data": "No date",
+"Terminado": "Ended",
+"Termina hoje": "Ends today",
+"Nenhum inquilino corresponde à pesquisa.": "No tenant matches your search.",
+"Este prédio ainda não tem inquilinos.": "This building has no tenants yet.",
+"Indica o nome do prédio.": "Enter the building name.",
+"Indica a morada.": "Enter the address.",
+"O código postal tem o formato 0000-000.": "The postal code must look like 0000-000.",
+"Indica a localidade.": "Enter the city.",
+"Este NIPC não é válido. Confirma os 9 dígitos.": "This tax ID is not valid. Check the 9 digits.",
+"O fim do mandato é anterior ao início.": "The term ends before it starts.",
+"Alterações guardadas.": "Changes saved.",
+"Prédio adicionado.": "Building added.",
+"Não foi possível guardar. Verifica a ligação e tenta de novo.": "Could not save. Check your connection and try again.",
+"Não foi possível remover tudo. Tenta de novo.": "Could not remove everything. Try again.",
+"Indica o nome do inquilino.": "Enter the tenant's name.",
+"Indica a fração onde habita.": "Enter the unit where they live.",
+"Este email não é válido.": "This email is not valid.",
+"Inquilino adicionado.": "Tenant added.",
+"Não foi possível remover. Tenta de novo.": "Could not remove. Try again.",
+"Não foi possível anular.": "Could not undo.",
+"Não foi possível carregar os exemplos.": "Could not load the examples.",
+"Exemplos removidos.": "Examples removed.",
+"Não foi possível remover todos os exemplos.": "Could not remove all the examples.",
+"Lista indisponível": "List unavailable",
+"falta a tabela com as colunas Fração e Inquilino": "the table with the columns Unit and Tenant is missing",
+"repete o nome de um prédio de outra aba": "it repeats the name of a building from another sheet",
+"Escolhe um ficheiro .xlsx. Se tiveres um .xls ou .csv, abre-o no Excel e guarda-o como .xlsx.": "Choose an .xlsx file. If you have an .xls or .csv, open it in Excel and save it as .xlsx.",
+"O ficheiro é demasiado grande. O limite é 10 MB.": "The file is too large. The limit is 10 MB.",
+"Os teus dados ainda não carregaram. Espera um momento e tenta de novo.": "Your data has not loaded yet. Wait a moment and try again.",
+"A ler o ficheiro…": "Reading the file…",
+"Não foi possível carregar o leitor de Excel. Recarrega a página.": "Could not load the Excel reader. Reload the page.",
+"Não foi possível ler este ficheiro. Confirma que é um Excel válido e sem palavra-passe.": "Could not read this file. Check that it is a valid Excel file with no password.",
+"Sem morada": "No address",
+"Já existe, será atualizado": "Already exists, will be updated",
+"Novo prédio": "New building",
+"Não há espaço para gravar mais dados.": "There is no space left to save more data.",
+"A importação parou a meio. Carrega em Importar outra vez para completar, sem criar duplicados.": "The import stopped halfway. Press Import again to finish it, with no duplicates.",
+"Os dados estão a demorar a carregar. A lista aparece assim que houver resposta.": "The data is taking a while to load. The list will appear as soon as it arrives.",
+"Não foi possível aceder aos dados guardados. Abre esta página com a tua sessão Claude iniciada.": "Could not reach the saved data. Open this page while signed in to Claude.",
+"Não foi possível ler os dados. Recarrega a página ou confirma que tens permissão.": "Could not read the data. Reload the page or check that you have access.",
+"Não foi possível ler os prédios. Recarrega a página.": "Could not read the buildings. Reload the page."
+};
+let lang='pt';try{if(localStorage.getItem('condominios.idioma')==='en')lang='en'}catch(e){}
+const T=k=>lang==='en'&&Object.hasOwn(EN,k)?EN[k]:k,L=(pt,en)=>lang==='en'?en:pt;
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const F=['nome','morada','cp','localidade','fracoes','pisos','elevadores','nipc','inicio','fim','notas'],NUM=['fracoes','pisos','elevadores'];
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const TF=['nome','fracao','piso','telefone','email','desde'];
 let db=null,all=[],ten=[],loaded=0,view='lista',pid=null,tediting=null,undoFn=null,tm=0,busy=false;
-const of=id=>ten.filter(t=>t.predioId===id),fdate=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.split('-').reverse().join('/'):'';
-const pl=(n,a,b)=>n+' '+(n===1?a:b);
+const of=id=>ten.filter(t=>t.predioId===id),fdate=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?(lang==='en'?`${+d.slice(8)} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.slice(5,7)-1]} ${d.slice(0,4)}`:d.split('-').reverse().join('/')):'';
+const pl=(n,a,b)=>n+' '+T(n===1?a:b);
 
 function mandate(d){
-  const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');if(!m)return '<small>Sem data</small>';
+  const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');if(!m)return `<small>${T('Sem data')}</small>`;
   const t=new Date(),n=Math.round((Date.UTC(+m[1],m[2]-1,+m[3])-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
-  const s=n<0?'Terminado':n===0?'Termina hoje':n<=60?'Termina em '+pl(n,'dia','dias'):'';
-  return `${m[3]}/${m[2]}/${m[1]}`+(s?`<small class="warn">${s}</small>`:'');
+  const s=n<0?T('Terminado'):n===0?T('Termina hoje'):n<=60?L('Termina em ','Ends in ')+pl(n,'dia','dias'):'';
+  return fdate(d)+(s?`<small class="warn">${s}</small>`:'');
 }
 function draw(){
   const nf=all.reduce((a,p)=>a+(+p.fracoes||0),0);
-  $('sum').textContent=all.length?pl(all.length,'prédio','prédios')+' a teu cargo, '+pl(nf,'fração','frações')+' no total':'Nenhum prédio a teu cargo';
+  $('sum').textContent=all.length?pl(all.length,'prédio','prédios')+L(' a teu cargo, ',' under your management, ')+pl(nf,'fração','frações')+L(' no total',' in total'):T('Nenhum prédio a teu cargo');
   $('empty').hidden=!!all.length;$('listing').hidden=!all.length;
   $('demonote').hidden=!all.some(p=>p.exemplo);
   const cur=$('loc').value,ls=[...new Set(all.map(p=>p.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
-  $('loc').innerHTML='<option value="">Localidade</option>'+ls.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
+  $('loc').innerHTML=`<option value="">${T('Localidade')}</option>`+ls.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
   $('loc').value=ls.includes(cur)?cur:'';
   rows();route();
 }
 function route(){
   const h=location.hash.slice(1),p=h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
-  view=h==='importar'?'importar':p?'predio':'lista';pid=p?p.id:null;
-  for(const v of['lista','predio','importar'])$('v-'+v).hidden=v!==view;
-  document.querySelectorAll('nav a').forEach(a=>a.hash===(view==='importar'?'#importar':'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  view=h==='importar'?'importar':p?'predio':h==='predios'||h.startsWith('p-')?'lista':'inicio';pid=p?p.id:null;
+  for(const v of['inicio','lista','predio','importar'])$('v-'+v).hidden=v!==view;
+  document.querySelectorAll('nav a').forEach(a=>a.hash===(view==='importar'?'#importar':view==='inicio'?'':'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(p)detail(p);
 }
 function detail(p){
   $('pn').textContent=p.nome;$('pa').textContent=[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${f[0]}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
+  $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${T(f[0])}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
   trows();
 }
 function trows(){
   const a=of(pid),q=norm($('tq').value.trim());
-  $('tc').textContent=a.length?pl(a.length,'inquilino','inquilinos'):'Inquilinos';$('tq').hidden=a.length<6;
+  $('tc').textContent=a.length?pl(a.length,'inquilino','inquilinos'):T('Inquilinos');$('tq').hidden=a.length<6;
   const k=t=>String(t.fracao||'');
   const r=a.filter(t=>$('tq').hidden||norm(TF.map(f=>t[f]).join(' ')).includes(q)).sort((x,y)=>k(x).length-k(y).length||k(x).localeCompare(k(y),'pt',{numeric:true})||x.nome.localeCompare(y.nome,'pt'));
   $('trows').innerHTML=r.map(t=>`<tr data-id="${esc(t.id)}"><td>${esc(t.fracao)}</td><td><button class="name">${esc(t.nome)}</button></td><td>${esc(t.piso)}</td><td>${esc(t.telefone)}${t.email?`<small>${esc(t.email)}</small>`:''}</td><td>${fdate(t.desde)}</td></tr>`).join('');
-  $('tt-t').hidden=!r.length;$('tnone').hidden=!!r.length;$('tnone').textContent=a.length?'Nenhum inquilino corresponde à pesquisa.':'Este prédio ainda não tem inquilinos.';
+  $('tt-t').hidden=!r.length;$('tnone').hidden=!!r.length;$('tnone').textContent=T(a.length?'Nenhum inquilino corresponde à pesquisa.':'Este prédio ainda não tem inquilinos.');
 }
 function rows(){
   const q=norm($('q').value.trim()),l=$('loc').value,o=$('ord').value;
   const r=all.filter(p=>(!l||p.localidade===l)&&norm([p.nome,p.morada,p.cp,p.localidade,p.nipc].join(' ')).includes(q))
    .sort((a,b)=>(o==='fracoes'?b.fracoes-a.fracoes:o==='fim'?(a.fim||'9').localeCompare(b.fim||'9'):0)||String(a.nome).localeCompare(b.nome,'pt'));
-  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc(p.morada)}, ${esc([p.cp,p.localidade].filter(Boolean).join(' '))}${p.exemplo?' (exemplo)':''}</small></td><td class="n" data-u="${p.fracoes===1?'fração':'frações'}">${esc(p.fracoes)}</td><td class="n" data-u="${of(p.id).length===1?'inquilino':'inquilinos'}">${of(p.id).length}</td><td>${mandate(p.fim)}</td></tr>`).join('');
+  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc(p.morada)}, ${esc([p.cp,p.localidade].filter(Boolean).join(' '))}${p.exemplo?` (${T('exemplo')})`:''}</small></td><td class="n" data-u="${T(p.fracoes===1?'fração':'frações')}">${esc(p.fracoes)}</td><td class="n" data-u="${T(of(p.id).length===1?'inquilino':'inquilinos')}">${of(p.id).length}</td><td>${mandate(p.fim)}</td></tr>`).join('');
   $('none').hidden=!!r.length;
 }
 function open(id,vals){
   const p=id?all.find(x=>x.id===id):null;if(id&&!p)return;
   editing=id||null;const v=vals||p||{};
   F.forEach(k=>$(k).value=v[k]??'');
-  $('dt').textContent=p?p.nome:'Adicionar prédio';$('del').hidden=!p;$('del').textContent='Remover';$('msg').textContent='';
+  $('dt').textContent=p?p.nome:T('Adicionar prédio');$('del').hidden=!p;$('del').textContent=T('Remover');$('msg').textContent='';
   $('more').open=!!p&&['inicio','fim','cp','nipc','elevadores','notas'].some(k=>v[k]!=null&&v[k]!=='');
   if(!$('dlg').open)$('dlg').showModal();
   if(!p)$('nome').focus();
 }
-function toast(t,fn){clearTimeout(tm);$('tt').textContent=t;undoFn=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,8000)}
+function toast(t,fn){clearTimeout(tm);$('tt').textContent=T(t);undoFn=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,8000)}
 const strip=({id,...d})=>d;
 const nipcOk=s=>{if(!/^\d{9}$/.test(s))return false;let t=0;for(let i=0;i<8;i++)t+=s[i]*(9-i);const r=11-t%11;return +s[8]===(r>9?0:r)};
 function check(d){
@@ -224,7 +356,7 @@ function check(d){
   if(!d.morada)return['morada','Indica a morada.'];
   if(d.cp&&!/^\d{4}-\d{3}$/.test(d.cp))return['cp','O código postal tem o formato 0000-000.'];
   if(!d.localidade)return['localidade','Indica a localidade.'];
-  for(const[k,n,a,b]of[['fracoes','de frações',1,2000],['pisos','de pisos',1,60],['elevadores','de elevadores',0,50]]){if(k==='elevadores'&&d[k]===null&&!$(k).validity.badInput)continue;if(!Number.isInteger(d[k])||d[k]<a||d[k]>b)return[k,`O número ${n} tem de ser inteiro, entre ${a} e ${b}.`]}
+  for(const[k,n,a,b]of[['fracoes',L('de frações','units'),1,2000],['pisos',L('de pisos','floors'),1,60],['elevadores',L('de elevadores','lifts'),0,50]]){if(k==='elevadores'&&d[k]===null&&!$(k).validity.badInput)continue;if(!Number.isInteger(d[k])||d[k]<a||d[k]>b)return[k,L(`O número ${n} tem de ser inteiro, entre ${a} e ${b}.`,`The number of ${n} must be a whole number between ${a} and ${b}.`)]}
   if(d.nipc&&!nipcOk(d.nipc))return['nipc','Este NIPC não é válido. Confirma os 9 dígitos.'];
   if(d.inicio&&d.fim&&d.fim<d.inicio)return['fim','O fim do mandato é anterior ao início.'];
 }
@@ -232,11 +364,11 @@ $('f').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
   const d={};F.forEach(k=>{const v=$(k).value.trim();d[k]=NUM.includes(k)?(v===''?null:+v):v});
   d.nipc=d.nipc.replace(/\s/g,'');if(/^\d{7}$/.test(d.cp))d.cp=d.cp.slice(0,4)+'-'+d.cp.slice(4);
-  const bad=check(d);if(bad){$('msg').textContent=bad[1];if($('more').contains($(bad[0])))$('more').open=true;$(bad[0]).focus();return}
+  const bad=check(d);if(bad){$('msg').textContent=T(bad[1]);if($('more').contains($(bad[0])))$('more').open=true;$(bad[0]).focus();return}
   const old=editing&&all.find(p=>p.id===editing);if(old?.exemplo)d.exemplo=true;
   busy=true;$('save').disabled=true;$('msg').textContent='';
   try{await db.doc('predios/'+(editing||crypto.randomUUID())).set(d);$('dlg').close();toast(old?'Alterações guardadas.':'Prédio adicionado.')}
-  catch(x){$('msg').textContent='Não foi possível guardar. Verifica a ligação e tenta de novo.'}
+  catch(x){$('msg').textContent=T('Não foi possível guardar. Verifica a ligação e tenta de novo.')}
   busy=false;$('save').disabled=false;
 });
 async function removeAll(ps){
@@ -246,11 +378,11 @@ async function removeAll(ps){
 }
 $('del').onclick=async()=>{
   const p=all.find(x=>x.id===editing);if(!p||busy)return;
-  const n=of(p.id).length,ask=`Remover também ${pl(n,'inquilino','inquilinos')}?`;
+  const n=of(p.id).length,ask=L('Remover também ','Also remove ')+pl(n,'inquilino','inquilinos')+'?';
   if(n&&$('del').textContent!==ask){$('del').textContent=ask;return}
   busy=true;
-  try{const back=await removeAll([p]);$('dlg').close();if(pid===p.id||view==='predio')location.hash='predios';toast(`${p.nome} foi removido.`,back)}
-  catch(x){$('msg').textContent='Não foi possível remover tudo. Tenta de novo.'}
+  try{const back=await removeAll([p]);$('dlg').close();if(pid===p.id||view==='predio')location.hash='predios';toast(p.nome+L(' foi removido.',' was removed.'),back)}
+  catch(x){$('msg').textContent=T('Não foi possível remover tudo. Tenta de novo.')}
   busy=false;
 };
 // Grava ou apaga vários documentos, quatro de cada vez. Tarefa: [caminho, dados]; sem dados, apaga.
@@ -264,23 +396,23 @@ async function pool(jobs,tick){
 function topen(id,vals){
   const t=id?ten.find(x=>x.id===id):null;if(id&&!t)return;
   tediting=id||null;const v=vals||t||{};TF.forEach(k=>$('t_'+k).value=v[k]??'');
-  $('tdt').textContent=t?t.nome:'Adicionar inquilino';$('tdel').hidden=!t;$('tmsg').textContent='';
+  $('tdt').textContent=t?t.nome:T('Adicionar inquilino');$('tdel').hidden=!t;$('tmsg').textContent='';
   if(!$('tdlg').open)$('tdlg').showModal();if(!t)$('t_nome').focus();
 }
 $('tf').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
   const old=tediting&&ten.find(t=>t.id===tediting),d={predioId:old?old.predioId:pid};TF.forEach(k=>d[k]=$('t_'+k).value.trim());
   const bad=!d.nome?['nome','Indica o nome do inquilino.']:!d.fracao?['fracao','Indica a fração onde habita.']:d.email&&!/^\S+@\S+\.\S+$/.test(d.email)?['email','Este email não é válido.']:null;
-  if(bad){$('tmsg').textContent=bad[1];$('t_'+bad[0]).focus();return}
+  if(bad){$('tmsg').textContent=T(bad[1]);$('t_'+bad[0]).focus();return}
   busy=true;$('tsave').disabled=true;
   try{await db.doc('inquilinos/'+(tediting||crypto.randomUUID())).set(d);$('tdlg').close();toast(old?'Alterações guardadas.':'Inquilino adicionado.')}
-  catch(x){$('tmsg').textContent='Não foi possível guardar. Verifica a ligação e tenta de novo.'}
+  catch(x){$('tmsg').textContent=T('Não foi possível guardar. Verifica a ligação e tenta de novo.')}
   busy=false;$('tsave').disabled=false;
 });
 $('tdel').onclick=async()=>{
   const t=ten.find(x=>x.id===tediting);if(!t||busy)return;busy=true;
-  try{await db.doc('inquilinos/'+t.id).delete();$('tdlg').close();toast(`${t.nome} foi removido.`,()=>db.doc('inquilinos/'+t.id).set(strip(t)))}
-  catch(x){$('tmsg').textContent='Não foi possível remover. Tenta de novo.'}
+  try{await db.doc('inquilinos/'+t.id).delete();$('tdlg').close();toast(t.nome+L(' foi removido.',' was removed.'),()=>db.doc('inquilinos/'+t.id).set(strip(t)))}
+  catch(x){$('tmsg').textContent=T('Não foi possível remover. Tenta de novo.')}
   busy=false;
 };
 $('tcancel').onclick=()=>$('tdlg').close();$('tadd').onclick=()=>topen();$('tq').oninput=trows;
@@ -302,8 +434,8 @@ const str=v=>v instanceof Date?iso(v):v||'';
 const day=v=>{if(v instanceof Date)return iso(v);const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(v||'');if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return/^\d{4}-\d\d-\d\d$/.test(v||'')?v:''};
 const int=v=>/^\d+$/.test(str(v))?+v:null;
 const key=v=>norm(str(v)).replace(/[^a-z0-9]+/g,' ').trim();
-const LAB={predio:'nome',edificio:'nome','nome do predio':'nome',morada:'morada','codigo postal':'cp',localidade:'localidade',cidade:'localidade',fracoes:'fracoes',pisos:'pisos',elevadores:'elevadores',nipc:'nipc','inicio do mandato':'inicio','fim do mandato':'fim',notas:'notas'};
-const COL={fracao:'fracao',inquilino:'nome',inquilinos:'nome','nome do inquilino':'nome',piso:'piso',telefone:'telefone',telemovel:'telefone',email:'email','e mail':'email','inicio do contrato':'desde',desde:'desde'};
+const LAB={building:'nome',address:'morada','postal code':'cp',city:'localidade',units:'fracoes',floors:'pisos',lifts:'elevadores','start of term':'inicio','end of term':'fim',notes:'notas',predio:'nome',edificio:'nome','nome do predio':'nome',morada:'morada','codigo postal':'cp',localidade:'localidade',cidade:'localidade',fracoes:'fracoes',pisos:'pisos',elevadores:'elevadores',nipc:'nipc','inicio do mandato':'inicio','fim do mandato':'fim',notas:'notas'};
+const COL={unit:'fracao',tenant:'nome',floor:'piso',phone:'telefone','contract start':'desde',fracao:'fracao',inquilino:'nome',inquilinos:'nome','nome do inquilino':'nome',piso:'piso',telefone:'telefone',telemovel:'telefone',email:'email','e mail':'email','inicio do contrato':'desde',desde:'desde'};
 function parse(ws){
   const p={},ts=[];let cols=null;
   ws.eachRow(row=>{
@@ -324,23 +456,26 @@ function parse(ws){
   d.fracoes??=new Set(ts.map(t=>t.fracao).filter(Boolean)).size||null;
   return{sheet:ws.name,p:d,ts,semFracao:ts.filter(t=>!t.fracao).length};
 }
-const ierr=t=>{$('ierr').textContent=t||'';$('ierr').hidden=!t};
+const ierr=t=>{$('ierr').textContent=T(t||'');$('ierr').hidden=!t};
 function reset(){plan=null;$('file').value='';$('preview').hidden=true;$('drop').hidden=false}
 async function read(f){
   ierr();$('istat').textContent='';if(!f||busy)return;
   if(!/\.xlsx$/i.test(f.name)){$('file').value='';return ierr('Escolhe um ficheiro .xlsx. Se tiveres um .xls ou .csv, abre-o no Excel e guarda-o como .xlsx.')}
   if(f.size>1e7){$('file').value='';return ierr('O ficheiro é demasiado grande. O limite é 10 MB.')}
   if(loaded<2)return ierr('Os teus dados ainda não carregaram. Espera um momento e tenta de novo.');
-  $('istat').textContent='A ler o ficheiro…';
+  $('istat').textContent=T('A ler o ficheiro…');
   try{
     await loadLib();const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());
     const seen=new Set();
     plan=wb.worksheets.map(parse).map(s=>{if(s.error)return s;const k=norm(s.p.nome);if(seen.has(k))return{sheet:s.sheet,error:'repete o nome de um prédio de outra aba'};seen.add(k);s.old=all.find(p=>norm(p.nome)===k);return s});
   }catch(x){$('istat').textContent='';reset();return ierr(x.message==='lib'?'Não foi possível carregar o leitor de Excel. Recarrega a página.':'Não foi possível ler este ficheiro. Confirma que é um Excel válido e sem palavra-passe.')}
   $('istat').textContent='';
+  showPlan();
+}
+function showPlan(){
   const ok=plan.filter(s=>!s.error);
-  $('plist').innerHTML=plan.map(s=>s.error?`<li><div><b>${esc(s.sheet)}</b><small class="warn">Aba ignorada: ${esc(s.error)}</small></div></li>`:`<li><div><b>${esc(s.p.nome)}</b><small>${esc([s.p.morada,s.p.localidade].filter(Boolean).join(', ')||'Sem morada')}</small></div><div>${pl(s.ts.length,'inquilino','inquilinos')}<small>${s.old?'Já existe, será atualizado':'Novo prédio'}</small>${s.semFracao?`<small class="warn">${s.semFracao} sem fração</small>`:''}</div></li>`).join('');
-  $('go').hidden=!ok.length;$('go').textContent=`Importar ${pl(ok.length,'prédio','prédios')} e ${pl(ok.reduce((a,s)=>a+s.ts.length,0),'inquilino','inquilinos')}`;
+  $('plist').innerHTML=plan.map(s=>s.error?`<li><div><b>${esc(s.sheet)}</b><small class="warn">${L('Aba ignorada: ','Sheet skipped: ')}${esc(T(s.error))}</small></div></li>`:`<li><div><b>${esc(s.p.nome)}</b><small>${esc([s.p.morada,s.p.localidade].filter(Boolean).join(', ')||T('Sem morada'))}</small></div><div>${pl(s.ts.length,'inquilino','inquilinos')}<small>${T(s.old?'Já existe, será atualizado':'Novo prédio')}</small>${s.semFracao?`<small class="warn">${s.semFracao} ${L('sem fração','without a unit')}</small>`:''}</div></li>`).join('');
+  $('go').hidden=!ok.length;$('go').textContent=`${T('Importar')} ${pl(ok.length,'prédio','prédios')} ${L('e','and')} ${pl(ok.reduce((a,s)=>a+s.ts.length,0),'inquilino','inquilinos')}`;
   $('preview').hidden=false;$('drop').hidden=true;
 }
 $('file').onchange=e=>read(e.target.files[0]);
@@ -356,8 +491,8 @@ $('go').onclick=async()=>{
       ts.push(['inquilinos/'+(o?o.id:crypto.randomUUID()),{...(o?strip(o):t),...full(t),predioId:id}])}
   }
   const n=ps.length+ts.length;
-  try{await pool(ps);await pool(ts,d=>$('istat').textContent=`A gravar ${ps.length+d} de ${n}…`);
-    reset();$('istat').textContent='';location.hash='predios';toast(`Importação concluída: ${pl(ps.length,'prédio','prédios')} e ${pl(ts.length,'inquilino','inquilinos')}.`)}
+  try{await pool(ps);await pool(ts,d=>$('istat').textContent=L(`A gravar ${ps.length+d} de ${n}…`,`Saving ${ps.length+d} of ${n}…`));
+    reset();$('istat').textContent='';location.hash='predios';toast(`${L('Importação concluída','Import complete')}: ${pl(ps.length,'prédio','prédios')} ${L('e','and')} ${pl(ts.length,'inquilino','inquilinos')}.`)}
   catch(x){$('istat').textContent='';ierr(x?.code==='quota_exceeded'?'Não há espaço para gravar mais dados.':'A importação parou a meio. Carrega em Importar outra vez para completar, sem criar duplicados.')}
   busy=false;$('go').disabled=$('icancel').disabled=false;
 };
@@ -382,7 +517,24 @@ $('undemo').onclick=async()=>{
   catch(x){toast('Não foi possível remover todos os exemplos.')}
   $('undemo').disabled=false;
 };
-const fail=t=>{$('fail').textContent=t;$('fail').hidden=false;if(!all.length)$('sum').textContent='Lista indisponível'};
+let failed='';
+const fail=t=>{failed=t;$('fail').textContent=T(t);$('fail').hidden=false;if(!all.length)$('sum').textContent=T('Lista indisponível')};
+// Textos fixos da página: guardados uma vez, antes de haver dados do utilizador.
+const fixed=[];
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.data.trim();if(Object.hasOwn(EN,k)&&!n.parentElement.closest('script,style')){const x=n;fixed.push([v=>x.data=x.data.replace(x.data.trim(),()=>v),k])}}
+for(const e of document.querySelectorAll('[aria-label],[placeholder],[title]'))for(const a of['aria-label','placeholder','title']){const k=e.getAttribute(a);if(k&&Object.hasOwn(EN,k))fixed.push([v=>e.setAttribute(a,v),k])}}
+function setLang(l){
+  lang=l;document.documentElement.lang=l==='en'?'en':'pt-PT';document.title=L('Gestão de condomínios','Condominium management');
+  for(const[f,k]of fixed)f(T(k));
+  for(const x of['pt','en'])$('l-'+x).setAttribute('aria-pressed',x===l);
+  $('toast').hidden=true;ierr();if(failed)$('fail').textContent=T(failed);
+  if(loaded>1)draw();if(plan)showPlan();
+}
+for(const x of['pt','en'])$('l-'+x).onclick=()=>{try{localStorage.setItem('condominios.idioma',x)}catch(e){}setLang(x)};
+const sys=matchMedia('(prefers-color-scheme:dark)'),root=document.documentElement;
+const isDark=()=>{const m=root.dataset.mode||root.dataset.theme;return m?m==='dark':sys.matches},markMode=()=>$('mode').setAttribute('aria-pressed',isDark());
+$('mode').onclick=()=>{const m=isDark()?'light':'dark';root.dataset.mode=m;try{localStorage.setItem('condominios.modo',m)}catch(e){}};
+const modeWatch=new MutationObserver(markMode);modeWatch.observe(root,{attributes:true,attributeFilter:['data-mode','data-theme']});sys.addEventListener('change',markMode);markMode();
 let pending=null;
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({q:$('q').value,ord:$('ord').value,dlg:$('dlg').open?{id:editing,v:Object.fromEntries(F.map(k=>[k,$(k).value]))}:$('tdlg').open?{t:1,pid,id:tediting,v:Object.fromEntries(TF.map(k=>[k,$('t_'+k).value]))}:pending}));
@@ -398,6 +550,7 @@ function localDb(){
   return{collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const[c,id]=path.split('/');return{
     async set(d){put(c,{...read(c),[id]:d})},async delete(){const o=read(c);delete o[id];put(c,o)}}}};
 }
+if(lang==='en')setLang('en');else $('l-pt').setAttribute('aria-pressed',true);
 route();
 (async()=>{
   let t=setTimeout(()=>fail('Os dados estão a demorar a carregar. A lista aparece assim que houver resposta.'),10000);

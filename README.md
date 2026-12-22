@@ -4,6 +4,8 @@ Aplicação web para gerir os prédios a cargo de um administrador de condomíni
 
 ## O que já faz
 
+- Página inicial (ainda vazia), ao clicar em **Gestão de Condomínios**
+- Português e inglês, e modo noturno; a escolha fica guardada no navegador
 - Menu **Prédios** com a lista de todos os prédios a cargo
 - Adicionar, editar e remover prédios (com opção de anular)
 - Pesquisa, filtro por localidade e ordenação
