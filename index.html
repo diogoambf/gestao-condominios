@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão de condomínios</title>
+<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, pisos e fim de mandato. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#66666e,#a5a5ae);--line:light-dark(#e9e9ec,#2a2a2e);--fill:light-dark(#f5f5f6,#1c1c1f);--act:light-dark(#2456e6,#8fabff);--warn:light-dark(#a84300,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;margin:0;font-weight:600;letter-spacing:-.02em}
+h1{font-size:34px}h2{font-size:22px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--fill);cursor:pointer;font-weight:500;transition:opacity .15s}
+button:hover{opacity:.8}
+button.main{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border:1px solid transparent;border-radius:12px;background:var(--fill)}
+input::placeholder{color:var(--soft)}
+:focus-visible{outline:2px solid var(--act);outline-offset:1px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--line)}
+.wrap{max-width:960px;margin:auto;padding-inline:clamp(16px,4vw,32px)}
+header .wrap{display:flex;align-items:center;gap:28px;height:64px}
+header b{font-weight:600;letter-spacing:-.01em}
+nav{height:100%}
+nav a{display:flex;align-items:center;height:100%;color:inherit;text-decoration:none;font-weight:500;box-shadow:inset 0 -2px var(--ink)}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:44px 28px}
+.head p{color:var(--soft);margin-top:4px}
+main{padding-bottom:100px}
+@media(max-width:600px){.head{padding-block:28px 20px}h1{font-size:30px}header .wrap{justify-content:space-between}}
+</style>
+<header><div class="wrap"><b>Gestão de condomínios</b><nav aria-label="Menu principal"><a href="#predios" aria-current="page">Prédios</a></nav></div></header>
+<main class="wrap">
+<div class="head"><div><h1>Prédios</h1><p id="sum" aria-live="polite">A carregar os teus prédios…</p></div><button class="main" id="add" disabled>Adicionar prédio</button></div>
+<style>
+.empty{background:var(--fill);border-radius:20px;padding:clamp(32px,8vw,72px) 24px;display:grid;gap:12px;justify-items:center;text-align:center}
+.empty p{max-width:44ch;color:var(--soft)}
+.empty button:not(.main){background:none;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 180px 180px;gap:10px;padding-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th{font-size:14px;color:var(--soft);font-weight:400;text-align:left;padding:10px 16px}
+td{padding:16px;border-top:1px solid var(--line)}
+tbody tr{cursor:pointer}
+@media(hover:hover){tbody tr:hover td{background:var(--fill)}}
+.n{text-align:right;font-variant-numeric:tabular-nums;width:110px}
+th:last-child{width:210px;padding-left:40px}td:last-child{padding-left:40px;font-variant-numeric:tabular-nums}
+.name{border-radius:4px;padding:0;min-height:0;background:none;font-weight:600;text-align:left}
+.name:hover{opacity:1}
+small{display:block;font-size:14px;color:var(--soft)}
+small.warn{width:max-content;margin-top:4px;padding:1px 9px;border-radius:99px;background:var(--warnbg)}
+.warn{color:var(--warn)}
+.note{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-size:14px;color:var(--soft);padding-top:20px;border-top:1px solid var(--line)}
+@media(max-width:700px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}#q{grid-column:1/-1}
+thead{display:none}tbody tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:16px 0;border-top:1px solid var(--line)}td,td:last-child{border:0;padding:0;font-size:14px;color:var(--soft)}td:first-child{width:100%;font-size:16px;color:var(--ink)}.n{width:auto}.n::after{content:" " attr(data-u)}td small.warn{display:inline-block;margin:0 0 0 8px}@media(hover:hover){tbody tr:hover td{background:none}}}
+</style>
+<section class="empty" id="empty" hidden><h2>Adiciona o teu primeiro prédio</h2><p>Só precisas do nome, da morada e do número de frações e pisos.</p><div class="acts"><button class="main" id="first">Adicionar prédio</button><button id="demo">Ver com exemplos</button></div></section>
+<section id="listing" hidden>
+<div class="tools"><input id="q" type="search" placeholder="Pesquisar" aria-label="Pesquisar por nome, morada ou NIPC" autocomplete="off"><select id="loc" aria-label="Filtrar por localidade"><option value="">Localidade</option></select><select id="ord" aria-label="Ordenar"><option value="nome">Por nome</option><option value="fracoes">Mais frações</option><option value="fim">Fim do mandato</option></select></div>
+<table><thead><tr><th>Prédio</th><th class="n">Frações</th><th class="n">Pisos</th><th>Fim do mandato</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="none" hidden style="padding:40px 0;text-align:center;color:var(--soft)">Nenhum prédio corresponde à pesquisa.</p>
+<div class="note" id="demonote" hidden><span>Os prédios marcados “exemplo” são fictícios.</span><button id="undemo">Remover exemplos</button></div>
+</section>
+<p class="warn" id="fail" role="alert" hidden style="padding-top:28px"></p>
+</main>
+<style>
+dialog{scroll-padding-bottom:140px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:clamp(20px,5vw,32px);background:var(--bg);color:var(--ink);overflow:auto;box-shadow:0 24px 80px #0004}
+dialog::backdrop{background:#0006}
+form,.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+form{margin-top:22px}.more{padding-top:16px}
+form label{display:grid;gap:6px;font-size:14px;font-weight:500;align-content:start}
+.w{grid-column:1/-1}
+summary{cursor:pointer;color:var(--act);font-weight:500;min-height:44px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:8px;font-size:20px;line-height:1}details[open] summary::after{content:"−"}
+#msg{width:100%}#msg:empty{display:none}
+form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bottom:calc(-1*clamp(20px,5vw,32px));background:var(--bg);padding-block:14px clamp(20px,5vw,32px);margin-bottom:calc(-1*clamp(20px,5vw,32px))}#del{margin-right:auto;background:none;padding-left:0;color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 20px;display:flex;gap:16px;align-items:center;min-height:52px}
+#toast button{background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Adicionar prédio</h2>
+<form id="f" novalidate>
+<label class="w">Nome<input id="nome" required maxlength="120" autocomplete="off"></label>
+<label class="w">Morada<input id="morada" required maxlength="200" autocomplete="off"></label>
+<label class="w">Localidade<input id="localidade" required maxlength="80" autocomplete="off"></label>
+<label>Frações<input id="fracoes" type="number" min="1" max="2000" required></label>
+<label>Pisos<input id="pisos" type="number" min="1" max="60" required></label>
+<details class="w" id="more"><summary>Mais detalhes</summary><div class="more">
+<label>Início do mandato<input id="inicio" type="date"></label>
+<label>Fim do mandato<input id="fim" type="date"></label>
+<label>Código postal<input id="cp" placeholder="0000-000" maxlength="8" inputmode="numeric" autocomplete="off"></label>
+<label>Elevadores<input id="elevadores" type="number" min="0" max="50"></label>
+<label class="w">NIPC do condomínio<input id="nipc" inputmode="numeric" maxlength="11" autocomplete="off"></label>
+<label class="w">Notas<textarea id="notas" rows="3" maxlength="2000"></textarea></label>
+</div></details>
+<div class="acts"><p id="msg" class="warn" role="alert"></p><button type="button" id="del" hidden>Remover</button><button type="button" id="cancel">Cancelar</button><button class="main" id="save">Guardar</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Anular</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=['nome','morada','cp','localidade','fracoes','pisos','elevadores','nipc','inicio','fim','notas'],NUM=['fracoes','pisos','elevadores'];
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let db=null,all=[],editing=null,undoFn=null,tm=0,busy=false;
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+
+function mandate(d){
+  const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');if(!m)return '<small>Sem data</small>';
+  const t=new Date(),n=Math.round((Date.UTC(+m[1],m[2]-1,+m[3])-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
+  const s=n<0?'Terminado':n===0?'Termina hoje':n<=60?'Termina em '+pl(n,'dia','dias'):'';
+  return `${m[3]}/${m[2]}/${m[1]}`+(s?`<small class="warn">${s}</small>`:'');
+}
+function draw(){
+  const nf=all.reduce((a,p)=>a+(+p.fracoes||0),0);
+  $('sum').textContent=all.length?pl(all.length,'prédio','prédios')+' a teu cargo, '+pl(nf,'fração','frações')+' no total':'Nenhum prédio a teu cargo';
+  $('empty').hidden=!!all.length;$('listing').hidden=!all.length;
+  $('demonote').hidden=!all.some(p=>p.exemplo);
+  const cur=$('loc').value,ls=[...new Set(all.map(p=>p.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+  $('loc').innerHTML='<option value="">Localidade</option>'+ls.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
+  $('loc').value=ls.includes(cur)?cur:'';
+  rows();
+}
+function rows(){
+  const q=norm($('q').value.trim()),l=$('loc').value,o=$('ord').value;
+  const r=all.filter(p=>(!l||p.localidade===l)&&norm([p.nome,p.morada,p.cp,p.localidade,p.nipc].join(' ')).includes(q))
+   .sort((a,b)=>(o==='fracoes'?b.fracoes-a.fracoes:o==='fim'?(a.fim||'9').localeCompare(b.fim||'9'):0)||String(a.nome).localeCompare(b.nome,'pt'));
+  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc(p.morada)}, ${esc([p.cp,p.localidade].filter(Boolean).join(' '))}${p.exemplo?' (exemplo)':''}</small></td><td class="n" data-u="${p.fracoes===1?'fração':'frações'}">${esc(p.fracoes)}</td><td class="n" data-u="${p.pisos===1?'piso':'pisos'}">${esc(p.pisos)}</td><td>${mandate(p.fim)}</td></tr>`).join('');
+  $('none').hidden=!!r.length;
+}
+function open(id,vals){
+  const p=id?all.find(x=>x.id===id):null;if(id&&!p)return;
+  editing=id||null;const v=vals||p||{};
+  F.forEach(k=>$(k).value=v[k]??'');
+  $('dt').textContent=p?p.nome:'Adicionar prédio';$('del').hidden=!p;$('msg').textContent='';
+  $('more').open=!!p&&['inicio','fim','cp','nipc','elevadores','notas'].some(k=>v[k]!=null&&v[k]!=='');
+  if(!$('dlg').open)$('dlg').showModal();
+  if(!p)$('nome').focus();
+}
+function toast(t,fn){clearTimeout(tm);$('tt').textContent=t;undoFn=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,8000)}
+const strip=({id,...d})=>d;
+const nipcOk=s=>{if(!/^\d{9}$/.test(s))return false;let t=0;for(let i=0;i<8;i++)t+=s[i]*(9-i);const r=11-t%11;return +s[8]===(r>9?0:r)};
+function check(d){
+  if(!d.nome)return['nome','Indica o nome do prédio.'];
+  if(!d.morada)return['morada','Indica a morada.'];
+  if(d.cp&&!/^\d{4}-\d{3}$/.test(d.cp))return['cp','O código postal tem o formato 0000-000.'];
+  if(!d.localidade)return['localidade','Indica a localidade.'];
+  for(const[k,n,a,b]of[['fracoes','de frações',1,2000],['pisos','de pisos',1,60],['elevadores','de elevadores',0,50]]){if(k==='elevadores'&&d[k]===null&&!$(k).validity.badInput)continue;if(!Number.isInteger(d[k])||d[k]<a||d[k]>b)return[k,`O número ${n} tem de ser inteiro, entre ${a} e ${b}.`]}
+  if(d.nipc&&!nipcOk(d.nipc))return['nipc','Este NIPC não é válido. Confirma os 9 dígitos.'];
+  if(d.inicio&&d.fim&&d.fim<d.inicio)return['fim','O fim do mandato é anterior ao início.'];
+}
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const d={};F.forEach(k=>{const v=$(k).value.trim();d[k]=NUM.includes(k)?(v===''?null:+v):v});
+  d.nipc=d.nipc.replace(/\s/g,'');if(/^\d{7}$/.test(d.cp))d.cp=d.cp.slice(0,4)+'-'+d.cp.slice(4);
+  const bad=check(d);if(bad){$('msg').textContent=bad[1];if($('more').contains($(bad[0])))$('more').open=true;$(bad[0]).focus();return}
+  const old=editing&&all.find(p=>p.id===editing);if(old?.exemplo)d.exemplo=true;
+  busy=true;$('save').disabled=true;$('msg').textContent='';
+  try{await db.doc('predios/'+(editing||crypto.randomUUID())).set(d);$('dlg').close();toast(old?'Alterações guardadas.':'Prédio adicionado.')}
+  catch(x){$('msg').textContent='Não foi possível guardar. Verifica a ligação e tenta de novo.'}
+  busy=false;$('save').disabled=false;
+});
+$('del').onclick=async()=>{
+  const p=all.find(x=>x.id===editing);if(!p||busy)return;busy=true;
+  try{await db.doc('predios/'+p.id).delete();$('dlg').close();toast(`${p.nome} foi removido.`,()=>db.doc('predios/'+p.id).set(strip(p)))}
+  catch(x){$('msg').textContent='Não foi possível remover. Tenta de novo.'}
+  busy=false;
+};
+$('undo').onclick=async()=>{const fn=undoFn;$('toast').hidden=true;try{await fn?.()}catch(x){toast('Não foi possível anular.')}};
+$('cancel').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>{editing=null;$('f').reset()});
+$('add').onclick=$('first').onclick=()=>open();
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)});
+$('q').oninput=$('loc').onchange=$('ord').onchange=rows;
+$('demo').onclick=async()=>{
+  const day=n=>{const t=new Date();t.setDate(t.getDate()+n);return[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-')};
+  const S=[['Edifício Miradouro','Rua do Exemplo, 12','Lisboa',18,6,1,-325,40],['Edifício Atlântico','Avenida do Exemplo, 240','Matosinhos',36,9,2,-160,205],['Prédio das Oliveiras','Largo do Exemplo, 3','Setúbal',8,4,0,-90,275],['Residencial Jardim','Praceta do Exemplo, 7','Lisboa',24,8,2,-240,125]];
+  $('demo').disabled=true;
+  try{for(const[i,s]of S.entries())await db.doc('predios/exemplo-'+(i+1)).set({nome:s[0],morada:s[1],cp:'',localidade:s[2],fracoes:s[3],pisos:s[4],elevadores:s[5],nipc:'',inicio:day(s[6]),fim:day(s[7]),notas:'',exemplo:true})}
+  catch(x){toast('Não foi possível carregar os exemplos.')}
+  $('demo').disabled=false;
+};
+$('undemo').onclick=async()=>{
+  const ex=all.filter(p=>p.exemplo);$('undemo').disabled=true;
+  try{for(const p of ex)await db.doc('predios/'+p.id).delete();toast('Exemplos removidos.',async()=>{for(const p of ex)await db.doc('predios/'+p.id).set(strip(p))})}
+  catch(x){toast('Não foi possível remover todos os exemplos.')}
+  $('undemo').disabled=false;
+};
+const fail=t=>{$('fail').textContent=t;$('fail').hidden=false;if(!all.length)$('sum').textContent='Lista indisponível'};
+let pending=null;
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({q:$('q').value,ord:$('ord').value,dlg:$('dlg').open?{id:editing,v:Object.fromEntries(F.map(k=>[k,$(k).value]))}:pending}));
+const start=s=>{if(s?.q)$('q').value=s.q;if(s?.ord)$('ord').value=s.ord;pending=s?.dlg||null;if(all.length)rows();if(!$('add').disabled)resume()};
+const resume=()=>{if(pending){const p=pending;pending=null;open(p.id,p.v)}};
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+// Fora do Claude (por exemplo, aberto a partir do GitHub), os dados ficam só neste navegador.
+function localDb(){
+  const K='condominios.predios',read=()=>JSON.parse(localStorage.getItem(K)||'{}');let cb;
+  const emit=()=>cb?.({docs:Object.entries(read()).map(([id,d])=>({id,data:()=>d}))});
+  const put=o=>{localStorage.setItem(K,JSON.stringify(o));emit()};
+  addEventListener('storage',e=>{if(e.key===K)emit()});
+  return{collection:()=>({onSnapshot(f){cb=f;emit()}}),doc(path){const id=path.split('/')[1];return{
+    async set(d){put({...read(),[id]:d})},async delete(){const o=read();delete o[id];put(o)}}}};
+}
+(async()=>{
+  let t=setTimeout(()=>fail('Os dados estão a demorar a carregar. A lista aparece assim que houver resposta.'),10000);
+  try{
+    db=window.claude?.use?await window.claude.use('db'):localDb();
+    if(!db){clearTimeout(t);return fail('Não foi possível aceder aos dados guardados. Abre esta página com a tua sessão Claude iniciada.')}
+    db.collection('predios').onSnapshot(s=>{
+      if(s.metadata?.fromCache&&!s.docs.length)return;
+      clearTimeout(t);$('fail').hidden=true;
+      all=s.docs.map(d=>({...d.data(),id:d.id}));$('add').disabled=false;draw();resume();
+    },()=>{clearTimeout(t);fail('Não foi possível ler os prédios. Recarrega a página ou confirma que tens permissão.')});
+  }catch(x){clearTimeout(t);fail('Não foi possível ler os prédios. Recarrega a página.')}
+})();
+}
+</script>
+</body>
+</html>
