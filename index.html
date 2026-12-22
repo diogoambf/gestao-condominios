@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão de condomínios</title>
-<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, inquilinos e fim de mandato. Cada prédio tem a sua lista de inquilinos, cada inquilino tem uma página com saldo, próximo pagamento, movimentos e recibos em PDF, o menu Importar cria prédios e inquilinos a partir de um Excel o menu Emails serve para escrever e enviar avisos aos inquilinos e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
+<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, proprietários e fim de mandato. Cada prédio tem a sua lista de proprietários, cada proprietário tem uma página com saldo, próximo pagamento, movimentos e recibos em PDF, o menu Importar cria prédios e proprietários a partir de um Excel o menu Emails serve para escrever e enviar avisos aos proprietários e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#66666e,#a5a5ae);--line:light-dark(#e9e9ec,#2a2a2e);--fill:light-dark(#f5f5f6,#1c1c1f);--act:light-dark(#2456e6,#8fabff);--warn:light-dark(#a84300,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414);--bad:light-dark(#c41c1c,#ff8f8f);--badbg:light-dark(#fdeceb,#3a1b1d);--ok:light-dark(#15704a,#7fdcae);--okbg:light-dark(#e6f4ec,#17352a)}
@@ -74,7 +74,7 @@ main{padding-bottom:100px}
 <div id="v-inicio" hidden><h1>Gestão de Condomínios</h1>
 <div class="tiles">
 <a href="#predios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 21V4h9v17M13 9h7v12M2.5 21h19M7.5 8h2M7.5 12h2M7.5 16h2M16.5 13v0M16.5 17v0"/></svg><b>Prédios</b><small id="home-n"></small></a>
-<a href="#emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7"/></svg><b>Emails</b><small>Avisos aos inquilinos</small></a>
+<a href="#emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7"/></svg><b>Emails</b><small>Avisos aos proprietários</small></a>
 <a href="#documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg><b>Documentos</b><small>Modelos para descarregar</small></a>
 <a href="#importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 16v4.5h16V16"/></svg><b>Importar</b><small>Prédios a partir de um Excel</small></a>
 </div></div>
@@ -105,7 +105,7 @@ thead{display:none}tbody tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:16p
 <section class="empty" id="empty" hidden><h2>Adiciona o teu primeiro prédio</h2><p>Só precisas do nome, da morada e do número de frações e pisos.</p><div class="acts"><button class="main" id="first">Adicionar prédio</button><button id="demo">Ver com exemplos</button></div></section>
 <section id="listing" hidden>
 <div class="tools"><input id="q" type="search" placeholder="Pesquisar" aria-label="Pesquisar por nome, morada ou NIPC" autocomplete="off"><select id="loc" aria-label="Filtrar por localidade"><option value="">Localidade</option></select><select id="ord" aria-label="Ordenar"><option value="nome">Por nome</option><option value="fracoes">Mais frações</option><option value="fim">Fim do mandato</option></select></div>
-<table><thead><tr><th>Prédio</th><th class="n">Frações</th><th class="n">Inquilinos</th><th>Fim do mandato</th></tr></thead><tbody id="rows"></tbody></table>
+<table><thead><tr><th>Prédio</th><th class="n">Frações</th><th class="n">Proprietários</th><th>Fim do mandato</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="none" hidden style="padding:40px 0;text-align:center;color:var(--soft)">Nenhum prédio corresponde à pesquisa.</p>
 <div class="note" id="demonote" hidden><span>Os prédios marcados “exemplo” são fictícios.</span><button id="undemo">Remover exemplos</button></div>
 </section>
@@ -134,13 +134,13 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 <a class="back" href="#predios">← Prédios</a>
 <div class="head"><div><h1 id="pn"></h1><p id="pa"></p></div><button id="edit">Editar prédio</button></div>
 <dl id="facts"></dl>
-<div class="sub"><h2 id="tc">Inquilinos</h2><button class="main" id="tadd">Adicionar inquilino</button></div>
-<div class="tbar"><input id="tq" type="search" placeholder="Pesquisar inquilino ou fração" aria-label="Pesquisar inquilinos" autocomplete="off"><button id="tdebt" aria-pressed="false" hidden></button></div>
-<table id="tt-t"><thead><tr><th>Fração</th><th>Inquilino</th><th>Piso</th><th>Contacto</th><th>Saldo</th></tr></thead><tbody id="trows"></tbody></table>
+<div class="sub"><h2 id="tc">Proprietários</h2><button class="main" id="tadd">Adicionar proprietário</button></div>
+<div class="tbar"><input id="tq" type="search" placeholder="Pesquisar proprietário ou fração" aria-label="Pesquisar proprietários" autocomplete="off"><button id="tdebt" aria-pressed="false" hidden></button></div>
+<table id="tt-t"><thead><tr><th>Fração</th><th>Proprietário</th><th>Piso</th><th>Contacto</th><th>Saldo</th></tr></thead><tbody id="trows"></tbody></table>
 <p id="tnone" style="padding:32px 0;text-align:center;color:var(--soft)" hidden></p>
 <div class="note" id="fnote" hidden><span id="fmsg"></span><button id="fgo"></button></div>
 </div>
-<div id="v-inquilino" hidden>
+<div id="v-proprietario" hidden>
 <style>
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
 .card{border-radius:22px;padding:24px;background:var(--fill);display:flex;flex-direction:column;gap:4px}
@@ -153,14 +153,14 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 .year li{border-radius:10px;padding:10px 2px;text-align:center;font-size:13px;line-height:1.3;background:var(--okbg);color:var(--ok);font-weight:500}
 .year li[data-s=no]{background:var(--badbg);color:var(--bad)}.year li[data-s=part]{background:var(--warnbg);color:var(--warn)}
 .year span{display:block;font-size:13px;font-weight:400}
-#v-inquilino dl{margin-top:16px}
+#v-proprietario dl{margin-top:16px}
 #mrows td:nth-child(1){white-space:nowrap;width:120px;color:var(--soft)}#mrows td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}#mrows td:nth-child(4){white-space:nowrap;padding-right:0;text-align:right}
 #mrows tr{cursor:default}#mrows tr:hover td{background:none}#mrows button{min-height:44px;min-width:44px;padding:0;background:none;color:var(--soft)}#mrows .rec{color:var(--act);padding:0 10px;font-size:15px}#mrows .rec svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
 #mhead th:nth-child(3){text-align:right;width:140px}#mhead th:last-child{width:170px;padding:0}#n-quota{background:var(--bg)}
 @media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}.year{grid-template-columns:repeat(6,minmax(0,1fr))}#mrows tr{display:grid;grid-template-columns:minmax(0,1fr) auto 80px;gap:0 6px;align-items:center;padding:10px 0}#mrows td,#mrows td:nth-child(1){width:auto}#mrows td:nth-child(1){grid-column:1;grid-row:2;font-size:14px}#mrows td:nth-child(2){grid-column:1;grid-row:1;font-size:16px;color:var(--ink)}#mrows td:nth-child(3){grid-column:2;grid-row:1/3;font-size:16px;color:var(--ink)}#mrows td:nth-child(3).good{color:var(--ok)}#mrows td:nth-child(4){grid-column:3;grid-row:1/3}#mrows .rec{padding:0;min-width:36px}#mrows .rec svg{margin:0}#mrows .rec span{display:none}#mrows button{min-width:40px}}
 </style>
 <a class="back" id="iback" href="#predios"></a>
-<div class="head"><div><h1 id="in"></h1><p id="ia"></p></div><button id="iedit">Editar inquilino</button></div>
+<div class="head"><div><h1 id="in"></h1><p id="ia"></p></div><button id="iedit">Editar proprietário</button></div>
 <div class="duo">
 <section class="card" id="bal"><h2 id="b-t"></h2><strong id="b-v"></strong><p id="b-d"></p><div class="acts"><button class="main" id="b-pay">Registar pagamento</button><button id="b-mail">Enviar lembrete</button><button id="b-rec">Último recibo</button></div></section>
 <section class="card"><h2>Próximo pagamento</h2><strong id="n-v"></strong><p id="n-d"></p><div class="acts"><button id="n-quota">Definir quota</button></div></section>
@@ -171,7 +171,7 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 <table id="mt"><thead id="mhead"><tr><th>Data</th><th>Descrição</th><th>Valor</th><th></th></tr></thead><tbody id="mrows"></tbody></table>
 <p id="mnone" style="padding:24px 0;color:var(--soft)" hidden>Ainda não há movimentos.</p>
 <button id="mall" hidden></button>
-<p class="help" id="ifict" hidden>Os pagamentos deste inquilino são fictícios.</p>
+<p class="help" id="ifict" hidden>Os pagamentos deste proprietário são fictícios.</p>
 </div>
 <div id="v-emails" hidden>
 <style>
@@ -195,16 +195,16 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 #hist pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;padding:16px;background:var(--fill);border-radius:12px}
 @media(max-width:480px){.ai{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="head"><div><h1>Emails</h1><p>Escreve um aviso e envia-o aos inquilinos</p></div></div>
+<div class="head"><div><h1>Emails</h1><p>Escreve um aviso e envia-o aos proprietários</p></div></div>
 <form id="ef" novalidate>
 <label>Para<select id="e-para"></select></label>
 <label>Modelo<select id="e-modelo"><option value="">Escolher modelo</option><option value="assembleia">Convocatória de assembleia</option><option value="obras">Obras no prédio</option><option value="corte">Corte de água ou luz</option><option value="quota">Lembrete de quota</option></select></label>
-<div class="w"><small id="e-info"></small><details id="e-det" hidden><summary>Escolher inquilinos</summary><div id="e-lista"></div></details></div>
+<div class="w"><small id="e-info"></small><details id="e-det" hidden><summary>Escolher proprietários</summary><div id="e-lista"></div></details></div>
 <div class="ai" id="e-ai" hidden><label>Escrever com o Claude<input id="e-pedido" maxlength="600" placeholder="Ex.: o elevador fica parado na terça de manhã" autocomplete="off"></label><button type="button" id="e-gerar">Gerar texto</button></div>
 <div id="e-campos" role="group" aria-labelledby="e-ct" hidden><p id="e-ct">Preenche os dados</p></div>
 <label class="w">Assunto<input id="e-assunto" maxlength="200" autocomplete="off"></label>
 <label class="w">Mensagem<textarea id="e-corpo" maxlength="20000"></textarea></label>
-<details class="w" id="e-def"><summary>O meu email e assinatura</summary><div class="more"><label class="w">O meu email<input id="e-meu" type="email" maxlength="160" autocomplete="email"></label><label class="w">Assinatura<textarea id="e-ass" rows="2" maxlength="300" placeholder="A Administração"></textarea></label><label class="w" id="e-tl" hidden>Emails de teste<textarea id="e-teste" rows="2" maxlength="600" placeholder="um@exemplo.pt, outro@exemplo.pt"></textarea><small>Substituem os emails fictícios dos inquilinos de demonstração. Separa-os por vírgulas.</small></label></div></details>
+<details class="w" id="e-def"><summary>O meu email e assinatura</summary><div class="more"><label class="w">O meu email<input id="e-meu" type="email" maxlength="160" autocomplete="email"></label><label class="w">Assinatura<textarea id="e-ass" rows="2" maxlength="300" placeholder="A Administração"></textarea></label><label class="w" id="e-tl" hidden>Emails de teste<textarea id="e-teste" rows="2" maxlength="600" placeholder="um@exemplo.pt, outro@exemplo.pt"></textarea><small>Substituem os emails fictícios dos proprietários de demonstração. Separa-os por vírgulas.</small></label></div></details>
 <p id="e-msg" class="warn" role="alert"></p>
 <div class="acts"><button class="main" id="e-enviar" hidden>Enviar</button><a class="btn" id="e-abrir" href="https://mail.google.com/mail/?view=cm" target="_blank" rel="noopener">Abrir no Gmail</a><button type="button" id="e-copiar">Copiar texto</button></div>
 </form>
@@ -224,12 +224,12 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 </ul><p id="dstat" role="status"></p>
 </div>
 <div id="v-importar" hidden>
-<div class="head"><div><h1>Importar</h1><p>Cria prédios e inquilinos a partir de um ficheiro Excel</p></div></div>
+<div class="head"><div><h1>Importar</h1><p>Cria prédios e proprietários a partir de um ficheiro Excel</p></div></div>
 <label class="drop" id="drop"><b>Escolher ficheiro Excel</b><span>ou arrasta-o para aqui (.xlsx)</span><input type="file" id="file" accept=".xlsx"></label>
 <p class="warn" id="ierr" role="alert" style="margin-top:18px" hidden></p>
 <div id="preview" hidden><ul id="plist"></ul><div class="acts"><button class="main" id="go">Importar</button><button id="icancel">Cancelar</button></div></div>
 <p id="istat" role="status"></p>
-<p class="help">Cada aba do ficheiro é um prédio. No topo ficam os dados do prédio (Prédio, Morada, Localidade, Frações, Pisos) e, por baixo, uma tabela com as colunas Fração e Inquilino. Piso, Lado (Esquerdo, Direito ou Frente), Telefone, Email e Início do contrato são opcionais. Se importares o mesmo ficheiro outra vez, os dados são atualizados, sem duplicar nem apagar nada. <a href="#documentos">Ver modelos em Documentos</a></p>
+<p class="help">Cada aba do ficheiro é um prédio. No topo ficam os dados do prédio (Prédio, Morada, Localidade, Frações, Pisos) e, por baixo, uma tabela com as colunas Fração e Proprietário. Piso, Lado (Esquerdo, Direito ou Frente), Telefone, Email e Proprietário desde são opcionais. Se importares o mesmo ficheiro outra vez, os dados são atualizados, sem duplicar nem apagar nada. <a href="#documentos">Ver modelos em Documentos</a></p>
 </div>
 <p class="warn" id="fail" role="alert" hidden style="padding-top:28px"></p>
 </main>
@@ -265,7 +265,7 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 </div></details>
 <div class="acts"><p id="msg" class="msg warn" role="alert"></p><button type="button" class="del" id="del" hidden>Remover</button><button type="button" id="cancel">Cancelar</button><button class="main" id="save">Guardar</button></div>
 </form></dialog>
-<dialog id="tdlg" aria-labelledby="tdt"><h2 id="tdt">Adicionar inquilino</h2>
+<dialog id="tdlg" aria-labelledby="tdt"><h2 id="tdt">Adicionar proprietário</h2>
 <form id="tf" novalidate>
 <label class="w">Nome<input id="t_nome" maxlength="120" autocomplete="off"></label>
 <label class="w">Fração<input id="t_fracao" maxlength="20" autocomplete="off"></label>
@@ -273,7 +273,7 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 <label>Lado<select id="t_lado"><option value="">Sem lado</option><option value="Esquerdo">Esquerdo</option><option value="Direito">Direito</option><option value="Frente">Frente</option></select></label>
 <label class="w">Telefone<input id="t_telefone" type="tel" maxlength="30" autocomplete="off"></label>
 <label class="w">Email<input id="t_email" type="email" maxlength="160" autocomplete="off"></label>
-<label class="w">Início do contrato<input id="t_desde" type="date"></label>
+<label class="w">Proprietário desde<input id="t_desde" type="date"></label>
 <div class="acts"><p id="tmsg" class="msg warn" role="alert"></p><button type="button" class="del" id="tdel" hidden>Remover</button><button type="button" id="tcancel">Cancelar</button><button class="main" id="tsave">Guardar</button></div>
 </form></dialog>
 <dialog id="mdlg" aria-labelledby="mdt"><h2 id="mdt"></h2>
@@ -322,8 +322,8 @@ const EN={
 "Fração": "Unit",
 "Pisos": "Floors",
 "Piso": "Floor",
-"Inquilinos": "Tenants",
-"Inquilino": "Tenant",
+"Proprietários": "Owners",
+"Proprietário": "Owner",
 "Contacto": "Contact",
 "Desde": "Since",
 "Elevadores": "Lifts",
@@ -335,10 +335,10 @@ const EN={
 "exemplo": "example",
 "Remover exemplos": "Remove examples",
 "Editar prédio": "Edit building",
-"Adicionar inquilino": "Add tenant",
-"Pesquisar inquilino ou fração": "Search tenant or unit",
-"Pesquisar inquilinos": "Search tenants",
-"Cria prédios e inquilinos a partir de um ficheiro Excel": "Create buildings and tenants from an Excel file",
+"Adicionar proprietário": "Add owner",
+"Pesquisar proprietário ou fração": "Search owner or unit",
+"Pesquisar proprietários": "Search owners",
+"Cria prédios e proprietários a partir de um ficheiro Excel": "Create buildings and owners from an Excel file",
 "Escolher ficheiro Excel": "Choose an Excel file",
 "ou arrasta-o para aqui (.xlsx)": "or drag it here (.xlsx)",
 "Cancelar": "Cancel",
@@ -347,11 +347,11 @@ const EN={
 "Anular": "Undo",
 "Ver modelos em Documentos": "See templates in Documents",
 "Documentos": "Documents",
-"Avisos aos inquilinos": "Notices to tenants",
+"Avisos aos proprietários": "Notices to owners",
 "Modelos para descarregar": "Templates to download",
 "Prédios a partir de um Excel": "Buildings from an Excel file",
 "Emails": "Emails",
-"Escreve um aviso e envia-o aos inquilinos": "Write a notice and send it to your tenants",
+"Escreve um aviso e envia-o aos proprietários": "Write a notice and send it to your owners",
 "Para": "To",
 "Modelo": "Template",
 "Escolher modelo": "Choose a template",
@@ -359,7 +359,7 @@ const EN={
 "Obras no prédio": "Building works (Portuguese)",
 "Corte de água ou luz": "Water or power cut (Portuguese)",
 "Lembrete de quota": "Fee reminder (Portuguese)",
-"Escolher inquilinos": "Choose tenants",
+"Escolher proprietários": "Choose owners",
 "Escrever com o Claude": "Write with Claude",
 "Ex.: o elevador fica parado na terça de manhã": "E.g. the lift will be off on Tuesday morning",
 "Gerar texto": "Generate text",
@@ -377,8 +377,8 @@ const EN={
 "Descrição": "Description",
 "Valor": "Amount",
 "Ainda não há movimentos.": "No transactions yet.",
-"Os pagamentos deste inquilino são fictícios.": "This tenant's payments are fictional.",
-"Editar inquilino": "Edit tenant",
+"Os pagamentos deste proprietário são fictícios.": "This owner's payments are fictional.",
+"Editar proprietário": "Edit owner",
 "Valor (€)": "Amount (€)",
 "Forma de pagamento": "Payment method",
 "Transferência": "Bank transfer",
@@ -401,7 +401,7 @@ const EN={
 "pagamento em atraso": "overdue payment",
 "pagamentos em atraso": "overdue payments",
 "Total pago em 12 meses": "Paid in the last 12 months",
-"Contrato desde": "Contract since",
+"Proprietário desde": "Owner since",
 "Indica um valor maior do que zero, como 35,00.": "Enter an amount above zero, such as 35.00.",
 "Indica a data.": "Enter the date.",
 "A data do pagamento não pode ser no futuro.": "The payment date cannot be in the future.",
@@ -414,14 +414,14 @@ const EN={
 "Os pagamentos ainda não carregaram. Tenta de novo daqui a pouco.": "Payments have not loaded yet. Try again shortly.",
 "Criar pagamentos fictícios": "Create fictional payments",
 "Remover pagamentos fictícios": "Remove fictional payments",
-"Os inquilinos ainda não têm pagamentos. Podes criar dados fictícios para todos, em todos os prédios.": "The tenants have no payments yet. You can create fictional data for all of them, in every building.",
+"Os proprietários ainda não têm pagamentos. Podes criar dados fictícios para todos, em todos os prédios.": "The owners have no payments yet. You can create fictional data for all of them, in every building.",
 "Há pagamentos fictícios, criados para experimentares.": "There are fictional payments, created for you to try things out.",
 "Pagamentos fictícios criados.": "Fictional payments created.",
 "Pagamentos fictícios removidos.": "Fictional payments removed.",
 "Não foi possível concluir. Tenta de novo.": "Could not finish. Try again.",
 "Dados de demonstração. Podes editar tudo; ao recarregar a página, volta ao início.": "Demo data. You can edit everything; reloading the page puts it back.",
 "Emails de teste": "Test emails",
-"Substituem os emails fictícios dos inquilinos de demonstração. Separa-os por vírgulas.": "They replace the fictional emails of the demo tenants. Separate them with commas.",
+"Substituem os emails fictícios dos proprietários de demonstração. Separa-os por vírgulas.": "They replace the fictional emails of the demo owners. Separate them with commas.",
 "Recibo": "Receipt",
 "Último recibo": "Latest receipt",
 "A preparar o recibo…": "Preparing the receipt…",
@@ -465,7 +465,7 @@ const EN={
 "Enviados": "Sent",
 "Só para mim (teste)": "Only me (test)",
 "Indica o teu email em “O meu email e assinatura”.": "Enter your email under “My email and signature”.",
-"Escolhe pelo menos um inquilino com email.": "Choose at least one tenant with an email address.",
+"Escolhe pelo menos um proprietário com email.": "Choose at least one owner with an email address.",
 "Escreve o assunto.": "Write the subject.",
 "Escreve a mensagem.": "Write the message.",
 "Escreve primeiro, numa frase, o que queres dizer.": "First write, in one sentence, what you want to say.",
@@ -489,30 +489,29 @@ const EN={
 "Frente": "Front",
 "Esq.": "Left",
 "Dto.": "Right",
-"falta o nome do prédio e os inquilinos": "the building name and the tenants are missing",
+"falta o nome do prédio e os proprietários": "the building name and the owners are missing",
 "O ficheiro ainda não tem prédios preenchidos.": "The file has no buildings filled in yet.",
-"Cada aba do ficheiro é um prédio. No topo ficam os dados do prédio (Prédio, Morada, Localidade, Frações, Pisos) e, por baixo, uma tabela com as colunas Fração e Inquilino. Piso, Lado (Esquerdo, Direito ou Frente), Telefone, Email e Início do contrato são opcionais. Se importares o mesmo ficheiro outra vez, os dados são atualizados, sem duplicar nem apagar nada.": "Each sheet in the file is one building. The building details go at the top (Building, Address, City, Units, Floors), with a table below that has the columns Unit and Tenant. Floor, Side (Left, Right or Front), Phone, Email and Contract start are optional. The same labels in Portuguese also work. If you import the same file again, the data is updated, with nothing duplicated or deleted.",
+"Cada aba do ficheiro é um prédio. No topo ficam os dados do prédio (Prédio, Morada, Localidade, Frações, Pisos) e, por baixo, uma tabela com as colunas Fração e Proprietário. Piso, Lado (Esquerdo, Direito ou Frente), Telefone, Email e Proprietário desde são opcionais. Se importares o mesmo ficheiro outra vez, os dados são atualizados, sem duplicar nem apagar nada.": "Each sheet in the file is one building. The building details go at the top (Building, Address, City, Units, Floors), with a table below that has the columns Unit and Owner. Floor, Side (Left, Right or Front), Phone, Email and Owner since are optional. The same labels in Portuguese also work. If you import the same file again, the data is updated, with nothing duplicated or deleted.",
 "Nome": "Name",
 "Morada": "Address",
 "Código postal": "Postal code",
 "Mais detalhes": "More details",
 "Telefone": "Phone",
 "Email": "Email",
-"Início do contrato": "Contract start",
 "Nenhum prédio a teu cargo": "No buildings under your management",
 "prédio": "building",
 "prédios": "buildings",
 "fração": "unit",
 "frações": "units",
-"inquilino": "tenant",
-"inquilinos": "tenants",
+"proprietário": "owner",
+"proprietários": "owners",
 "dia": "day",
 "dias": "days",
 "Sem data": "No date",
 "Terminado": "Ended",
 "Termina hoje": "Ends today",
-"Nenhum inquilino corresponde à pesquisa.": "No tenant matches your search.",
-"Este prédio ainda não tem inquilinos.": "This building has no tenants yet.",
+"Nenhum proprietário corresponde à pesquisa.": "No owner matches your search.",
+"Este prédio ainda não tem proprietários.": "This building has no owners yet.",
 "Indica o nome do prédio.": "Enter the building name.",
 "Indica a morada.": "Enter the address.",
 "O código postal tem o formato 0000-000.": "The postal code must look like 0000-000.",
@@ -523,17 +522,17 @@ const EN={
 "Prédio adicionado.": "Building added.",
 "Não foi possível guardar. Verifica a ligação e tenta de novo.": "Could not save. Check your connection and try again.",
 "Não foi possível remover tudo. Tenta de novo.": "Could not remove everything. Try again.",
-"Indica o nome do inquilino.": "Enter the tenant's name.",
-"Indica a fração onde habita.": "Enter the unit where they live.",
+"Indica o nome do proprietário.": "Enter the owner's name.",
+"Indica a fração.": "Enter the unit.",
 "Este email não é válido.": "This email is not valid.",
-"Inquilino adicionado.": "Tenant added.",
+"Proprietário adicionado.": "Owner added.",
 "Não foi possível remover. Tenta de novo.": "Could not remove. Try again.",
 "Não foi possível anular.": "Could not undo.",
 "Não foi possível carregar os exemplos.": "Could not load the examples.",
 "Exemplos removidos.": "Examples removed.",
 "Não foi possível remover todos os exemplos.": "Could not remove all the examples.",
 "Lista indisponível": "List unavailable",
-"falta a tabela com as colunas Fração e Inquilino": "the table with the columns Unit and Tenant is missing",
+"falta a tabela com as colunas Fração e Proprietário": "the table with the columns Unit and Owner is missing",
 "repete o nome de um prédio de outra aba": "it repeats the name of a building from another sheet",
 "Escolhe um ficheiro .xlsx. Se tiveres um .xls ou .csv, abre-o no Excel e guarda-o como .xlsx.": "Choose an .xlsx file. If you have an .xls or .csv, open it in Excel and save it as .xlsx.",
 "O ficheiro é demasiado grande. O limite é 10 MB.": "The file is too large. The limit is 10 MB.",
@@ -571,7 +570,7 @@ function mandate(d){
 function draw(){
   const nf=all.reduce((a,p)=>a+(+p.fracoes||0),0);
   $('sum').textContent=all.length?pl(all.length,'prédio','prédios')+L(' a teu cargo, ',' under your management, ')+pl(nf,'fração','frações')+L(' no total',' in total'):T('Nenhum prédio a teu cargo');
-  $('home-n').textContent=all.length?pl(all.length,'prédio','prédios')+', '+pl(ten.length,'inquilino','inquilinos'):T('Nenhum prédio a teu cargo');
+  $('home-n').textContent=all.length?pl(all.length,'prédio','prédios')+', '+pl(ten.length,'proprietário','proprietários'):T('Nenhum prédio a teu cargo');
   $('empty').hidden=!!all.length;$('listing').hidden=!all.length;
   $('demonote').hidden=!all.some(p=>p.exemplo);
   const cur=$('loc').value,ls=[...new Set(all.map(p=>p.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
@@ -582,10 +581,10 @@ function draw(){
 function route(){
   const h=location.hash.slice(1),t=h.startsWith('i-')&&ten.find(x=>x.id===h.slice(2)),p=t?all.find(x=>x.id===t.predioId):h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
   iid=t&&p?t.id:null;
-  view=['importar','documentos','emails'].includes(h)?h:iid?'inquilino':p?'predio':h==='predios'||/^[pi]-/.test(h)?'lista':'inicio';pid=p?p.id:null;
-  for(const v of['inicio','lista','predio','inquilino','importar','documentos','emails'])$('v-'+v).hidden=v!==view;
+  view=['importar','documentos','emails'].includes(h)?h:iid?'proprietario':p?'predio':h==='predios'||/^[pi]-/.test(h)?'lista':'inicio';pid=p?p.id:null;
+  for(const v of['inicio','lista','predio','proprietario','importar','documentos','emails'])$('v-'+v).hidden=v!==view;
   document.querySelectorAll('nav a').forEach(a=>a.hash===({importar:'#importar',documentos:'#documentos',emails:'#emails',inicio:''}[view]??'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(view==='predio')detail(p);if(view==='inquilino')person(t,p);
+  if(view==='predio')detail(p);if(view==='proprietario')person(t,p);
 }
 function detail(p){
   $('pn').textContent=p.nome;$('pa').textContent=[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ');
@@ -594,18 +593,18 @@ function detail(p){
 }
 function trows(){
   const a=of(pid),q=norm($('tq').value.trim());
-  $('tc').textContent=a.length?pl(a.length,'inquilino','inquilinos'):T('Inquilinos');$('tq').hidden=a.length<6;
+  $('tc').textContent=a.length?pl(a.length,'proprietário','proprietários'):T('Proprietários');$('tq').hidden=a.length<6;
   const k=t=>String(t.fracao||'');
   const nd=a.filter(t=>ledger(t.id)?.debt>0).length;$('tdebt').hidden=!nd;if(!nd)onlyDebt=false;$('tdebt').textContent=`${T('Em dívida')} (${nd})`;$('tdebt').setAttribute('aria-pressed',onlyDebt);fictNote();
   const r=a.filter(t=>(!onlyDebt||ledger(t.id)?.debt>0)&&($('tq').hidden||norm(TF.map(f=>t[f]).join(' ')).includes(q))).sort((x,y)=>k(x).length-k(y).length||k(x).localeCompare(k(y),'pt',{numeric:true})||x.nome.localeCompare(y.nome,'pt'));
   $('trows').innerHTML=r.map(t=>`<tr data-id="${esc(t.id)}"><td>${esc(t.fracao)}</td><td><button class="name">${esc(t.nome)}</button></td><td>${esc([t.piso,T({Esquerdo:'Esq.',Direito:'Dto.'}[t.lado]||t.lado||'')].filter(Boolean).join(' '))}</td><td>${esc(t.telefone)}${t.email?`<small>${esc(t.email)}</small>`:''}</td><td>${saldo(t.id)}</td></tr>`).join('');
-  $('tt-t').hidden=!r.length;$('tnone').hidden=!!r.length;$('tnone').textContent=T(a.length?'Nenhum inquilino corresponde à pesquisa.':'Este prédio ainda não tem inquilinos.');
+  $('tt-t').hidden=!r.length;$('tnone').hidden=!!r.length;$('tnone').textContent=T(a.length?'Nenhum proprietário corresponde à pesquisa.':'Este prédio ainda não tem proprietários.');
 }
 function rows(){
   const q=norm($('q').value.trim()),l=$('loc').value,o=$('ord').value;
   const r=all.filter(p=>(!l||p.localidade===l)&&norm([p.nome,p.morada,p.cp,p.localidade,p.nipc].join(' ')).includes(q))
    .sort((a,b)=>(o==='fracoes'?b.fracoes-a.fracoes:o==='fim'?(a.fim||'9').localeCompare(b.fim||'9'):0)||String(a.nome).localeCompare(b.nome,'pt'));
-  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc(p.morada)}, ${esc([p.cp,p.localidade].filter(Boolean).join(' '))}${p.exemplo?` (${T('exemplo')})`:''}</small></td><td class="n" data-u="${T(p.fracoes===1?'fração':'frações')}">${esc(p.fracoes)}</td><td class="n" data-u="${T(of(p.id).length===1?'inquilino':'inquilinos')}">${of(p.id).length}</td><td>${mandate(p.fim)}</td></tr>`).join('');
+  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc(p.morada)}, ${esc([p.cp,p.localidade].filter(Boolean).join(' '))}${p.exemplo?` (${T('exemplo')})`:''}</small></td><td class="n" data-u="${T(p.fracoes===1?'fração':'frações')}">${esc(p.fracoes)}</td><td class="n" data-u="${T(of(p.id).length===1?'proprietário':'proprietários')}">${of(p.id).length}</td><td>${mandate(p.fim)}</td></tr>`).join('');
   $('none').hidden=!!r.length;
 }
 function open(id,vals){
@@ -643,12 +642,12 @@ $('f').addEventListener('submit',async e=>{
 async function removeAll(ps){
   const ts=ps.flatMap(p=>of(p.id));
   const pg=ts.filter(t=>pay[t.id]).map(t=>['pagamentos/'+t.id,pay[t.id]]);
-  await pool([...pg.map(x=>[x[0]]),...ts.map(t=>['inquilinos/'+t.id]),...ps.map(p=>['predios/'+p.id])]);
-  return()=>pool([...ps.map(p=>['predios/'+p.id,strip(p)]),...ts.map(t=>['inquilinos/'+t.id,strip(t)]),...pg]);
+  await pool([...pg.map(x=>[x[0]]),...ts.map(t=>['proprietarios/'+t.id]),...ps.map(p=>['predios/'+p.id])]);
+  return()=>pool([...ps.map(p=>['predios/'+p.id,strip(p)]),...ts.map(t=>['proprietarios/'+t.id,strip(t)]),...pg]);
 }
 $('del').onclick=async()=>{
   const p=all.find(x=>x.id===editing);if(!p||busy)return;
-  const n=of(p.id).length,ask=L('Remover também ','Also remove ')+pl(n,'inquilino','inquilinos')+'?';
+  const n=of(p.id).length,ask=L('Remover também ','Also remove ')+pl(n,'proprietário','proprietários')+'?';
   if(n&&$('del').textContent!==ask){$('del').textContent=ask;return}
   busy=true;
   try{const back=await removeAll([p]);$('dlg').close();if(pid===p.id||view==='predio')location.hash='predios';toast(p.nome+L(' foi removido.',' was removed.'),back)}
@@ -666,23 +665,23 @@ async function pool(jobs,tick){
 function topen(id,vals){
   const t=id?ten.find(x=>x.id===id):null;if(id&&!t)return;
   tediting=id||null;const v=vals||t||{};TF.forEach(k=>$('t_'+k).value=v[k]??'');
-  $('tdt').textContent=t?t.nome:T('Adicionar inquilino');$('tdel').hidden=!t;$('tmsg').textContent='';
+  $('tdt').textContent=t?t.nome:T('Adicionar proprietário');$('tdel').hidden=!t;$('tmsg').textContent='';
   if(!$('tdlg').open)$('tdlg').showModal();if(!t)$('t_nome').focus();
 }
 $('tf').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
   const old=tediting&&ten.find(t=>t.id===tediting),d={predioId:old?old.predioId:pid};TF.forEach(k=>d[k]=$('t_'+k).value.trim());
-  const bad=!d.nome?['nome','Indica o nome do inquilino.']:!d.fracao?['fracao','Indica a fração onde habita.']:d.email&&!/^\S+@\S+\.\S+$/.test(d.email)?['email','Este email não é válido.']:null;
+  const bad=!d.nome?['nome','Indica o nome do proprietário.']:!d.fracao?['fracao','Indica a fração.']:d.email&&!/^\S+@\S+\.\S+$/.test(d.email)?['email','Este email não é válido.']:null;
   if(bad){$('tmsg').textContent=T(bad[1]);$('t_'+bad[0]).focus();return}
   busy=true;$('tsave').disabled=true;
-  try{await db.doc('inquilinos/'+(tediting||crypto.randomUUID())).set(d);$('tdlg').close();toast(old?'Alterações guardadas.':'Inquilino adicionado.')}
+  try{await db.doc('proprietarios/'+(tediting||crypto.randomUUID())).set(d);$('tdlg').close();toast(old?'Alterações guardadas.':'Proprietário adicionado.')}
   catch(x){$('tmsg').textContent=T('Não foi possível guardar. Verifica a ligação e tenta de novo.')}
   busy=false;$('tsave').disabled=false;
 });
 $('tdel').onclick=async()=>{
   const t=ten.find(x=>x.id===tediting);if(!t||busy)return;busy=true;
   const pg=pay[t.id];
-  try{if(pg)await db.doc('pagamentos/'+t.id).delete();await db.doc('inquilinos/'+t.id).delete();$('tdlg').close();if(view==='inquilino')location.hash='p-'+t.predioId;toast(t.nome+L(' foi removido.',' was removed.'),async()=>{await db.doc('inquilinos/'+t.id).set(strip(t));if(pg)await db.doc('pagamentos/'+t.id).set(pg)})}
+  try{if(pg)await db.doc('pagamentos/'+t.id).delete();await db.doc('proprietarios/'+t.id).delete();$('tdlg').close();if(view==='proprietario')location.hash='p-'+t.predioId;toast(t.nome+L(' foi removido.',' was removed.'),async()=>{await db.doc('proprietarios/'+t.id).set(strip(t));if(pg)await db.doc('pagamentos/'+t.id).set(pg)})}
   catch(x){$('tmsg').textContent=T('Não foi possível remover. Tenta de novo.')}
   busy=false;
 };
@@ -693,7 +692,7 @@ $('tdebt').onclick=()=>{onlyDebt=!onlyDebt;trows()};
 $('edit').onclick=()=>open(pid);
 addEventListener('hashchange',()=>{$('tq').value='';onlyDebt=allMov=false;route();scrollTo(0,0)});
 
-// ---- Pagamentos. Um documento por inquilino: planos (quota mensal e desde quando), dia de vencimento e movimentos.
+// ---- Pagamentos. Um documento por proprietário: planos (quota mensal e desde quando), dia de vencimento e movimentos.
 // As quotas não se guardam: calculam-se do plano até hoje. Valores em cêntimos.
 const p2=n=>String(n).padStart(2,'0'),dstr=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>dstr(new Date());
 const addM=(m,n)=>{const i=+m.slice(0,4)*12+ +m.slice(5,7)-1+n;return Math.floor(i/12)+'-'+p2(i%12+1)};
@@ -733,13 +732,13 @@ function person(t,p){
   const y=g?g.ch.filter(c=>c.mes&&c.data<=now).slice(-12):[];$('iyear').hidden=!y.length;
   $('year').innerHTML=y.map(c=>{const s=c.pago>=c.valor?'paga':c.pago?'parcial':c.data<now?'em falta':'';return`<li data-s="${{'em falta':'no',parcial:'part'}[s]||''}" title="${esc(cname(c))}: ${eur(c.pago)} / ${eur(c.valor)}">${esc(mname(c.mes,{month:'short'}).replace('.',''))}<span>${s?T(s):L('hoje','today')}</span></li>`}).join('');
   const from=dstr(new Date(new Date().setFullYear(new Date().getFullYear()-1)));
-  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>=from).reduce((a,x)=>a+x.valor,0))],['Telefone',t.telefone],['Email',t.email],['Contrato desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
+  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>=from).reduce((a,x)=>a+x.valor,0))],['Telefone',t.telefone],['Email',t.email],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
   const ms=g?[...g.ch.filter(c=>c.data<=now||!c.mes),...g.mv.filter(x=>x.tipo==='pagamento')].sort((a,b)=>b.data.localeCompare(a.data)||(a.tipo==='pagamento'?-1:1)):[],show=allMov?ms:ms.slice(0,10);
   $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${c?'':`<button class="rec" data-r="${esc(x.id)}" aria-label="${L('Descarregar recibo de ','Download receipt for ')}${esc(fdate(x.data))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></svg><span>${T('Recibo')}</span></button>`}${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento','Remove transaction')}">✕</button>`:''}</td></tr>`}).join('');
   $('mt').hidden=!ms.length;$('mnone').hidden=!!ms.length;$('mall').hidden=ms.length<=10||allMov;$('mall').textContent=L('Ver todos os ','See all ')+ms.length;
   $('ifict').hidden=DEMO||!g?.d.ficticio;
 }
-// Grava o documento de pagamentos do inquilino aberto e devolve a função de anular.
+// Grava o documento de pagamentos do proprietário aberto e devolve a função de anular.
 async function savePay(id,f){
   if(!payOk)throw 0;const old=pay[id],d=structuredClone(old||{dia:8,planos:[],movimentos:[]});f(d);
   await db.doc('pagamentos/'+id).set(d);return()=>old?db.doc('pagamentos/'+id).set(old):db.doc('pagamentos/'+id).delete();
@@ -785,7 +784,7 @@ $('b-mail').onclick=()=>{
   fill(`Lembrete: valor em dívida, fração ${t.fracao}`,`Caro(a) ${t.nome},\n\nSegundo os nossos registos, está por pagar o valor de ${e2(g.debt)}, relativo à fração ${t.fracao} do condomínio ${p.nome}:\n\n${g.late.map(c=>`- ${cname(c,'pt')}: ${e2(c.valor-c.pago)}`).join('\n')}\n\nAgradecemos a regularização assim que possível. Se já fez o pagamento, ignore este aviso ou envie-nos o comprovativo.`+bye());
   mails();
 };
-// ---- Recibos em PDF. O texto é sempre em português, porque é um documento para o inquilino.
+// ---- Recibos em PDF. O texto é sempre em português, porque é um documento para o proprietário.
 const loadPdf=()=>window.PDFLib?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/pdf-lib.min.js';x.onload=ok;x.onerror=()=>no(new Error('lib'));document.head.append(x)});
 const ePt=c=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(c/100).replace(/\s/g,' ');
 const dPt=d=>new Date(d+'T12:00').toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'});
@@ -826,7 +825,7 @@ async function receiptPdf(t,p,m){
   // valor
   y-=88;pg.drawRectangle({x:X,y,width:W,height:70,color:fill});tx('Valor recebido',X+18,y+46,10,F,soft);tx(ePt(m.valor),X+18,y+18,24,B);
   const ex=wrap(extenso(m.valor),230,10);let ey=y+35+(ex.length-1)*7-4;for(const l of ex){rt(l,R-18,ey,10,F,soft);ey-=14}
-  // dados do inquilino e do pagamento
+  // dados do proprietário e do pagamento
   y-=34;const col=(h,rows,x)=>{tx(h,x,y,10,F,soft);let k=y-18;for(const[i,v]of rows.filter(Boolean).entries())k=para(v,x,k,W/2-16,i?10.5:12,i?F:B);return k};
   const a=col('Recebemos de',[t.nome,t.fracao&&'Fração '+t.fracao,[t.piso&&'Piso '+t.piso,t.lado].filter(Boolean).join(', '),t.email],X),b=col('Pagamento',[dPt(m.data),m.metodo,m.desc],X+W/2+8);
   y=Math.min(a,b)-16;
@@ -862,11 +861,11 @@ async function receipt(id){
 }
 $('mrows').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)receipt(b.dataset.r)});
 $('b-rec').onclick=()=>{const l=ledger(iid)?.mv.filter(x=>x.tipo==='pagamento').sort((a,b)=>b.data.localeCompare(a.data))[0];if(l)receipt(l.id)};
-// ---- Dados fictícios, só para inquilinos que ainda não têm pagamentos
+// ---- Dados fictícios, só para proprietários que ainda não têm pagamentos
 function fictNote(){
   if(DEMO){$('fnote').hidden=true;return}
   const none=payOk&&ten.some(t=>!pay[t.id]),any=Object.values(pay).some(d=>d.ficticio);
-  $('fnote').hidden=!(none||any);$('fmsg').textContent=T(none?'Os inquilinos ainda não têm pagamentos. Podes criar dados fictícios para todos, em todos os prédios.':'Há pagamentos fictícios, criados para experimentares.');
+  $('fnote').hidden=!(none||any);$('fmsg').textContent=T(none?'Os proprietários ainda não têm pagamentos. Podes criar dados fictícios para todos, em todos os prédios.':'Há pagamentos fictícios, criados para experimentares.');
   if(!$('fgo').disabled){$('fgo').textContent=T(none?'Criar pagamentos fictícios':'Remover pagamentos fictícios');$('fgo').dataset.a=none?'new':'del'}
 }
 function invent(t,i,b){
@@ -904,7 +903,7 @@ const int=v=>/^\d+$/.test(str(v))?+v:null;
 const key=v=>norm(str(v)).replace(/[^a-z0-9]+/g,' ').trim();
 const LAB={building:'nome',address:'morada','postal code':'cp',city:'localidade',units:'fracoes',floors:'pisos',lifts:'elevadores','start of term':'inicio','end of term':'fim',notes:'notas',predio:'nome',edificio:'nome','nome do predio':'nome',morada:'morada','codigo postal':'cp',localidade:'localidade',cidade:'localidade',fracoes:'fracoes',pisos:'pisos',elevadores:'elevadores',nipc:'nipc','inicio do mandato':'inicio','fim do mandato':'fim',notas:'notas'};
 const SIDE={esquerdo:'Esquerdo',esq:'Esquerdo',e:'Esquerdo',left:'Esquerdo',direito:'Direito',dto:'Direito',dir:'Direito',d:'Direito',right:'Direito',frente:'Frente',fte:'Frente',frt:'Frente',f:'Frente',front:'Frente'};
-const COL={lado:'lado',side:'lado',andar:'piso',unit:'fracao',tenant:'nome',floor:'piso',phone:'telefone','contract start':'desde',fracao:'fracao',inquilino:'nome',inquilinos:'nome','nome do inquilino':'nome',piso:'piso',telefone:'telefone',telemovel:'telefone',email:'email','e mail':'email','inicio do contrato':'desde',desde:'desde'};
+const COL={proprietario:'nome',proprietarios:'nome','nome do proprietario':'nome',condomino:'nome',owner:'nome','proprietario desde':'desde','owner since':'desde','inicio do contrato':'desde',lado:'lado',side:'lado',andar:'piso',unit:'fracao',tenant:'nome',floor:'piso',phone:'telefone','contract start':'desde',fracao:'fracao',inquilino:'nome',inquilinos:'nome','nome do inquilino':'nome',piso:'piso',telefone:'telefone',telemovel:'telefone',email:'email','e mail':'email',desde:'desde'};
 function parse(ws){
   const p={},ts=[];let cols=null,badSide=0;
   ws.eachRow(row=>{
@@ -918,8 +917,8 @@ function parse(ws){
       const l=SIDE[key(t.lado)]||'';if(t.nome){if(t.lado&&!l)badSide++;t.lado=l;ts.push(t)}
     }
   });
-  if(!cols)return{sheet:ws.name,error:'falta a tabela com as colunas Fração e Inquilino'};
-  if(!p.nome&&!ts.length)return{sheet:ws.name,error:'falta o nome do prédio e os inquilinos',blank:!Object.keys(p).length};
+  if(!cols)return{sheet:ws.name,error:'falta a tabela com as colunas Fração e Proprietário'};
+  if(!p.nome&&!ts.length)return{sheet:ws.name,error:'falta o nome do prédio e os proprietários',blank:!Object.keys(p).length};
   const d={nome:str(p.nome)||ws.name};
   for(const k of['morada','cp','localidade','nipc','notas'])d[k]=str(p[k]);
   for(const k of NUM)d[k]=int(p[k]);for(const k of['inicio','fim'])d[k]=day(p[k]);
@@ -945,8 +944,8 @@ async function read(f){
 }
 function showPlan(){
   const ok=plan.filter(s=>!s.error);
-  $('plist').innerHTML=plan.map(s=>s.error?`<li><div><b>${esc(s.sheet)}</b><small class="warn">${L('Aba ignorada: ','Sheet skipped: ')}${esc(T(s.error))}</small></div></li>`:`<li><div><b>${esc(s.p.nome)}</b><small>${esc([s.p.morada,s.p.localidade].filter(Boolean).join(', ')||T('Sem morada'))}</small></div><div>${pl(s.ts.length,'inquilino','inquilinos')}<small>${T(s.old?'Já existe, será atualizado':'Novo prédio')}</small>${s.semFracao?`<small class="warn">${s.semFracao} ${L('sem fração','without a unit')}</small>`:''}${s.badSide?`<small class="warn">${s.badSide} ${L('com lado não reconhecido, fica vazio','with an unknown side, left blank')}</small>`:''}</div></li>`).join('');
-  $('go').hidden=!ok.length;$('go').textContent=`${T('Importar')} ${pl(ok.length,'prédio','prédios')} ${L('e','and')} ${pl(ok.reduce((a,s)=>a+s.ts.length,0),'inquilino','inquilinos')}`;
+  $('plist').innerHTML=plan.map(s=>s.error?`<li><div><b>${esc(s.sheet)}</b><small class="warn">${L('Aba ignorada: ','Sheet skipped: ')}${esc(T(s.error))}</small></div></li>`:`<li><div><b>${esc(s.p.nome)}</b><small>${esc([s.p.morada,s.p.localidade].filter(Boolean).join(', ')||T('Sem morada'))}</small></div><div>${pl(s.ts.length,'proprietário','proprietários')}<small>${T(s.old?'Já existe, será atualizado':'Novo prédio')}</small>${s.semFracao?`<small class="warn">${s.semFracao} ${L('sem fração','without a unit')}</small>`:''}${s.badSide?`<small class="warn">${s.badSide} ${L('com lado não reconhecido, fica vazio','with an unknown side, left blank')}</small>`:''}</div></li>`).join('');
+  $('go').hidden=!ok.length;$('go').textContent=`${T('Importar')} ${pl(ok.length,'prédio','prédios')} ${L('e','and')} ${pl(ok.reduce((a,s)=>a+s.ts.length,0),'proprietário','proprietários')}`;
   $('preview').hidden=false;$('drop').hidden=true;
 }
 $('file').onchange=e=>read(e.target.files[0]);
@@ -959,11 +958,11 @@ $('go').onclick=async()=>{
     const old=all.find(p=>norm(p.nome)===norm(s.p.nome)),id=old?old.id:crypto.randomUUID(),free=old?of(id):[];
     ps.push(['predios/'+id,old?{...strip(old),...full(s.p)}:s.p]);
     for(const t of s.ts){const i=free.findIndex(x=>norm(x.nome)===norm(t.nome)&&norm(x.fracao)===norm(t.fracao)),o=i<0?null:free.splice(i,1)[0];
-      ts.push(['inquilinos/'+(o?o.id:crypto.randomUUID()),{...(o?strip(o):t),...full(t),predioId:id}])}
+      ts.push(['proprietarios/'+(o?o.id:crypto.randomUUID()),{...(o?strip(o):t),...full(t),predioId:id}])}
   }
   const n=ps.length+ts.length;
   try{await pool(ps);await pool(ts,d=>$('istat').textContent=L(`A gravar ${ps.length+d} de ${n}…`,`Saving ${ps.length+d} of ${n}…`));
-    reset();$('istat').textContent='';location.hash='predios';toast(`${L('Importação concluída','Import complete')}: ${pl(ps.length,'prédio','prédios')} ${L('e','and')} ${pl(ts.length,'inquilino','inquilinos')}.`)}
+    reset();$('istat').textContent='';location.hash='predios';toast(`${L('Importação concluída','Import complete')}: ${pl(ps.length,'prédio','prédios')} ${L('e','and')} ${pl(ts.length,'proprietário','proprietários')}.`)}
   catch(x){$('istat').textContent='';ierr(x?.code==='quota_exceeded'?'Não há espaço para gravar mais dados.':'A importação parou a meio. Carrega em Importar outra vez para completar, sem criar duplicados.')}
   busy=false;$('go').disabled=$('icancel').disabled=false;
 };
@@ -973,9 +972,9 @@ const okMail=e=>/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(e||''),fake=e=>/@(
 const emsg=(t,ok)=>{$('e-msg').textContent=T(t||'');$('e-msg').classList.toggle('ok',!!ok);$('e-ct').textContent=T('Preenche os dados');$('e-ct').classList.remove('warn')};
 const toB=()=>all.find(p=>p.id===$('e-para').value);
 const TPL={
- assembleia:['Convocatória de assembleia de condóminos: [prédio]','Caros condóminos e inquilinos,\n\nConvocamos a assembleia de condóminos do condomínio [prédio], a realizar no dia [data da assembleia], às [hora da assembleia], em [local].\n\nOrdem de trabalhos:\n[ordem de trabalhos]\n\nSe não houver quórum à hora marcada, a assembleia reúne em segunda convocatória no dia [data da 2.ª convocatória], às [hora da 2.ª convocatória], no mesmo local.'],
- obras:['Obras no condomínio [prédio]','Caros vizinhos,\n\nInformamos que vão decorrer obras no condomínio [prédio], de [data de início] a [data de fim], entre as [hora de início] e as [hora de fim].\n\nTrabalhos previstos: [trabalhos previstos].\n\nPode haver ruído e limitações de passagem nesse período. Pedimos desculpa pelo incómodo e agradecemos a compreensão.'],
- corte:['Corte de [água ou luz] no condomínio [prédio]','Caros vizinhos,\n\nInformamos que haverá um corte de [água ou luz] no condomínio [prédio] no dia [data do corte], entre as [hora de início] e as [hora de fim].\n\nMotivo: [motivo].\n\nRecomendamos que se preparem com antecedência. Avisaremos se houver alterações.'],
+ assembleia:['Convocatória de assembleia de condóminos: [prédio]','Caros condóminos,\n\nConvocamos a assembleia de condóminos do condomínio [prédio], a realizar no dia [data da assembleia], às [hora da assembleia], em [local].\n\nOrdem de trabalhos:\n[ordem de trabalhos]\n\nSe não houver quórum à hora marcada, a assembleia reúne em segunda convocatória no dia [data da 2.ª convocatória], às [hora da 2.ª convocatória], no mesmo local.'],
+ obras:['Obras no condomínio [prédio]','Caros condóminos,\n\nInformamos que vão decorrer obras no condomínio [prédio], de [data de início] a [data de fim], entre as [hora de início] e as [hora de fim].\n\nTrabalhos previstos: [trabalhos previstos].\n\nPode haver ruído e limitações de passagem nesse período. Pedimos desculpa pelo incómodo e agradecemos a compreensão.'],
+ corte:['Corte de [água ou luz] no condomínio [prédio]','Caros condóminos,\n\nInformamos que haverá um corte de [água ou luz] no condomínio [prédio] no dia [data do corte], entre as [hora de início] e as [hora de fim].\n\nMotivo: [motivo].\n\nRecomendamos que se preparem com antecedência. Avisaremos se houver alterações.'],
  quota:['Lembrete: quota de condomínio de [mês da quota]','Caros condóminos,\n\nLembramos que a quota de condomínio de [mês da quota] do condomínio [prédio] deve ser paga até [data limite].\n\nSe já fez o pagamento, ignore este aviso. Para qualquer dúvida sobre o valor ou a forma de pagamento, responda a este email.'],
 };
 function people(){
@@ -1075,7 +1074,7 @@ $('e-meu').onchange=$('e-ass').onchange=$('e-teste').onchange=async()=>{
 // Devolve o email pronto, ou null se faltar alguma coisa.
 function mail(){
   const{p,to}=people(),me=$('e-meu').value.trim(),a=$('e-assunto').value.trim(),c=$('e-corpo').value.trim();
-  const bad=!okMail(me)?['Indica o teu email em “O meu email e assinatura”.','e-meu']:p&&!to.length?['Escolhe pelo menos um inquilino com email.','e-para']:!a?['Escreve o assunto.','e-assunto']:!c?['Escreve a mensagem.','e-corpo']:null;
+  const bad=!okMail(me)?['Indica o teu email em “O meu email e assinatura”.','e-meu']:p&&!to.length?['Escolhe pelo menos um proprietário com email.','e-para']:!a?['Escreve o assunto.','e-assunto']:!c?['Escreve a mensagem.','e-corpo']:null;
   if(bad){emsg(bad[0]);if(bad[1]==='e-meu')$('e-def').open=true;$(bad[1]).focus();return null}
   const f=check2(!!p);
   if(f){emsg(f[0]);const i=[...$('e-campos').querySelectorAll('[data-k]')].find(x=>x.dataset.k===f[1]);if(i){$('e-ct').textContent=T(f[0]);$('e-ct').classList.add('warn');i.classList.add('bad');i.focus()}else $('e-corpo').focus();return null}
@@ -1092,7 +1091,7 @@ $('e-gerar').onclick=async()=>{
   const b=$('e-gerar');b.disabled=true;b.textContent=T('A escrever…');emsg();
   try{
     const ai=await window.claude.use('sample');if(!ai)throw 0;
-    const o=await ai.json(`Escreve um email de um administrador de condomínio para os moradores, em português de Portugal, claro, cordial e curto. ${lang==='en'?'Se o pedido estiver em inglês, escreve o email em inglês. ':''}Usa só os factos do pedido; onde faltar um dado essencial põe um campo entre parênteses retos com o nome do dado, como [data de início], [hora de fim] ou [local], um dado por campo e nunca data e hora juntas. Não inventes datas, valores nem nomes. Não incluas despedida nem assinatura.\nPrédio: ${toB()?.nome||'não indicado'}\nPedido: ${q}\nResponde só com JSON: {"assunto":"...","mensagem":"...","lingua":"pt ou en"}`);
+    const o=await ai.json(`Escreve um email de um administrador de condomínio para os proprietários das frações, em português de Portugal, claro, cordial e curto. ${lang==='en'?'Se o pedido estiver em inglês, escreve o email em inglês. ':''}Usa só os factos do pedido; onde faltar um dado essencial põe um campo entre parênteses retos com o nome do dado, como [data de início], [hora de fim] ou [local], um dado por campo e nunca data e hora juntas. Não inventes datas, valores nem nomes. Não incluas despedida nem assinatura.\nPrédio: ${toB()?.nome||'não indicado'}\nPedido: ${q}\nResponde só com JSON: {"assunto":"...","mensagem":"...","lingua":"pt ou en"}`);
     if(typeof o?.assunto!=='string'||typeof o?.mensagem!=='string')throw 0;
     const l=o.lingua==='en'?'en':'pt';fill(o.assunto,o.mensagem.trim()+bye(l),l);
   }catch(x){emsg('Não foi possível gerar o texto. Tenta de novo.')}
@@ -1110,14 +1109,14 @@ function gmailInput(m,schema){
 const GERR={needs_reauth:1,server_not_connected:1,server_not_found:1,selection_required:1,approval_required:2,consent_required:2,cancelled:2,not_in_manifest:2,blocked_by_policy:3,not_granted:3,capability_disabled:3,capability_removed:3,held_export:3};
 $('ef').addEventListener('submit',async e=>{
   e.preventDefault();if(busy||$('e-enviar').hidden)return;const m=mail();if(!m)return;
-  const b=$('e-enviar'),ask=L('Confirmar envio a ','Confirm sending to ')+pl(m.n,'inquilino','inquilinos');
+  const b=$('e-enviar'),ask=L('Confirmar envio a ','Confirm sending to ')+pl(m.n,'proprietário','proprietários');
   if(m.bcc.length&&b.textContent!==ask){b.textContent=ask;return}
   busy=true;b.disabled=true;b.textContent=T('A enviar…');emsg();
   try{
     const g=await window.claude.use('mcp');if(!g)throw{code:'not_granted'};
     const d=await g.describeTool('Gmail','send_message').catch(()=>null);
     await g.callTool('Gmail','send_message',gmailInput(m,d?.inputSchema));
-    emsg(L('Email enviado para ','Email sent to ')+(m.bcc.length?pl(m.n,'inquilino','inquilinos')+'.':m.me+'.'),true);
+    emsg(L('Email enviado para ','Email sent to ')+(m.bcc.length?pl(m.n,'proprietário','proprietários')+'.':m.me+'.'),true);
     db.doc('emails/'+crypto.randomUUID()).set({data:new Date().toISOString(),assunto:m.a,corpo:m.c,para:m.para,n:m.n}).catch(()=>{});
   }catch(x){
     const k=GERR[x?.code];
@@ -1183,11 +1182,11 @@ hot?.snapshot?.(()=>({q:$('q').value,ord:$('ord').value,dlg:$('dlg').open?{id:ed
 const start=s=>{if(s?.q)$('q').value=s.q;if(s?.ord)$('ord').value=s.ord;pending=s?.dlg||null;if(all.length)rows();if(!$('add').disabled)resume()};
 const resume=()=>{if(pending){const p=pending;pending=null;if(!p.t)open(p.id,p.v);else if(all.some(x=>x.id===p.pid)){location.hash='p-'+p.pid;pid=p.pid;topen(p.id,p.v)}}};
 if(hot?.ready)hot.ready(start);else start(hot?.data);
-// ---- Demonstração: com DEMO a true, prédios, inquilinos e pagamentos vêm daqui e as alterações vivem só até recarregar.
+// ---- Demonstração: com DEMO a true, prédios, proprietários e pagamentos vêm daqui e as alterações vivem só até recarregar.
 // Com DEMO a false, tudo é guardado (no Claude, na base de dados; fora dele, no navegador).
 const DEMO=true;
-// Dados fictícios. Prédio: nome, morada, código postal, localidade, frações, pisos, elevadores, mandato (início, fim), inquilinos.
-// Inquilino: nome, fração, piso, lado, telefone, email, contrato desde.
+// Dados fictícios. Prédio: nome, morada, código postal, localidade, frações, pisos, elevadores, mandato (início, fim), proprietários.
+// Proprietário: nome, fração, piso, lado, telefone, email, proprietário desde.
 const SEED=[
 ["Edifício Aurora", "Rua das Camélias Azuis, 14", "1000-001", "Lisboa", 10, 5, 1, "2026-03-01", "2027-02-28",[
 ["Diana Quintas Valente", "A", "R/C", "Esquerdo", "900 000 001", "diana.valente1@example.com", "2022-08-01"],
@@ -1247,16 +1246,16 @@ const SEED=[
 ["Ana Ramos Oliveira", "AD", "9.º", "Direito", "900 000 053", "ana.oliveira53@example.com", "2025-09-01"]]]
 ];
 const auto_={};
-function testMails(){ // os emails de teste, se existirem, substituem os fictícios nos inquilinos que não foram editados
+function testMails(){ // os emails de teste, se existirem, substituem os fictícios nos proprietários que não foram editados
   if(!DEMO||!db?.mem)return;const l=(conf.teste||'').split(/[\s,;]+/).filter(okMail);let ch=0;
-  Object.keys(auto_).forEach(id=>{const t=db.mem.inquilinos[id],a=auto_[id],n=l.length?l[a.i%l.length]:a.orig;if(t&&t.email===a.cur&&n!==a.cur){db.mem.inquilinos[id]={...t,email:n};ch=1}if(!t||t.email===a.cur)a.cur=n});
-  if(ch)db.emit('inquilinos');
+  Object.keys(auto_).forEach(id=>{const t=db.mem.proprietarios[id],a=auto_[id],n=l.length?l[a.i%l.length]:a.orig;if(t&&t.email===a.cur&&n!==a.cur){db.mem.proprietarios[id]={...t,email:n};ch=1}if(!t||t.email===a.cur)a.cur=n});
+  if(ch)db.emit('proprietarios');
 }
 function demoDb(){
-  const mem={predios:{},inquilinos:{},pagamentos:{}},cbs={};
+  const mem={predios:{},proprietarios:{},pagamentos:{}},cbs={};
   SEED.forEach((b,k)=>{const id='demo-'+(k+1);
     mem.predios[id]={nome:b[0],morada:b[1],cp:b[2],localidade:b[3],fracoes:b[4],pisos:b[5],elevadores:b[6],nipc:'',inicio:b[7],fim:b[8],notas:''};
-    b[9].forEach((x,i)=>{const tid=id+'-'+(i+1),t={predioId:id,nome:x[0],fracao:x[1],piso:x[2],lado:x[3],telefone:x[4],email:x[5],desde:x[6]};mem.inquilinos[tid]=t;auto_[tid]={i,orig:x[5],cur:x[5]};mem.pagamentos[tid]=invent(t,i,k)})});
+    b[9].forEach((x,i)=>{const tid=id+'-'+(i+1),t={predioId:id,nome:x[0],fracao:x[1],piso:x[2],lado:x[3],telefone:x[4],email:x[5],desde:x[6]};mem.proprietarios[tid]=t;auto_[tid]={i,orig:x[5],cur:x[5]};mem.pagamentos[tid]=invent(t,i,k)})});
   const emit=c=>cbs[c]?.({docs:Object.entries(mem[c]).map(([id,d])=>({id,data:()=>d}))});
   // a configuração e o registo de emails enviados continuam a ser guardados
   const real=Promise.resolve(window.claude?.use?window.claude.use('db'):localDb()).catch(()=>null),need=async()=>{const d=await real;if(!d)throw{code:'unavailable'};return d};
@@ -1285,7 +1284,7 @@ route();
     db.collection('definicoes').onSnapshot(s=>{conf=s.docs.find(d=>d.id==='emails')?.data()||conf;testMails();later()},()=>{});
     db.collection('pagamentos').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;pay=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));payOk=true;later()},()=>{});
     db.collection('emails').onSnapshot(s=>{sent=s.docs.map(d=>d.data());later()},()=>{});
-    for(const c of['predios','inquilinos'])db.collection(c).onSnapshot(s=>{
+    for(const c of['predios','proprietarios'])db.collection(c).onSnapshot(s=>{
       if(s.metadata?.fromCache&&!s.docs.length)return;
       const a=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='predios')all=a;else ten=a;
       got[c]=1;loaded=Object.keys(got).length;later();

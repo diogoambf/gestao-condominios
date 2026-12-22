@@ -9,9 +9,9 @@ Aplicação web para gerir os prédios a cargo de um administrador de condomíni
 - Menu **Prédios** com a lista de todos os prédios a cargo
 - Adicionar, editar e remover prédios (com opção de anular)
 - Pesquisa, filtro por localidade e ordenação
-- Ficha de cada prédio com a lista de inquilinos (adicionar, editar, remover, pesquisar)
-- Página de cada inquilino: saldo (dívidas a vermelho), próximo pagamento, últimas quotas e movimentos; registo de pagamentos, cobranças e quota; lembrete por email; recibo em PDF de cada pagamento, com numeração por prédio e ano
-- Menu **Importar**: cria prédios e inquilinos a partir de um Excel, com uma aba por prédio
+- Ficha de cada prédio com a lista de proprietários (adicionar, editar, remover, pesquisar)
+- Página de cada proprietário: saldo (dívidas a vermelho), próximo pagamento, últimas quotas e movimentos; registo de pagamentos, cobranças e quota; lembrete por email; recibo em PDF de cada pagamento, com numeração por prédio e ano
+- Menu **Importar**: cria prédios e proprietários a partir de um Excel, com uma aba por prédio
 - Menu **Documentos**: descarrega o modelo do Excel em branco
 - Menu **Emails**: escreve avisos (com modelos e campos próprios para datas, horas e outros dados), escolhe os destinatários e envia. No Claude envia pelo Gmail ligado à conta; neste site abre o email já preenchido no Gmail
 - Aviso quando o fim do mandato está a 60 dias ou menos
@@ -22,11 +22,11 @@ Abre `index.html` num navegador. Não precisa de instalação nem de compilaçã
 
 ## Formato do Excel
 
-Cada aba é um prédio: dados do prédio no topo (etiqueta na coluna A, valor na B) e, por baixo, uma tabela com `Fração` e `Inquilino`. `Piso`, `Lado` (Esquerdo, Direito ou Frente), `Telefone`, `Email` e `Início do contrato` são opcionais. O modelo em branco é `exemplos/modelo-importacao.xlsx`.
+Cada aba é um prédio: dados do prédio no topo (etiqueta na coluna A, valor na B) e, por baixo, uma tabela com `Fração` e `Proprietário`. `Piso`, `Lado` (Esquerdo, Direito ou Frente), `Telefone`, `Email` e `Proprietário desde` são opcionais. O modelo em branco é `exemplos/modelo-importacao.xlsx`.
 
 ## Dados
 
-**Modo de demonstração (ativo).** A aplicação abre sempre com os mesmos prédios, inquilinos e pagamentos fictícios. Tudo pode ser editado, mas as alterações perdem-se ao recarregar a página. Só ficam guardados o idioma, o tema, a configuração de emails e o rascunho.
+**Modo de demonstração (ativo).** A aplicação abre sempre com os mesmos prédios, proprietários e pagamentos fictícios. Tudo pode ser editado, mas as alterações perdem-se ao recarregar a página. Só ficam guardados o idioma, o tema, a configuração de emails e o rascunho.
 
 Para guardar dados a sério, muda `const DEMO=true` para `false` em `index.html`. Nesse caso ficam no navegador usado (`localStorage`) ou, no Claude, na base de dados do artefacto. Nenhum dado registado vai para este repositório.
 
