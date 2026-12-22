@@ -33,10 +33,12 @@ input::placeholder{color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
+// Ligação ao Supabase (login e dados). Vazio: sem login, só demonstração. A chave é a pública ("publishable" ou "anon"); nunca pôr aqui a "secret".
+const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-LCXXzD1RhlvL4hLfONmySTJ9PJTpX4wCNloreQXXvVY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-/+J45pbCtzTM5wu090DdfrTjkbrGyy2gId/PMwGomZQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -50,6 +52,7 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;paddin
 #demo-n{background:var(--fill);color:var(--soft);font-size:1rem;text-align:center;padding:9px 16px}
 .brand{display:flex;align-items:center;gap:12px;min-height:48px;color:inherit;text-decoration:none;font-size:1.375rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
 .brand svg{flex:none;width:42px;height:42px;padding:9px;border-radius:12px;background:var(--act);color:var(--bg)}
+#conta{order:2;display:inline-flex;align-items:center;min-height:52px;padding:0 20px;border-radius:12px;background:var(--act);color:var(--bg);font-weight:600;text-decoration:none}#conta:hover{opacity:.88}.prefs{order:1}
 nav{order:3;width:100%;display:flex;gap:6px}
 nav a{display:flex;align-items:center;gap:9px;min-height:54px;padding:0 14px;text-decoration:none;color:var(--soft);font-weight:500;border-bottom:3px solid transparent}
 nav a:first-child{margin-left:-14px}
@@ -63,7 +66,7 @@ nav a[aria-current]{color:var(--act);font-weight:650;border-color:var(--act)}
 #z-1{font-size:1rem}#z-2{font-size:1.25rem}#z-3{font-size:1.5rem}
 #mode{display:flex;align-items:center;gap:8px;min-height:52px;font-size:1rem}
 #mode svg{width:20px;height:20px}#mode i{font-style:normal}#mode .sun,#mode[aria-pressed=true] .moon{display:none}#mode[aria-pressed=true] .sun{display:block}
-@media(max-width:700px){header .wrap{padding-bottom:12px}.brand{font-size:1.25rem}.prefs{margin:0;width:100%;gap:6px;justify-content:space-between}.lang button{min-width:36px;padding:0 5px}#mode{padding:0 10px;gap:6px}#mode-t i{display:none}#mode-t{text-transform:capitalize}
+@media(max-width:700px){header .wrap{padding-bottom:12px}.brand{font-size:1.25rem}.brand{flex:1}#conta{order:0;min-height:46px;padding:0 14px}.prefs{margin:0;width:100%;gap:6px;justify-content:space-between}.lang button{min-width:36px;padding:0 5px}#mode{padding:0 10px;gap:6px}#mode-t i{display:none}#mode-t{text-transform:capitalize}
 nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;justify-content:space-around;background:var(--bg);border-top:1px solid var(--edge);padding:0 4px env(safe-area-inset-bottom,0px)}
 nav a,nav a:first-child{flex-direction:column;justify-content:center;gap:2px;margin:0;padding:6px 4px;min-height:64px;font-size:min(.95rem,4vw);letter-spacing:-.01em;border:0;border-top:3px solid transparent}nav svg{width:26px;height:26px}
 main{padding-bottom:120px!important}#toast{bottom:88px!important}}
@@ -91,6 +94,7 @@ main{padding-bottom:100px}
 <header><div class="wrap">
 <a class="brand" href="#inicio"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 18V3.5h8V18M11 8h6v10M1.5 18h17M6 7h2M6 10.5h2M6 14h2M14 11.5v0M14 14.5v0"/></svg><span>Gestão de Condomínios</span></a>
 <nav aria-label="Menu principal"><a href="#predios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 21V4h9v17M13 9h7v12M2.5 21h19M7.5 8h2M7.5 12h2M7.5 16h2M16.5 13v0M16.5 17v0"/></svg><span>Prédios</span></a><a href="#importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 16v4.5h16V16"/></svg><span>Importar</span></a><a href="#emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7"/></svg><span>Emails</span></a><a href="#documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span>Documentos</span></a><a href="#ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v0"/></svg><span>Q&amp;A</span></a></nav>
+<a id="conta" href="#entrar" hidden>Entrar</a>
 <div class="prefs"><div class="lang" role="group" aria-label="Tamanho da letra"><button id="z-1" aria-label="Letra normal">A</button><button id="z-2" aria-label="Letra grande">A</button><button id="z-3" aria-label="Letra muito grande">A</button></div><div class="lang" role="group" aria-label="Idioma"><button id="l-pt" lang="pt" aria-label="Português">PT</button><button id="l-en" lang="en" aria-label="English">EN</button></div>
 <button id="mode" aria-pressed="false"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.8A7.2 7.2 0 0 1 8.2 3 7.2 7.2 0 1 0 17 11.8Z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></svg><span id="mode-t"><i>Modo </i>escuro</span></button></div>
 </div></header>
@@ -238,6 +242,27 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 <div class="acts"><button class="main" id="e-enviar" hidden>Enviar</button><a class="btn" id="e-abrir" href="https://mail.google.com/mail/?view=cm" target="_blank" rel="noopener noreferrer">Abrir no Gmail</a><button type="button" id="e-copiar">Copiar texto</button></div>
 </form>
 <div id="e-hist" hidden><div class="sub"><h2>Enviados</h2></div><ul id="hist"></ul></div>
+</div>
+<div id="v-entrar" hidden>
+<style>
+.login{max-width:31rem;margin:44px auto 0;padding:clamp(24px,5vw,40px);border:1px solid var(--line);border-radius:22px;display:grid;gap:16px}
+.login h1{font-size:1.9rem}.login button{width:100%;min-height:54px}
+.login .ou{display:flex;align-items:center;gap:14px;color:var(--soft)}.login .ou::before,.login .ou::after{content:"";flex:1;height:1px;background:var(--line)}
+.login form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
+.login p{color:var(--soft)}.login p.warn{color:var(--warn)}.login p.good{color:var(--ok)}
+.login a{color:var(--act);min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+</style>
+<div class="login">
+<div id="l-fora"><h1>Entrar</h1><p style="margin-top:8px">Entra para guardares os teus prédios e os veres em qualquer dispositivo.</p></div>
+<div id="l-dentro" hidden><h1>A minha conta</h1><p style="margin-top:8px">Sessão iniciada como <b id="l-quem"></b></p></div>
+<p id="l-msg" role="alert" class="warn" hidden></p>
+<div id="l-op" style="display:grid;gap:16px"><button class="main" id="l-google">Entrar com o Google</button>
+<div class="ou">ou</div>
+<form id="lf" novalidate><label>Email<input id="l-email" type="email" maxlength="160" autocomplete="email"></label><button id="l-link">Receber link de acesso por email</button></form>
+<p>Não precisas de palavra-passe. O link serve uma vez e deve ser aberto neste mesmo browser.</p></div>
+<button id="l-sair" hidden>Terminar sessão</button>
+<a href="#inicio" id="l-demo">Continuar na demonstração</a>
+</div>
 </div>
 <div id="v-ajuda" hidden>
 <style>
@@ -529,6 +554,22 @@ const EN={
 "A tratar": "To do",
 "Mandato a terminar": "Term ending",
 "Permilagem por acertar": "Shares to correct",
+"Entrar": "Sign in",
+"A minha conta": "My account",
+"Entra para guardares os teus prédios e os veres em qualquer dispositivo.": "Sign in to save your buildings and see them on any device.",
+"Sessão iniciada como": "Signed in as",
+"Entrar com o Google": "Sign in with Google",
+"ou": "or",
+"Receber link de acesso por email": "Get a sign-in link by email",
+"Não precisas de palavra-passe. O link serve uma vez e deve ser aberto neste mesmo browser.": "You do not need a password. The link works once and must be opened in this same browser.",
+"Terminar sessão": "Sign out",
+"Continuar na demonstração": "Continue with the demo",
+"O login ainda não está ativo. Por agora, podes usar a demonstração.": "Sign-in is not active yet. For now, you can use the demo.",
+"A abrir o Google…": "Opening Google…",
+"Não foi possível entrar. Tenta de novo.": "Could not sign in. Try again.",
+"Não foi possível enviar o link. Espera um minuto e tenta de novo.": "Could not send the link. Wait a minute and try again.",
+"O login foi cancelado ou o link já não é válido. Tenta de novo.": "Sign-in was cancelled or the link is no longer valid. Try again.",
+"Não foi possível ligar ao servidor. Verifica a ligação e recarrega a página.": "Could not reach the server. Check your connection and reload the page.",
 "Preenche os dados": "Fill in the details",
 "Data da assembleia": "Meeting date",
 "Hora da assembleia": "Meeting time",
@@ -703,9 +744,9 @@ function home(){
 function route(){
   const h=location.hash.slice(1),t=h.startsWith('i-')&&ten.find(x=>x.id===h.slice(2)),p=t?all.find(x=>x.id===t.predioId):h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
   iid=t&&p?t.id:null;
-  view=['importar','documentos','emails','ajuda'].includes(h)?h:iid?'proprietario':p?'predio':h==='predios'||/^[pi]-/.test(h)?'lista':'inicio';pid=p?p.id:null;
-  for(const v of['inicio','lista','predio','proprietario','importar','documentos','emails','ajuda'])$('v-'+v).hidden=v!==view;
-  document.querySelectorAll('nav a').forEach(a=>a.hash===({importar:'#importar',documentos:'#documentos',emails:'#emails',ajuda:'#ajuda',inicio:''}[view]??'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  view=['importar','documentos','emails','ajuda','entrar'].includes(h)?h:iid?'proprietario':p?'predio':h==='predios'||/^[pi]-/.test(h)?'lista':'inicio';pid=p?p.id:null;
+  for(const v of['inicio','lista','predio','proprietario','importar','documentos','emails','ajuda','entrar'])$('v-'+v).hidden=v!==view;
+  document.querySelectorAll('nav a').forEach(a=>a.hash===({importar:'#importar',documentos:'#documentos',emails:'#emails',ajuda:'#ajuda',entrar:'',inicio:''}[view]??'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='predio')detail(p);if(view==='proprietario')person(t,p);
 }
 function detail(p){
@@ -1375,16 +1416,18 @@ const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informaç
 ["Os emails saem em português ou em inglês?","Are the emails in Portuguese or English?","No idioma que tiveres escolhido no topo. Se mudares de idioma com um modelo ou lembrete aberto, o texto muda também e os dados preenchidos mantêm-se.","In the language chosen at the top. If you switch language with a template or reminder open, the text switches too and the details you filled in stay."],["Como envio um lembrete a quem deve?", "How do I remind someone who owes money?", "Na página do proprietário, carrega em Enviar lembrete. O email abre com o valor e as quotas em atraso, para reveres antes de enviar.", "On the owner's page, press Send reminder. The email opens with the amount and the overdue fees, for you to check before sending."]]],
 ["Excel e documentos", "Excel and documents", [["Como importo prédios de um Excel?", "How do I import buildings from Excel?", "Descarrega o modelo em Documentos, preenche uma aba por prédio e uma linha por fração, e abre-o em Importar. Vês o que vai entrar antes de gravar.", "Download the template in Documents, fill in one sheet per building and one row per unit, and open it in Import. You see what will be added before saving.", "documentos", "Abrir Documentos", "Open Documents"],
 ["Se importar o mesmo ficheiro duas vezes, fica tudo repetido?", "If I import the same file twice, is everything duplicated?", "Não. Os prédios e proprietários que já existem são atualizados. A importação nunca apaga ninguém: se uma fração mudou de dono, corrige-a à mão.", "No. Buildings and owners that already exist are updated. Importing never deletes anyone: if a unit changed hands, correct it by hand."]]],
-["Dados e definições", "Data and settings", [["Os meus dados ficam guardados?", "Is my data saved?", "@DEMO", "@DEMO"],
+["Dados e definições", "Data and settings", [["Como entro na minha conta?", "How do I sign in?", "@LOGIN", "@LOGIN"],
+["Os meus dados ficam guardados?", "Is my data saved?", "@DEMO", "@DEMO"],
 ["O que mostra a página inicial?", "What does the home page show?", "O total em atraso, por prédio, quem deve há mais tempo e o que há a tratar, como mandatos que terminam nos próximos 90 dias. Carrega em qualquer linha para abrir a página respetiva.", "The total overdue, by building, who has owed the longest, and what needs doing, such as terms ending in the next 90 days. Press any row to open its page."],
 ["Posso aumentar a letra?", "Can I make the text bigger?", "Sim. No topo há três letras A: normal, grande e muito grande. A escolha fica guardada no teu browser.", "Yes. At the top there are three letter As: normal, large and very large. Your choice is saved in your browser."],
 ["Posso usar em inglês ou com fundo escuro?", "Can I use it in English or with a dark background?", "Sim, com os botões PT, EN e Modo escuro, no topo. A escolha fica guardada no teu browser.", "Yes, with the PT, EN and Dark mode buttons at the top. Your choice is saved in your browser."],
 ["Funciona no telemóvel?", "Does it work on a phone?", "Sim, no browser, com o menu em baixo. No site público também o podes pôr no ecrã inicial: abre o menu do browser e escolhe Adicionar ao ecrã principal. Fica com ícone, como uma aplicação.", "Yes, in the browser, with the menu at the bottom. On the public site you can also put it on your home screen: open the browser menu and choose Add to Home screen. It gets an icon, like an app."],
-["O que ainda não é possível fazer?", "What can't it do yet?", "Entrar com login, partilhar com colegas, registar despesas e fornecedores, fazer assembleias e atas, guardar documentos por prédio e enviar recibos ou lembretes em lote.", "Log in, share with colleagues, record expenses and suppliers, run meetings and minutes, store documents per building, or send receipts and reminders in bulk."]]]];
-const demoA=()=>DEMO?L('Ainda não. Os prédios, proprietários e pagamentos são de demonstração: podes mudar tudo, mas voltam ao início quando recarregas a página. Ficam guardados só o idioma, o tema, o tamanho da letra, o teu email, a assinatura, os emails de teste, o rascunho e, na versão do Claude, o registo dos emails enviados.','Not yet. The buildings, owners and payments are demo data: you can change everything, but it goes back to the start when you reload the page. Only the language, theme, text size, your email, signature, test addresses, draft and, in the Claude version, the log of sent emails are saved.'):window.claude?.use?L('Sim, na tua conta Claude, e aparecem em todos os teus dispositivos.','Yes, in your Claude account, and it shows up on all your devices.'):L('Sim, mas só neste browser. Não passam para outros dispositivos e perdem-se se limpares os dados do browser.','Yes, but only in this browser. It does not reach other devices and is lost if you clear the browser data.');
+["O que ainda não é possível fazer?", "What can't it do yet?", "Partilhar os mesmos prédios com colegas, registar despesas e fornecedores, fazer assembleias e atas, guardar documentos por prédio e enviar recibos ou lembretes em lote.", "Share the same buildings with colleagues, record expenses and suppliers, run meetings and minutes, store documents per building, or send receipts and reminders in bulk."]]]];
+const loginA=()=>window.claude?L('Nesta versão não é preciso: já entraste com a tua conta Claude. O login do site público é à parte.','You do not need to in this version: you are already signed in with your Claude account. The public site has its own sign-in.'):cloudOn()?L('Carrega em Entrar, no topo. Podes usar a tua conta Google ou receber um link por email, sem palavra-passe. Só entram os emails autorizados. Para saíres, abre A minha conta.','Press Sign in at the top. You can use your Google account or get a link by email, with no password. Only authorised emails can get in. To sign out, open My account.'):L('O login com Google e por email está preparado, mas ainda não foi ativado neste site.','Sign-in with Google and by email is ready, but has not been activated on this site yet.');
+const demoA=()=>user?L('Sim, na tua conta, e aparecem em todos os dispositivos onde entrares. Mais ninguém os consegue ver.','Yes, in your account, and it shows up on every device where you sign in. Nobody else can see it.'):DEMO?L('Ainda não. Os prédios, proprietários e pagamentos são de demonstração: podes mudar tudo, mas voltam ao início quando recarregas a página. Ficam guardados só o idioma, o tema, o tamanho da letra, o teu email, a assinatura, os emails de teste, o rascunho e, na versão do Claude, o registo dos emails enviados.','Not yet. The buildings, owners and payments are demo data: you can change everything, but it goes back to the start when you reload the page. Only the language, theme, text size, your email, signature, test addresses, draft and, in the Claude version, the log of sent emails are saved.'):window.claude?.use?L('Sim, na tua conta Claude, e aparecem em todos os teus dispositivos.','Yes, in your Claude account, and it shows up on all your devices.'):L('Sim, mas só neste browser. Não passam para outros dispositivos e perdem-se se limpares os dados do browser.','Yes, but only in this browser. It does not reach other devices and is lost if you clear the browser data.');
 function help(){
   const e=lang==='en'?1:0,q=norm($('a-q').value.trim());let n=0;
-  $('a-l').innerHTML=QA.map(g=>{const x=g[2].map(i=>[i[e],i[2+e]==='@DEMO'?demoA():i[2+e],i[4],i[5+e]]).filter(i=>norm(i[0]+' '+i[1]).includes(q));n+=x.length;
+  $('a-l').innerHTML=QA.map(g=>{const x=g[2].map(i=>[i[e],i[2+e]==='@DEMO'?demoA():i[2+e]==='@LOGIN'?loginA():i[2+e],i[4],i[5+e]]).filter(i=>norm(i[0]+' '+i[1]).includes(q));n+=x.length;
     return x.length?`<h2>${esc(g[e])}</h2>`+x.map(i=>`<details${q&&x.length<4?' open':''}><summary>${esc(i[0])}</summary><div><p>${esc(i[1])}</p>${i[2]?`<p><a href="#${i[2]}">${esc(i[3])}</a></p>`:''}</div></details>`).join(''):''}).join('');
   $('a-n').hidden=!!n;
 }
@@ -1432,7 +1475,7 @@ function setLang(l){
   for(const[f,k]of fixed)f(T(k));
   for(const x of['pt','en'])$('l-'+x).setAttribute('aria-pressed',x===l);
   $('toast').hidden=true;$('dstat').textContent='';ierr();emsg();if(!$('e-gerar').disabled)$('e-gerar').textContent=T('Gerar texto');if(failed)$('fail').textContent=T(failed);
-  markMode();help();if(loaded>1)draw();relang();if(plan)showPlan();
+  markMode();account();help();if(loaded>1)draw();relang();if(plan)showPlan();
 }
 for(const x of['pt','en'])$('l-'+x).onclick=()=>{try{localStorage.setItem('condominios.idioma',x)}catch(e){}setLang(x)};
 const sys=matchMedia('(prefers-color-scheme:dark)'),root=document.documentElement;
@@ -1447,9 +1490,71 @@ hot?.snapshot?.(()=>({q:$('q').value,ord:$('ord').value,dlg:$('dlg').open?{id:ed
 const start=s=>{if(s?.q)$('q').value=s.q;if(s?.ord)$('ord').value=s.ord;pending=s?.dlg||null;if(all.length)rows();if(!$('add').disabled)resume()};
 const resume=()=>{if(pending){const p=pending;pending=null;if(!p.t)open(p.id,p.v);else if(all.some(x=>x.id===p.pid)){location.hash='p-'+p.pid;pid=p.pid;topen(p.id,p.v)}}};
 if(hot?.ready)hot.ready(start);else start(hot?.data);
+// ---- Login e dados na nuvem (Supabase). Só no site público e só com CLOUD preenchido.
+let user=null,sb=null,lmsg=null;
+const cloudOn=()=>!window.claude&&!!(CLOUD.url&&CLOUD.key),here=()=>location.origin+location.pathname;
+let sbLib=null;
+async function client(){
+  if(sb)return sb;
+  await(sbLib||=new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/supabase.js';x.onload=ok;x.onerror=()=>{sbLib=null;no(new Error('lib'))};document.head.append(x)}));
+  sb=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{flowType:'pkce',persistSession:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&user){user=null;setTimeout(()=>location.reload(),0)}});
+  return sb;
+}
+// Verifica se há sessão. Devolve true se a pessoa entrou e tem acesso.
+async function session(){
+  const back=/[?&](code|error|error_description)=/.test(location.search+'&'+location.hash.slice(1));let saved=false;
+  try{saved=Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){}
+  if(!back&&!saved)return false; // quem só vê a demonstração não descarrega a biblioteca
+  const failed=/[?&]error(_description)?=/.test(location.search+'&'+location.hash.slice(1)),c=await client(),{data,error}=await c.auth.getSession();
+  if(back)history.replaceState(null,'',location.pathname+(data?.session?'#inicio':'#entrar'));
+  if(!data?.session){if(back||error)lmsg=['O login foi cancelado ou o link já não é válido. Tenta de novo.'];return false}
+  user=data.session.user;const a=await c.rpc('tenho_acesso');
+  if(a.error)throw a.error;
+  if(a.data!==true){lmsg=[L(`A conta ${user.email} ainda não tem acesso. Pede ao administrador do site para a autorizar.`,`The account ${user.email} does not have access yet. Ask the site's administrator to authorise it.`)];user=null;await c.auth.signOut({scope:'local'});history.replaceState(null,'',location.pathname+'#entrar');return false}
+  return true;
+}
+function account(){
+  const on=cloudOn();$('conta').hidden=!!window.claude;$('conta').textContent=T(user?'A minha conta':'Entrar');
+  $('l-fora').hidden=!!user;$('l-dentro').hidden=!user;$('l-quem').textContent=user?.email||'';$('l-op').hidden=!!user;$('l-sair').hidden=!user;$('l-demo').hidden=!!user;
+  for(const i of['l-google','l-link','l-email'])$(i).disabled=!on;
+  const m=lmsg||(!on?['O login ainda não está ativo. Por agora, podes usar a demonstração.']:null);$('l-msg').hidden=!m;$('l-msg').textContent=m?T(m[0]):'';$('l-msg').className=m?.[1]?'good':'warn';
+}
+$('l-google').onclick=async()=>{
+  const b=$('l-google');b.disabled=true;b.textContent=T('A abrir o Google…');lmsg=null;
+  try{const{error}=await(await client()).auth.signInWithOAuth({provider:'google',options:{redirectTo:here(),queryParams:{prompt:'select_account'}}});if(error)throw error}
+  catch(x){lmsg=['Não foi possível entrar. Tenta de novo.'];b.textContent=T('Entrar com o Google');account()}
+};
+addEventListener('pageshow',e=>{if(e.persisted){$('l-google').textContent=T('Entrar com o Google');account()}}); // voltou atrás a partir do Google
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('l-email').value.trim(),b=$('l-link');if(b.disabled)return;
+  if(!okMail(m)){lmsg=['Este email não é válido.'];account();return $('l-email').focus()}
+  b.disabled=true;b.textContent=T('A enviar…');
+  try{const{error}=await(await client()).auth.signInWithOtp({email:m,options:{emailRedirectTo:here()}});if(error)throw error;lmsg=[L(`Enviámos um link para ${m}. Abre-o neste browser. Se não aparecer, vê no spam.`,`We sent a link to ${m}. Open it in this browser. If you cannot find it, check your spam.`),1]}
+  catch(x){lmsg=['Não foi possível enviar o link. Espera um minuto e tenta de novo.']}
+  b.textContent=T('Receber link de acesso por email');account();
+});
+$('l-sair').onclick=async()=>{
+  $('l-sair').disabled=true;user=null;try{await sb.auth.signOut({scope:'local'})}catch(x){}
+  try{localStorage.removeItem(DK)}catch(x){} // o rascunho pode ter nomes e dívidas
+  location.hash='inicio';location.reload();
+};
+async function cloudDb(){
+  const mem={},cbs={},C=['predios','proprietarios','pagamentos','definicoes','emails'],T1=()=>sb.from('documentos');let at=0;
+  const bad=e=>({code:!e.code||/^(5|08|53|57)|PGRST00/.test(e.code)?'unavailable':'refused',message:e.message});
+  const read=async()=>{const all_=[];for(let i=0;;i+=1000){const{data,error}=await T1().select('colecao,id,dados').order('colecao').order('id').range(i,i+999);if(error)throw bad(error);all_.push(...data);if(data.length<1000)break}
+    for(const c of C)mem[c]={};for(const x of all_)if(mem[x.colecao])mem[x.colecao][x.id]=x.dados;at=Date.now()};
+  const emit=c=>cbs[c]?.({docs:Object.entries(mem[c]).map(([id,d])=>({id,data:()=>d}))});
+  await read();
+  // ao voltar à página, vai buscar o que mudou noutro dispositivo
+  document.addEventListener('visibilitychange',async()=>{if(document.hidden||busy||Date.now()-at<30000||document.querySelector('dialog[open]'))return;try{await read();C.forEach(emit)}catch(x){}});
+  return{collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1);return{
+    async set(d){const{error}=await T1().upsert({utilizador:user.id,colecao:c,id,dados:d},{onConflict:'utilizador,colecao,id'});if(error)throw bad(error);mem[c][id]=d;emit(c)},
+    async delete(){const{error}=await T1().delete().eq('utilizador',user.id).eq('colecao',c).eq('id',id);if(error)throw bad(error);delete mem[c][id];emit(c)}}}};
+}
 // ---- Demonstração: com DEMO a true, prédios, proprietários e pagamentos vêm daqui e as alterações vivem só até recarregar.
-// Com DEMO a false, tudo é guardado (no Claude, na base de dados; fora dele, no navegador).
-const DEMO=true;
+// Passa a false quando alguém entra. Posto a false aqui, os dados ficam na base de dados do Claude ou, fora dele, no navegador.
+let DEMO=true;
 // Dados fictícios. Prédio: nome, morada, código postal, localidade, frações, pisos, elevadores, mandato (início, fim), orçamento anual em cêntimos, proprietários.
 // Proprietário: nome, NIF (999999990 é o número genérico), morada se não viver no prédio, telefone, email, desde, frações [fração, piso, lado, permilagem].
 const SEED=[
@@ -1536,13 +1641,18 @@ function localDb(){
   return{collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const[c,id]=path.split('/');return{
     async set(d){put(c,{...read(c),[id]:d})},async delete(){const o=read(c);delete o[id];put(c,o)}}}};
 }
-help();if(!window.claude){const m=document.createElement('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}$('demo-n').hidden=!DEMO;$('e-tl').hidden=!DEMO;
+help();if(!window.claude){const m=document.createElement('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}const modeUI=()=>{$('demo-n').hidden=!DEMO;$('e-tl').hidden=!DEMO;account();help()};modeUI();
 if(lang==='en')setLang('en');else $('l-pt').setAttribute('aria-pressed',true);
 route();
 (async()=>{
   let t=setTimeout(()=>fail('Os dados estão a demorar a carregar. A lista aparece assim que houver resposta.'),10000);
   try{
-    db=DEMO?demoDb():window.claude?.use?await window.claude.use('db'):localDb();
+    if(cloudOn()){
+      try{if(await session()){db=await cloudDb();DEMO=false}}
+      catch(x){lmsg=['Não foi possível ligar ao servidor. Verifica a ligação e recarrega a página.'];clearTimeout(t);user=null;DEMO=false;modeUI();return fail(lmsg[0])}
+      modeUI();route();
+    }
+    if(!db)db=DEMO?demoDb():window.claude?.use?await window.claude.use('db'):localDb();
     if(!db){clearTimeout(t);return fail('Não foi possível aceder aos dados guardados. Abre esta página com a tua sessão Claude iniciada.')}
     const got={};let q=0;
     let dayNow=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dayNow!==today()&&loaded>1){dayNow=today();draw()}}); // página aberta de um dia para o outro

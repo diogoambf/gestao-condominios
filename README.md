@@ -46,4 +46,18 @@ Para guardar dados a sério, muda `const DEMO=true` para `false` em `index.html`
 - Todo o texto vindo de formulários, ficheiros ou dados guardados é tratado como texto, nunca como código.
 - No site público há uma política de conteúdos (CSP) que só deixa correr o script publicado. **Depois de alterar o script em `index.html`, corre `python3 ferramentas/atualizar-csp.py`**, ou a página deixa de funcionar.
 - Os ficheiros Excel são lidos no navegador e não são enviados para lado nenhum.
-- Não há login: este site não deve guardar dados pessoais reais. Os sites em `diogoambf.github.io` partilham o mesmo armazenamento do navegador.
+- Com login, cada pessoa só lê e altera os seus dados, e só entram os emails autorizados (`supabase/esquema.sql`). Sem login ativo, só há dados de demonstração.
+- Os sites em `diogoambf.github.io` partilham o mesmo armazenamento do navegador.
+
+## Login (Supabase)
+
+1. Cria um projeto em [supabase.com](https://supabase.com), de preferência numa região da União Europeia.
+2. Em **SQL Editor**, troca o email em `supabase/esquema.sql` pelo teu e corre tudo.
+3. Em **Authentication → URL Configuration**, põe `https://diogoambf.github.io/gestao-condominios/` em **Site URL** e em **Redirect URLs**.
+4. No Google Cloud, em **Google Auth Platform → Clients**, cria um cliente **Web application**. Em **Authorized JavaScript origins** põe `https://diogoambf.github.io`; em **Authorized redirect URIs** põe o endereço de retorno que o Supabase mostra na página do Google.
+5. No Supabase, em **Authentication → Providers → Google**, cola o Client ID e o Client Secret.
+6. Em `index.html`, preenche `CLOUD` com o endereço do projeto e a chave pública. A chave secreta e o Client Secret nunca vão para este repositório.
+
+Para dar acesso a mais alguém: `insert into public.autorizados values ('email@exemplo.pt');`. Mantém ligada a confirmação de email no Supabase.
+
+`vendor/supabase.js`: [supabase-js](https://github.com/supabase/supabase-js) 2.121.0, licença MIT. Só é carregada para entrar ou quando já há sessão.
