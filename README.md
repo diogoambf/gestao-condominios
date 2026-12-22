@@ -40,3 +40,10 @@ Para guardar dados a sério, muda `const DEMO=true` para `false` em `index.html`
 `vendor/pdf-lib.min.js`: [pdf-lib](https://github.com/Hopding/pdf-lib) 1.17.1, licença MIT. Só é carregada ao gerar um recibo.
 
 `vendor/geist-*.woff2`: tipo de letra [Geist](https://github.com/vercel/geist-font), licença SIL Open Font License 1.1.
+
+## Segurança
+
+- Todo o texto vindo de formulários, ficheiros ou dados guardados é tratado como texto, nunca como código.
+- No site público há uma política de conteúdos (CSP) que só deixa correr o script publicado. **Depois de alterar o script em `index.html`, corre `python3 ferramentas/atualizar-csp.py`**, ou a página deixa de funcionar.
+- Os ficheiros Excel são lidos no navegador e não são enviados para lado nenhum.
+- Não há login: este site não deve guardar dados pessoais reais. Os sites em `diogoambf.github.io` partilham o mesmo armazenamento do navegador.
