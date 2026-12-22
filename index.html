@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão de condomínios</title>
-<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, inquilinos e fim de mandato. Cada prédio tem a sua lista de inquilinos, o menu Importar cria prédios e inquilinos a partir de um Excel o menu Emails serve para escrever e enviar avisos aos inquilinos e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
+<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, inquilinos e fim de mandato. Cada prédio tem a sua lista de inquilinos, cada inquilino tem uma página com saldo, próximo pagamento e movimentos, o menu Importar cria prédios e inquilinos a partir de um Excel o menu Emails serve para escrever e enviar avisos aos inquilinos e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#66666e,#a5a5ae);--line:light-dark(#e9e9ec,#2a2a2e);--fill:light-dark(#f5f5f6,#1c1c1f);--act:light-dark(#2456e6,#8fabff);--warn:light-dark(#a84300,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#66666e,#a5a5ae);--line:light-dark(#e9e9ec,#2a2a2e);--fill:light-dark(#f5f5f6,#1c1c1f);--act:light-dark(#2456e6,#8fabff);--warn:light-dark(#a84300,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414);--bad:light-dark(#c41c1c,#ff8f8f);--badbg:light-dark(#fdeceb,#3a1b1d);--ok:light-dark(#15704a,#7fdcae);--okbg:light-dark(#e6f4ec,#17352a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -32,6 +32,7 @@ input::placeholder{color:var(--soft)}
 header{border-bottom:1px solid var(--line)}
 .wrap{max-width:960px;margin:auto;padding-inline:clamp(16px,4vw,32px)}
 header .wrap{display:flex;align-items:center;gap:24px;height:68px}
+#demo-n{background:var(--fill);color:var(--soft);font-size:14px;text-align:center;padding:9px 16px}
 .brand{display:flex;align-items:center;gap:11px;min-height:44px;color:inherit;text-decoration:none;font-size:18px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .brand svg{flex:none;width:34px;height:34px;padding:7px;border-radius:10px;background:var(--act);color:var(--bg)}
 nav{height:100%;display:flex;gap:22px;padding-left:24px;position:relative}
@@ -68,6 +69,7 @@ main{padding-bottom:100px}
 <div class="prefs"><div class="lang" role="group" aria-label="Idioma"><button id="l-pt" lang="pt" aria-label="Português">PT</button><button id="l-en" lang="en" aria-label="English">EN</button></div>
 <button id="mode" aria-label="Modo noturno" title="Modo noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.8A7.2 7.2 0 0 1 8.2 3 7.2 7.2 0 1 0 17 11.8Z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></svg></button></div>
 </div></header>
+<p id="demo-n" hidden>Dados de demonstração. Podes editar tudo; ao recarregar a página, volta ao início.</p>
 <main class="wrap">
 <div id="v-inicio" hidden><h1>Gestão de Condomínios</h1>
 <div class="tiles">
@@ -115,8 +117,10 @@ dl{display:flex;flex-wrap:wrap;gap:18px 40px;margin:0;padding:20px 24px;backgrou
 dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}dl .w{flex-basis:100%}dl .w dd{font-weight:400}
 .sub{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:36px 0 14px}
 #tq{margin-bottom:10px}
-#trows td{overflow-wrap:anywhere}#trows td:first-child{width:90px}#tt-t th:last-child{width:130px;padding-left:16px}#trows td:last-child{padding-left:16px}
-@media(max-width:700px){#trows td:first-child{width:auto;min-width:32px;font-weight:600}#trows td:nth-child(2){flex:1;font-size:16px;color:var(--ink)}#trows td:nth-child(3){margin-left:auto}#trows td:nth-child(n+4){width:100%}#trows td:nth-child(n+3):empty{display:none}#trows tr{gap:2px 10px}#trows td:last-child{padding-left:0}}
+#trows td{overflow-wrap:anywhere}#trows td:first-child{width:90px}#tt-t th:last-child{width:150px;padding-left:16px;text-align:right}#trows td:last-child{padding-left:16px;text-align:right}
+@media(max-width:700px){#trows td:first-child{width:auto;min-width:32px;font-weight:600}#trows td:nth-child(2){flex:1;font-size:16px;color:var(--ink)}#trows td:nth-child(3){margin-left:auto}#trows td:nth-child(n+4){width:100%}#trows td:nth-child(n+3):empty{display:none}#trows tr{gap:2px 10px}#trows td:last-child{padding-left:0;text-align:left}}
+.bad{color:var(--bad);font-weight:600}.good{color:var(--ok)}
+.tbar{display:flex;gap:10px;margin-bottom:10px}.tbar #tq{margin:0}#tdebt{flex:none}#tdebt[aria-pressed=true]{background:var(--badbg);color:var(--bad)}
 .drop{display:grid;gap:8px;justify-items:center;text-align:center;padding:clamp(32px,7vw,60px) 20px;border:1.5px dashed var(--soft);border-radius:20px;cursor:pointer}
 .drop.on{background:var(--fill);border-color:var(--act)}.drop:focus-within{outline:2px solid var(--act);outline-offset:2px}
 .drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.drop span,.help{color:var(--soft)}
@@ -131,9 +135,43 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 <div class="head"><div><h1 id="pn"></h1><p id="pa"></p></div><button id="edit">Editar prédio</button></div>
 <dl id="facts"></dl>
 <div class="sub"><h2 id="tc">Inquilinos</h2><button class="main" id="tadd">Adicionar inquilino</button></div>
-<input id="tq" type="search" placeholder="Pesquisar inquilino ou fração" aria-label="Pesquisar inquilinos" autocomplete="off">
-<table id="tt-t"><thead><tr><th>Fração</th><th>Inquilino</th><th>Piso</th><th>Contacto</th><th>Desde</th></tr></thead><tbody id="trows"></tbody></table>
+<div class="tbar"><input id="tq" type="search" placeholder="Pesquisar inquilino ou fração" aria-label="Pesquisar inquilinos" autocomplete="off"><button id="tdebt" aria-pressed="false" hidden></button></div>
+<table id="tt-t"><thead><tr><th>Fração</th><th>Inquilino</th><th>Piso</th><th>Contacto</th><th>Saldo</th></tr></thead><tbody id="trows"></tbody></table>
 <p id="tnone" style="padding:32px 0;text-align:center;color:var(--soft)" hidden></p>
+<div class="note" id="fnote" hidden><span id="fmsg"></span><button id="fgo"></button></div>
+</div>
+<div id="v-inquilino" hidden>
+<style>
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.card{border-radius:22px;padding:24px;background:var(--fill);display:flex;flex-direction:column;gap:4px}
+.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:var(--soft)}
+.card strong{font-size:clamp(28px,5vw,40px);line-height:1.15;letter-spacing:-.03em;font-weight:650;font-variant-numeric:tabular-nums}
+.card .acts{margin-top:auto;padding-top:18px;justify-content:flex-start}
+#bal[data-s=bad]{background:var(--badbg)}#bal[data-s=bad] strong,#bal[data-s=bad] h2{color:var(--bad)}#bal[data-s=bad] .main{background:var(--bad);color:var(--bg)}#bal[data-s=bad] button:not(.main){background:var(--bg)}
+#bal[data-s=ok]{background:var(--okbg)}#bal[data-s=ok] strong,#bal[data-s=ok] h2{color:var(--ok)}#bal[data-s=ok] button:not(.main){background:var(--bg)}
+.year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.year li{border-radius:10px;padding:10px 2px;text-align:center;font-size:13px;line-height:1.3;background:var(--okbg);color:var(--ok);font-weight:500}
+.year li[data-s=no]{background:var(--badbg);color:var(--bad)}.year li[data-s=part]{background:var(--warnbg);color:var(--warn)}
+.year span{display:block;font-size:13px;font-weight:400}
+#v-inquilino dl{margin-top:16px}
+#mrows td:nth-child(1){white-space:nowrap;width:120px;color:var(--soft)}#mrows td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}#mrows td:nth-child(4){width:60px;padding-right:0;text-align:right}
+#mrows tr{cursor:default}#mrows tr:hover td{background:none}#mrows button{min-height:44px;min-width:44px;padding:0;background:none;color:var(--soft)}
+#mhead th:nth-child(3){text-align:right;width:140px}#mhead th:last-child{width:76px;padding:0}#n-quota{background:var(--bg)}
+@media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}.year{grid-template-columns:repeat(6,minmax(0,1fr))}#mrows tr{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:0 8px;align-items:center;padding:10px 0}#mrows td,#mrows td:nth-child(1){width:auto}#mrows td:nth-child(1){grid-column:1;grid-row:2;font-size:14px}#mrows td:nth-child(2){grid-column:1;grid-row:1;font-size:16px;color:var(--ink)}#mrows td:nth-child(3){grid-column:2;grid-row:1/3;font-size:16px;color:var(--ink)}#mrows td:nth-child(3).good{color:var(--ok)}#mrows td:nth-child(4){grid-column:3;grid-row:1/3}}
+</style>
+<a class="back" id="iback" href="#predios"></a>
+<div class="head"><div><h1 id="in"></h1><p id="ia"></p></div><button id="iedit">Editar inquilino</button></div>
+<div class="duo">
+<section class="card" id="bal"><h2 id="b-t"></h2><strong id="b-v"></strong><p id="b-d"></p><div class="acts"><button class="main" id="b-pay">Registar pagamento</button><button id="b-mail">Enviar lembrete</button></div></section>
+<section class="card"><h2>Próximo pagamento</h2><strong id="n-v"></strong><p id="n-d"></p><div class="acts"><button id="n-quota">Definir quota</button></div></section>
+</div>
+<div id="iyear"><div class="sub" style="padding-top:20px"><h2>Últimas quotas</h2></div><ul class="year" id="year"></ul></div>
+<dl id="ifacts"></dl>
+<div class="sub"><h2>Movimentos</h2><button id="b-extra">Adicionar cobrança</button></div>
+<table id="mt"><thead id="mhead"><tr><th>Data</th><th>Descrição</th><th>Valor</th><th></th></tr></thead><tbody id="mrows"></tbody></table>
+<p id="mnone" style="padding:24px 0;color:var(--soft)" hidden>Ainda não há movimentos.</p>
+<button id="mall" hidden></button>
+<p class="help" id="ifict" hidden>Os pagamentos deste inquilino são fictícios.</p>
 </div>
 <div id="v-emails" hidden>
 <style>
@@ -166,7 +204,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 <div id="e-campos" role="group" aria-labelledby="e-ct" hidden><p id="e-ct">Preenche os dados</p></div>
 <label class="w">Assunto<input id="e-assunto" maxlength="200" autocomplete="off"></label>
 <label class="w">Mensagem<textarea id="e-corpo" maxlength="20000"></textarea></label>
-<details class="w" id="e-def"><summary>O meu email e assinatura</summary><div class="more"><label class="w">O meu email<input id="e-meu" type="email" maxlength="160" autocomplete="email"></label><label class="w">Assinatura<textarea id="e-ass" rows="2" maxlength="300" placeholder="A Administração"></textarea></label></div></details>
+<details class="w" id="e-def"><summary>O meu email e assinatura</summary><div class="more"><label class="w">O meu email<input id="e-meu" type="email" maxlength="160" autocomplete="email"></label><label class="w">Assinatura<textarea id="e-ass" rows="2" maxlength="300" placeholder="A Administração"></textarea></label><label class="w" id="e-tl" hidden>Emails de teste<textarea id="e-teste" rows="2" maxlength="600" placeholder="um@exemplo.pt, outro@exemplo.pt"></textarea><small>Substituem os emails fictícios dos inquilinos de demonstração. Separa-os por vírgulas.</small></label></div></details>
 <p id="e-msg" class="warn" role="alert"></p>
 <div class="acts"><button class="main" id="e-enviar" hidden>Enviar</button><a class="btn" id="e-abrir" href="https://mail.google.com/mail/?view=cm" target="_blank" rel="noopener">Abrir no Gmail</a><button type="button" id="e-copiar">Copiar texto</button></div>
 </form>
@@ -237,6 +275,21 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 <label class="w">Email<input id="t_email" type="email" maxlength="160" autocomplete="off"></label>
 <label class="w">Início do contrato<input id="t_desde" type="date"></label>
 <div class="acts"><p id="tmsg" class="msg warn" role="alert"></p><button type="button" class="del" id="tdel" hidden>Remover</button><button type="button" id="tcancel">Cancelar</button><button class="main" id="tsave">Guardar</button></div>
+</form></dialog>
+<dialog id="mdlg" aria-labelledby="mdt"><h2 id="mdt"></h2>
+<form id="mf" novalidate>
+<label>Valor (€)<input id="m_valor" inputmode="decimal" maxlength="12" autocomplete="off"></label>
+<label>Data<input id="m_data" type="date"></label>
+<label class="w" id="m_ml">Forma de pagamento<select id="m_metodo"><option value="Transferência">Transferência</option><option value="MB WAY">MB WAY</option><option value="Débito direto">Débito direto</option><option value="Numerário">Numerário</option><option value="Cheque">Cheque</option></select></label>
+<label class="w" id="m_dl">Descrição<input id="m_desc" maxlength="120" autocomplete="off"></label>
+<div class="acts"><p id="mmsg" class="msg warn" role="alert"></p><button type="button" id="mcancel">Cancelar</button><button class="main" id="msave">Guardar</button></div>
+</form></dialog>
+<dialog id="qdlg" aria-labelledby="qdt"><h2 id="qdt">Quota mensal</h2>
+<form id="qf" novalidate>
+<label>Valor por mês (€)<input id="q_valor" inputmode="decimal" maxlength="12" autocomplete="off"></label>
+<label>Dia de vencimento<input id="q_dia" type="number" min="1" max="28"></label>
+<label class="w">A partir de<select id="q_desde"></select></label>
+<div class="acts"><p id="qmsg" class="msg warn" role="alert"></p><button type="button" id="qcancel">Cancelar</button><button class="main" id="qsave">Guardar</button></div>
 </form></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Anular</button></div>
 <script>
@@ -311,6 +364,64 @@ const EN={
 "Ex.: o elevador fica parado na terça de manhã": "E.g. the lift will be off on Tuesday morning",
 "Gerar texto": "Generate text",
 "A escrever…": "Writing…",
+"Saldo": "Balance",
+"Registar pagamento": "Record payment",
+"Enviar lembrete": "Send reminder",
+"Próximo pagamento": "Next payment",
+"Definir quota": "Set fee",
+"Alterar quota": "Change fee",
+"Últimas quotas": "Recent fees",
+"Movimentos": "Transactions",
+"Adicionar cobrança": "Add charge",
+"Data": "Date",
+"Descrição": "Description",
+"Valor": "Amount",
+"Ainda não há movimentos.": "No transactions yet.",
+"Os pagamentos deste inquilino são fictícios.": "This tenant's payments are fictional.",
+"Editar inquilino": "Edit tenant",
+"Valor (€)": "Amount (€)",
+"Forma de pagamento": "Payment method",
+"Transferência": "Bank transfer",
+"Débito direto": "Direct debit",
+"Numerário": "Cash",
+"Cheque": "Cheque",
+"Quota mensal": "Monthly fee",
+"Valor por mês (€)": "Amount per month (€)",
+"Dia de vencimento": "Due day",
+"A partir de": "Starting from",
+"Em dívida": "Owed",
+"Em dia": "Up to date",
+"Crédito a favor": "In credit",
+"Sem quota definida": "No fee set",
+"Sem pagamentos previstos": "No payments due",
+"Pagamento": "Payment",
+"paga": "paid",
+"parcial": "part paid",
+"em falta": "unpaid",
+"pagamento em atraso": "overdue payment",
+"pagamentos em atraso": "overdue payments",
+"Total pago em 12 meses": "Paid in the last 12 months",
+"Contrato desde": "Contract since",
+"Indica um valor maior do que zero, como 35,00.": "Enter an amount above zero, such as 35.00.",
+"Indica a data.": "Enter the date.",
+"A data do pagamento não pode ser no futuro.": "The payment date cannot be in the future.",
+"Indica a descrição da cobrança.": "Describe the charge.",
+"O dia de vencimento tem de estar entre 1 e 28.": "The due day must be between 1 and 28.",
+"Pagamento registado.": "Payment recorded.",
+"Cobrança adicionada.": "Charge added.",
+"Quota guardada.": "Fee saved.",
+"Movimento removido.": "Transaction removed.",
+"Os pagamentos ainda não carregaram. Tenta de novo daqui a pouco.": "Payments have not loaded yet. Try again shortly.",
+"Criar pagamentos fictícios": "Create fictional payments",
+"Remover pagamentos fictícios": "Remove fictional payments",
+"Os inquilinos ainda não têm pagamentos. Podes criar dados fictícios para todos, em todos os prédios.": "The tenants have no payments yet. You can create fictional data for all of them, in every building.",
+"Há pagamentos fictícios, criados para experimentares.": "There are fictional payments, created for you to try things out.",
+"Pagamentos fictícios criados.": "Fictional payments created.",
+"Pagamentos fictícios removidos.": "Fictional payments removed.",
+"Não foi possível concluir. Tenta de novo.": "Could not finish. Try again.",
+"Dados de demonstração. Podes editar tudo; ao recarregar a página, volta ao início.": "Demo data. You can edit everything; reloading the page puts it back.",
+"Emails de teste": "Test emails",
+"Substituem os emails fictícios dos inquilinos de demonstração. Separa-os por vírgulas.": "They replace the fictional emails of the demo tenants. Separate them with commas.",
 "Preenche os dados": "Fill in the details",
 "Data da assembleia": "Meeting date",
 "Hora da assembleia": "Meeting time",
@@ -441,6 +552,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const F=['nome','morada','cp','localidade','fracoes','pisos','elevadores','nipc','inicio','fim','notas'],NUM=['fracoes','pisos','elevadores'];
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const TF=['nome','fracao','piso','lado','telefone','email','desde'];
+let iid=null,pay={},payOk=false,onlyDebt=false,allMov=false;
 let db=null,all=[],ten=[],loaded=0,view='lista',pid=null,tediting=null,undoFn=null,tm=0,busy=false;
 const of=id=>ten.filter(t=>t.predioId===id),fdate=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?(lang==='en'?`${+d.slice(8)} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.slice(5,7)-1]} ${d.slice(0,4)}`:d.split('-').reverse().join('/')):'';
 const pl=(n,a,b)=>n+' '+T(n===1?a:b);
@@ -463,23 +575,25 @@ function draw(){
   rows();route();mails();
 }
 function route(){
-  const h=location.hash.slice(1),p=h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
-  view=['importar','documentos','emails'].includes(h)?h:p?'predio':h==='predios'||h.startsWith('p-')?'lista':'inicio';pid=p?p.id:null;
-  for(const v of['inicio','lista','predio','importar','documentos','emails'])$('v-'+v).hidden=v!==view;
+  const h=location.hash.slice(1),t=h.startsWith('i-')&&ten.find(x=>x.id===h.slice(2)),p=t?all.find(x=>x.id===t.predioId):h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
+  iid=t&&p?t.id:null;
+  view=['importar','documentos','emails'].includes(h)?h:iid?'inquilino':p?'predio':h==='predios'||/^[pi]-/.test(h)?'lista':'inicio';pid=p?p.id:null;
+  for(const v of['inicio','lista','predio','inquilino','importar','documentos','emails'])$('v-'+v).hidden=v!==view;
   document.querySelectorAll('nav a').forEach(a=>a.hash===({importar:'#importar',documentos:'#documentos',emails:'#emails',inicio:''}[view]??'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(p)detail(p);
+  if(view==='predio')detail(p);if(view==='inquilino')person(t,p);
 }
 function detail(p){
   $('pn').textContent=p.nome;$('pa').textContent=[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${T(f[0])}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
+  $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Em dívida',owed(of(p.id))?`<span class="bad">${eur(owed(of(p.id)))}</span>`:'',1],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${T(f[0])}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
   trows();
 }
 function trows(){
   const a=of(pid),q=norm($('tq').value.trim());
   $('tc').textContent=a.length?pl(a.length,'inquilino','inquilinos'):T('Inquilinos');$('tq').hidden=a.length<6;
   const k=t=>String(t.fracao||'');
-  const r=a.filter(t=>$('tq').hidden||norm(TF.map(f=>t[f]).join(' ')).includes(q)).sort((x,y)=>k(x).length-k(y).length||k(x).localeCompare(k(y),'pt',{numeric:true})||x.nome.localeCompare(y.nome,'pt'));
-  $('trows').innerHTML=r.map(t=>`<tr data-id="${esc(t.id)}"><td>${esc(t.fracao)}</td><td><button class="name">${esc(t.nome)}</button></td><td>${esc([t.piso,T({Esquerdo:'Esq.',Direito:'Dto.'}[t.lado]||t.lado||'')].filter(Boolean).join(' '))}</td><td>${esc(t.telefone)}${t.email?`<small>${esc(t.email)}</small>`:''}</td><td>${fdate(t.desde)}</td></tr>`).join('');
+  const nd=a.filter(t=>ledger(t.id)?.debt>0).length;$('tdebt').hidden=!nd;if(!nd)onlyDebt=false;$('tdebt').textContent=`${T('Em dívida')} (${nd})`;$('tdebt').setAttribute('aria-pressed',onlyDebt);fictNote();
+  const r=a.filter(t=>(!onlyDebt||ledger(t.id)?.debt>0)&&($('tq').hidden||norm(TF.map(f=>t[f]).join(' ')).includes(q))).sort((x,y)=>k(x).length-k(y).length||k(x).localeCompare(k(y),'pt',{numeric:true})||x.nome.localeCompare(y.nome,'pt'));
+  $('trows').innerHTML=r.map(t=>`<tr data-id="${esc(t.id)}"><td>${esc(t.fracao)}</td><td><button class="name">${esc(t.nome)}</button></td><td>${esc([t.piso,T({Esquerdo:'Esq.',Direito:'Dto.'}[t.lado]||t.lado||'')].filter(Boolean).join(' '))}</td><td>${esc(t.telefone)}${t.email?`<small>${esc(t.email)}</small>`:''}</td><td>${saldo(t.id)}</td></tr>`).join('');
   $('tt-t').hidden=!r.length;$('tnone').hidden=!!r.length;$('tnone').textContent=T(a.length?'Nenhum inquilino corresponde à pesquisa.':'Este prédio ainda não tem inquilinos.');
 }
 function rows(){
@@ -523,8 +637,9 @@ $('f').addEventListener('submit',async e=>{
 });
 async function removeAll(ps){
   const ts=ps.flatMap(p=>of(p.id));
-  await pool([...ts.map(t=>['inquilinos/'+t.id]),...ps.map(p=>['predios/'+p.id])]);
-  return()=>pool([...ps.map(p=>['predios/'+p.id,strip(p)]),...ts.map(t=>['inquilinos/'+t.id,strip(t)])]);
+  const pg=ts.filter(t=>pay[t.id]).map(t=>['pagamentos/'+t.id,pay[t.id]]);
+  await pool([...pg.map(x=>[x[0]]),...ts.map(t=>['inquilinos/'+t.id]),...ps.map(p=>['predios/'+p.id])]);
+  return()=>pool([...ps.map(p=>['predios/'+p.id,strip(p)]),...ts.map(t=>['inquilinos/'+t.id,strip(t)]),...pg]);
 }
 $('del').onclick=async()=>{
   const p=all.find(x=>x.id===editing);if(!p||busy)return;
@@ -561,15 +676,136 @@ $('tf').addEventListener('submit',async e=>{
 });
 $('tdel').onclick=async()=>{
   const t=ten.find(x=>x.id===tediting);if(!t||busy)return;busy=true;
-  try{await db.doc('inquilinos/'+t.id).delete();$('tdlg').close();toast(t.nome+L(' foi removido.',' was removed.'),()=>db.doc('inquilinos/'+t.id).set(strip(t)))}
+  const pg=pay[t.id];
+  try{if(pg)await db.doc('pagamentos/'+t.id).delete();await db.doc('inquilinos/'+t.id).delete();$('tdlg').close();if(view==='inquilino')location.hash='p-'+t.predioId;toast(t.nome+L(' foi removido.',' was removed.'),async()=>{await db.doc('inquilinos/'+t.id).set(strip(t));if(pg)await db.doc('pagamentos/'+t.id).set(pg)})}
   catch(x){$('tmsg').textContent=T('Não foi possível remover. Tenta de novo.')}
   busy=false;
 };
 $('tcancel').onclick=()=>$('tdlg').close();$('tadd').onclick=()=>topen();$('tq').oninput=trows;
 $('tdlg').addEventListener('close',()=>{tediting=null;$('tf').reset()});
-$('trows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)topen(b.dataset.id)});
+$('trows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)location.hash='i-'+b.dataset.id});
+$('tdebt').onclick=()=>{onlyDebt=!onlyDebt;trows()};
 $('edit').onclick=()=>open(pid);
-addEventListener('hashchange',()=>{$('tq').value='';route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{$('tq').value='';onlyDebt=allMov=false;route();scrollTo(0,0)});
+
+// ---- Pagamentos. Um documento por inquilino: planos (quota mensal e desde quando), dia de vencimento e movimentos.
+// As quotas não se guardam: calculam-se do plano até hoje. Valores em cêntimos.
+const p2=n=>String(n).padStart(2,'0'),dstr=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>dstr(new Date());
+const addM=(m,n)=>{const i=+m.slice(0,4)*12+ +m.slice(5,7)-1+n;return Math.floor(i/12)+'-'+p2(i%12+1)};
+const utc=d=>Date.UTC(+d.slice(0,4),d.slice(5,7)-1,+d.slice(8,10)),gap=d=>Math.round((utc(d)-utc(today()))/864e5);
+const eur=c=>new Intl.NumberFormat(lang==='en'?'en-GB':'pt-PT',{style:'currency',currency:'EUR'}).format(c/100);
+const long=d=>new Date(d+'T12:00').toLocaleDateString(lang==='en'?'en-GB':'pt-PT',{day:'numeric',month:'long',year:'numeric'});
+const mname=(m,o={month:'long',year:'numeric'},l=lang)=>new Date(m+'-01T12:00').toLocaleDateString(l==='en'?'en-GB':'pt-PT',o);
+const cents=v=>{const x=String(v).trim().replace(/[€\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return/^\d+(\.\d{1,2})?$/.test(x)?Math.round(x*100):0};
+function ledger(id){
+  const d=pay[id];if(!d)return null;
+  const now=today(),mv=d.movimentos||[],pl_=[...(d.planos||[])].sort((a,b)=>a.desde.localeCompare(b.desde)),ch=[];
+  if(pl_.length)for(let m=pl_[0].desde,end=addM(now.slice(0,7),60);m<=end;m=addM(m,1)){
+    const v=pl_.filter(x=>x.desde<=m).pop().valor;if(v>0)ch.push({mes:m,data:m+'-'+p2(d.dia||8),valor:v})}
+  for(const x of mv)if(x.tipo==='cobranca')ch.push({...x});
+  ch.sort((a,b)=>a.data.localeCompare(b.data));
+  const paid=mv.filter(x=>x.tipo==='pagamento').reduce((a,x)=>a+x.valor,0);let left=paid;
+  for(const c of ch){c.pago=Math.min(left,c.valor);left-=c.pago} // o que se paga abate primeiro à dívida mais antiga
+  const late=ch.filter(c=>c.data<now&&c.pago<c.valor),debt=late.reduce((a,c)=>a+c.valor-c.pago,0);
+  const due=ch.filter(c=>c.data<=now).reduce((a,c)=>a+c.valor,0);
+  return{d,ch,mv,late,debt,credit:Math.max(0,paid-due),next:ch.find(c=>c.data>=now&&c.pago<c.valor),quota:pl_.filter(x=>x.desde<=now.slice(0,7)).pop()||pl_[0]};
+}
+const owed=ts=>ts.reduce((a,t)=>a+(ledger(t.id)?.debt||0),0);
+const cname=(c,l=lang)=>c.mes?(l==='en'?'Fee for ':'Quota de ')+mname(c.mes,undefined,l):c.desc;
+const saldo=id=>{const g=ledger(id);return!g?'<small>—</small>':g.debt?`<span class="bad">−${eur(g.debt)}</span>`:g.credit?`<span class="good">+${eur(g.credit)}</span>`:`<span class="good">${T('Em dia')}</span>`};
+function person(t,p){
+  const g=ledger(t.id),now=today();
+  $('iback').textContent='← '+p.nome;$('iback').href='#p-'+p.id;$('in').textContent=t.nome;
+  $('ia').textContent=[t.fracao&&L('Fração ','Unit ')+t.fracao,[t.piso,T(t.lado||'')].filter(Boolean).join(' '),p.nome].filter(Boolean).join(', ');
+  const st=!g?'':g.debt?'bad':'ok';$('bal').dataset.s=st;
+  $('b-t').textContent=T(!g?'Saldo':g.debt?'Em dívida':g.credit?'Crédito a favor':'Saldo');
+  $('b-v').textContent=!g?'—':g.debt?'−'+eur(g.debt):g.credit?'+'+eur(g.credit):T('Em dia');
+  $('b-d').textContent=!g?T('Sem quota definida'):g.debt?pl(g.late.length,'pagamento em atraso','pagamentos em atraso')+L(', o mais antigo há ',', the oldest by ')+pl(-gap(g.late[0].data),'dia','dias'):g.credit?L('Pago adiantado, desconta nas próximas quotas','Paid in advance, goes towards the next fees'):L('Não há nada em atraso','Nothing is overdue');
+  $('b-mail').hidden=!g?.debt;
+  const n=g?.next;$('n-v').textContent=n?long(n.data):T(g?'Sem pagamentos previstos':'Sem quota definida');
+  if(n){const k=gap(n.data);$('n-d').textContent=`${eur(n.valor-n.pago)}, ${cname(n)}. ${k?L('Faltam ','Due in ')+pl(k,'dia','dias'):L('Vence hoje','Due today')}.`}else $('n-d').textContent='';
+  $('n-quota').textContent=T(g?.quota?'Alterar quota':'Definir quota');
+  const y=g?g.ch.filter(c=>c.mes&&c.data<=now).slice(-12):[];$('iyear').hidden=!y.length;
+  $('year').innerHTML=y.map(c=>{const s=c.pago>=c.valor?'paga':c.pago?'parcial':c.data<now?'em falta':'';return`<li data-s="${{'em falta':'no',parcial:'part'}[s]||''}" title="${esc(cname(c))}: ${eur(c.pago)} / ${eur(c.valor)}">${esc(mname(c.mes,{month:'short'}).replace('.',''))}<span>${s?T(s):L('hoje','today')}</span></li>`}).join('');
+  const from=dstr(new Date(new Date().setFullYear(new Date().getFullYear()-1)));
+  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>=from).reduce((a,x)=>a+x.valor,0))],['Telefone',t.telefone],['Email',t.email],['Contrato desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
+  const ms=g?[...g.ch.filter(c=>c.data<=now||!c.mes),...g.mv.filter(x=>x.tipo==='pagamento')].sort((a,b)=>b.data.localeCompare(a.data)||(a.tipo==='pagamento'?-1:1)):[],show=allMov?ms:ms.slice(0,10);
+  $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento','Remove transaction')}">✕</button>`:''}</td></tr>`}).join('');
+  $('mt').hidden=!ms.length;$('mnone').hidden=!!ms.length;$('mall').hidden=ms.length<=10||allMov;$('mall').textContent=L('Ver todos os ','See all ')+ms.length;
+  $('ifict').hidden=DEMO||!g?.d.ficticio;
+}
+// Grava o documento de pagamentos do inquilino aberto e devolve a função de anular.
+async function savePay(id,f){
+  if(!payOk)throw 0;const old=pay[id],d=structuredClone(old||{dia:8,planos:[],movimentos:[]});f(d);
+  await db.doc('pagamentos/'+id).set(d);return()=>old?db.doc('pagamentos/'+id).set(old):db.doc('pagamentos/'+id).delete();
+}
+let mtipo='pagamento';
+const plain=c=>(c/100).toFixed(2).replace('.',lang==='en'?'.':',');
+function mopen(k){
+  mtipo=k;const g=ledger(iid),pays=k==='pagamento';$('mf').reset();
+  $('mdt').textContent=T(pays?'Registar pagamento':'Adicionar cobrança');$('m_ml').hidden=!pays;$('mmsg').textContent='';
+  if(pays){const v=g?.debt||(g?.next?g.next.valor-g.next.pago:0);$('m_valor').value=v?plain(v):''}
+  $('m_data').value=today();$('mdlg').showModal();$('m_valor').select();
+}
+$('b-pay').onclick=()=>mopen('pagamento');$('b-extra').onclick=()=>mopen('cobranca');$('mcancel').onclick=()=>$('mdlg').close();$('qcancel').onclick=()=>$('qdlg').close();
+const payErr='Os pagamentos ainda não carregaram. Tenta de novo daqui a pouco.',saveErr=()=>payOk?'Não foi possível guardar. Verifica a ligação e tenta de novo.':payErr;
+$('mf').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;const v=cents($('m_valor').value),dt=$('m_data').value,ds=$('m_desc').value.trim(),pays=mtipo==='pagamento';
+  const bad=!v?['Indica um valor maior do que zero, como 35,00.','m_valor']:!dt?['Indica a data.','m_data']:pays&&dt>today()?['A data do pagamento não pode ser no futuro.','m_data']:!pays&&!ds?['Indica a descrição da cobrança.','m_desc']:null;
+  if(bad){$('mmsg').textContent=T(bad[0]);$(bad[1]).focus();return}
+  busy=true;$('msave').disabled=true;
+  try{const back=await savePay(iid,d=>(d.movimentos??=[]).push({id:crypto.randomUUID(),tipo:mtipo,data:dt,valor:v,desc:ds,...(pays?{metodo:$('m_metodo').value}:{})}));$('mdlg').close();toast(pays?'Pagamento registado.':'Cobrança adicionada.',back)}
+  catch(x){$('mmsg').textContent=T(saveErr())}
+  busy=false;$('msave').disabled=false;
+});
+$('mrows').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b||busy)return;busy=true;try{toast('Movimento removido.',await savePay(iid,d=>{d.movimentos=d.movimentos.filter(m=>m.id!==b.dataset.m)}))}catch(x){toast('Não foi possível remover. Tenta de novo.')}busy=false});
+$('mall').onclick=()=>{allMov=true;route()};$('iedit').onclick=()=>topen(iid);
+$('n-quota').onclick=()=>{
+  const g=ledger(iid),m=today().slice(0,7);$('q_valor').value=g?.quota?plain(g.quota.valor):'';$('q_dia').value=g?.d.dia||8;$('qmsg').textContent='';
+  $('q_desde').innerHTML=Array.from({length:g?.quota?13:25},(_,i)=>addM(m,i-(g?.quota?0:12))).map(x=>`<option value="${x}">${esc(mname(x))}</option>`).join('');$('q_desde').value=g?.quota?addM(m,1):m;$('qdlg').showModal();$('q_valor').select();
+};
+$('qf').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;const v=cents($('q_valor').value),dia=+$('q_dia').value,desde=$('q_desde').value;
+  const bad=!v?['Indica um valor maior do que zero, como 35,00.','q_valor']:!Number.isInteger(dia)||dia<1||dia>28?['O dia de vencimento tem de estar entre 1 e 28.','q_dia']:null;
+  if(bad){$('qmsg').textContent=T(bad[0]);$(bad[1]).focus();return}
+  busy=true;$('qsave').disabled=true;
+  try{const back=await savePay(iid,d=>{d.dia=dia;d.planos=[...(d.planos||[]).filter(x=>x.desde<desde),{desde,valor:v}]});$('qdlg').close();toast('Quota guardada.',back)}
+  catch(x){$('qmsg').textContent=T(saveErr())}
+  busy=false;$('qsave').disabled=false;
+});
+$('b-mail').onclick=()=>{
+  const t=ten.find(x=>x.id===iid),p=all.find(x=>x.id===t?.predioId),g=t&&ledger(t.id);if(!p||!g?.debt)return;
+  const e2=c=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(c/100);
+  $('e-para').value=p.id;off=new Set(of(p.id).filter(x=>x.id!==t.id).map(x=>x.id));listKey='';location.hash='emails';
+  fill(`Lembrete: valor em dívida, fração ${t.fracao}`,`Caro(a) ${t.nome},\n\nSegundo os nossos registos, está por pagar o valor de ${e2(g.debt)}, relativo à fração ${t.fracao} do condomínio ${p.nome}:\n\n${g.late.map(c=>`- ${cname(c,'pt')}: ${e2(c.valor-c.pago)}`).join('\n')}\n\nAgradecemos a regularização assim que possível. Se já fez o pagamento, ignore este aviso ou envie-nos o comprovativo.`+bye());
+  mails();
+};
+// ---- Dados fictícios, só para inquilinos que ainda não têm pagamentos
+function fictNote(){
+  if(DEMO){$('fnote').hidden=true;return}
+  const none=payOk&&ten.some(t=>!pay[t.id]),any=Object.values(pay).some(d=>d.ficticio);
+  $('fnote').hidden=!(none||any);$('fmsg').textContent=T(none?'Os inquilinos ainda não têm pagamentos. Podes criar dados fictícios para todos, em todos os prédios.':'Há pagamentos fictícios, criados para experimentares.');
+  if(!$('fgo').disabled){$('fgo').textContent=T(none?'Criar pagamentos fictícios':'Remover pagamentos fictícios');$('fgo').dataset.a=none?'new':'del'}
+}
+function invent(t,i,b){
+  const m=today().slice(0,7),h=(i*7+b*3)%10,q=[3000,3500,4250,5000,2750][(i+b*2)%5],dia=8,first=addM(m,-13),how=['Transferência','MB WAY','Débito direto','Numerário'][(i+b)%4];
+  const start=t.desde&&t.desde.slice(0,7)>first?t.desde.slice(0,7):first,mv=[],now=today(),ex=addM(m,-3)+'-15',hasEx=start<=addM(m,-3);
+  // a maioria paga a horas; alguns têm 1, 2 ou 4 quotas em atraso, um pagou só parte e outro pagou adiantado
+  const behind={2:1,5:2,7:4}[h]||0,part=h===4,ahead=h===9?3:0;let n=0;
+  const due=[];for(let x=start;x+'-'+p2(dia)<=now;x=addM(x,1))due.push(x);
+  const pays=(data,valor,desc='')=>mv.push({id:'f'+(++n),tipo:'pagamento',data:data>now?now:data,valor,metodo:how,desc});
+  due.forEach((x,j)=>{const last=due.length-1-j;if(last<behind)return;pays(x+'-'+p2(3+(i+j)%5),part&&!last?Math.round(q*.4):q)});
+  if(ahead)pays(now.slice(0,8)+'01'>now?now:now.slice(0,8)+'01',q*ahead,'Pagamento adiantado');
+  if(hasEx){mv.push({id:'x1',tipo:'cobranca',data:ex,valor:6000,desc:'Quota extra: pintura das escadas'});if(h!==7)pays(addM(m,-3)+'-12',6000,'Quota extra')}
+  return{ficticio:true,dia,planos:[{desde:start,valor:q}],movimentos:mv};
+}
+$('fgo').onclick=async()=>{
+  if(busy||!payOk)return;busy=true;const b=$('fgo'),mk=b.dataset.a==='new';b.disabled=true;
+  const jobs=mk?all.flatMap((p,k)=>of(p.id).sort((x,y)=>String(x.fracao).localeCompare(y.fracao,'pt',{numeric:true})||x.nome.localeCompare(y.nome)).map((t,i)=>[t,i,k])).filter(x=>!pay[x[0].id]).map(x=>['pagamentos/'+x[0].id,invent(...x)]):Object.entries(pay).filter(x=>x[1].ficticio).map(x=>['pagamentos/'+x[0]]);
+  const back=mk?jobs.map(j=>[j[0]]):jobs.map(j=>[j[0],pay[j[0].slice(11)]]);
+  try{await pool(jobs,n=>b.textContent=n+' / '+jobs.length);toast(mk?'Pagamentos fictícios criados.':'Pagamentos fictícios removidos.',()=>pool(back))}catch(x){toast('Não foi possível concluir. Tenta de novo.')}
+  busy=false;b.disabled=false;fictNote();
+};
 
 // ---- Importar Excel
 let plan=null,lib=null;
@@ -677,7 +913,7 @@ function mails(){
   const p=toB(),a=p?of(p.id).filter(t=>okMail(t.email)&&!fake(t.email)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt')):[],k=JSON.stringify(a.map(t=>[t.id,t.nome,t.fracao]));
   $('e-det').hidden=!a.length;
   if(k!==listKey){listKey=k;$('e-lista').innerHTML=a.map(t=>`<label><input type="checkbox" data-t="${esc(t.id)}"${off.has(t.id)?'':' checked'}><span>${esc(t.nome)} <small style="display:inline">${esc(t.fracao)}</small></span></label>`).join('')}
-  for(const[i,f]of[['e-meu','meu'],['e-ass','assinatura']])if(document.activeElement!==$(i))$(i).value=conf[f]||'';
+  for(const[i,f]of[['e-meu','meu'],['e-ass','assinatura'],['e-teste','teste']])if(document.activeElement!==$(i))$(i).value=conf[f]||'';
   if(!conf.meu)$('e-def').open=true;
   $('e-hist').hidden=!sent.length;
   $('hist').innerHTML=[...sent].sort((a,b)=>String(b.data).localeCompare(a.data)).slice(0,30).map(m=>`<li><details><summary>${esc(m.assunto)}<time>${esc(new Date(m.data).toLocaleString(lang==='en'?'en-GB':'pt-PT',{dateStyle:'short',timeStyle:'short'}))}</time><small>${esc(m.para)}${m.n>1?` (${esc(m.n)})`:''}</small></summary><pre>${esc(m.corpo)}</pre></details></li>`).join('');
@@ -749,9 +985,10 @@ $('e-modelo').onchange=()=>{const t=TPL[$('e-modelo').value];if(!t)return;fill(t
 $('e-para').onchange=()=>{off.clear();listKey='';emsg();mails();draft()};
 $('e-lista').onchange=e=>{const i=e.target.dataset.t;if(e.target.checked)off.delete(i);else off.add(i);info()};
 for(const f in box)box[f].oninput=()=>{typed(f);draft();emsg();info()};
-$('e-meu').onchange=$('e-ass').onchange=async()=>{
-  const d={meu:$('e-meu').value.trim(),assinatura:$('e-ass').value.trim()};if(d.meu&&!okMail(d.meu))return emsg('Este email não é válido.');
-  if(!db)return;conf=d;info();emsg();try{await db.doc('definicoes/emails').set(d)}catch(x){emsg('Não foi possível guardar o email e a assinatura.')}
+$('e-meu').onchange=$('e-ass').onchange=$('e-teste').onchange=async()=>{
+  const d={meu:$('e-meu').value.trim(),assinatura:$('e-ass').value.trim(),teste:$('e-teste').value.trim()};if(d.meu&&!okMail(d.meu))return emsg('Este email não é válido.');
+  const odd=d.teste.split(/[\s,;]+/).find(x=>x&&!okMail(x));if(odd)return emsg(L('Este email de teste não é válido: ','This test email is not valid: ')+odd);
+  if(!db)return;conf=d;testMails();info();emsg();try{await db.doc('definicoes/emails').set(d)}catch(x){emsg('Não foi possível guardar o email e a assinatura.')}
 };
 // Devolve o email pronto, ou null se faltar alguma coisa.
 function mail(){
@@ -791,14 +1028,14 @@ function gmailInput(m,schema){
 const GERR={needs_reauth:1,server_not_connected:1,server_not_found:1,selection_required:1,approval_required:2,consent_required:2,cancelled:2,not_in_manifest:2,blocked_by_policy:3,not_granted:3,capability_disabled:3,capability_removed:3,held_export:3};
 $('ef').addEventListener('submit',async e=>{
   e.preventDefault();if(busy||$('e-enviar').hidden)return;const m=mail();if(!m)return;
-  const b=$('e-enviar'),ask=L(`Confirmar envio a ${m.n} inquilinos`,`Confirm sending to ${m.n} tenants`);
+  const b=$('e-enviar'),ask=L('Confirmar envio a ','Confirm sending to ')+pl(m.n,'inquilino','inquilinos');
   if(m.bcc.length&&b.textContent!==ask){b.textContent=ask;return}
   busy=true;b.disabled=true;b.textContent=T('A enviar…');emsg();
   try{
     const g=await window.claude.use('mcp');if(!g)throw{code:'not_granted'};
     const d=await g.describeTool('Gmail','send_message').catch(()=>null);
     await g.callTool('Gmail','send_message',gmailInput(m,d?.inputSchema));
-    emsg(L('Email enviado para ','Email sent to ')+(m.bcc.length?m.n+L(' inquilinos.',' tenants.'):m.me+'.'),true);
+    emsg(L('Email enviado para ','Email sent to ')+(m.bcc.length?pl(m.n,'inquilino','inquilinos')+'.':m.me+'.'),true);
     db.doc('emails/'+crypto.randomUUID()).set({data:new Date().toISOString(),assunto:m.a,corpo:m.c,para:m.para,n:m.n}).catch(()=>{});
   }catch(x){
     const k=GERR[x?.code];
@@ -864,6 +1101,86 @@ hot?.snapshot?.(()=>({q:$('q').value,ord:$('ord').value,dlg:$('dlg').open?{id:ed
 const start=s=>{if(s?.q)$('q').value=s.q;if(s?.ord)$('ord').value=s.ord;pending=s?.dlg||null;if(all.length)rows();if(!$('add').disabled)resume()};
 const resume=()=>{if(pending){const p=pending;pending=null;if(!p.t)open(p.id,p.v);else if(all.some(x=>x.id===p.pid)){location.hash='p-'+p.pid;pid=p.pid;topen(p.id,p.v)}}};
 if(hot?.ready)hot.ready(start);else start(hot?.data);
+// ---- Demonstração: com DEMO a true, prédios, inquilinos e pagamentos vêm daqui e as alterações vivem só até recarregar.
+// Com DEMO a false, tudo é guardado (no Claude, na base de dados; fora dele, no navegador).
+const DEMO=true;
+// Dados fictícios. Prédio: nome, morada, código postal, localidade, frações, pisos, elevadores, mandato (início, fim), inquilinos.
+// Inquilino: nome, fração, piso, lado, telefone, email, contrato desde.
+const SEED=[
+["Edifício Aurora", "Rua das Camélias Azuis, 14", "1000-001", "Lisboa", 10, 5, 1, "2026-03-01", "2027-02-28",[
+["Diana Quintas Valente", "A", "R/C", "Esquerdo", "900 000 001", "diana.valente1@example.com", "2022-08-01"],
+["Rita Barros Gomes", "B", "R/C", "Direito", "900 000 002", "rita.gomes2@example.com", "2020-09-01"],
+["Diana Valente Duarte", "C", "1.º", "Esquerdo", "900 000 003", "diana.duarte3@example.com", "2018-04-01"],
+["Filipa Correia Duarte", "D", "1.º", "Direito", "900 000 004", "filipa.duarte4@example.com", "2023-03-01"],
+["Vasco Moura Gomes", "E", "2.º", "Esquerdo", "900 000 005", "vasco.gomes5@example.com", "2018-09-01"],
+["Beatriz Moura Duarte", "G", "3.º", "Esquerdo", "900 000 006", "beatriz.duarte6@example.com", "2022-11-01"],
+["Teresa Lopes Esteves", "H", "3.º", "Direito", "900 000 007", "teresa.esteves7@example.com", "2019-12-01"],
+["Filipa Ramos Pires", "I", "4.º", "Esquerdo", "900 000 008", "filipa.pires8@example.com", "2022-09-01"],
+["Nuno Salgado Cardoso", "J", "4.º", "Direito", "900 000 009", "nuno.cardoso9@example.com", "2023-03-01"]]],
+["Edifício Ribeira Nova", "Avenida do Farol Velho, 88", "4000-001", "Porto", 18, 6, 1, "2026-01-15", "2028-01-14",[
+["Marta Barros Cardoso", "A", "R/C", "Esquerdo", "900 000 010", "marta.cardoso10@example.com", "2022-08-01"],
+["Vasco Ramos Oliveira", "C", "R/C", "Direito", "900 000 011", "vasco.oliveira11@example.com", "2022-04-01"],
+["Filipa Neves Esteves", "D", "1.º", "Esquerdo", "900 000 012", "filipa.esteves12@example.com", "2023-08-01"],
+["João Henriques Faria", "E", "1.º", "Frente", "900 000 013", "joao.faria13@example.com", "2023-06-01"],
+["Lara Macedo Esteves", "F", "1.º", "Direito", "900 000 014", "lara.esteves14@example.com", "2019-04-01"],
+["Ana Salgado Moura", "G", "2.º", "Esquerdo", "900 000 015", "ana.moura15@example.com", "2019-04-01"],
+["Daniel Tavares Quintas", "H", "2.º", "Frente", "900 000 016", "daniel.quintas16@example.com", "2025-04-01"],
+["Tiago Pires Henriques", "I", "2.º", "Direito", "900 000 017", "tiago.henriques17@example.com", "2023-04-01"],
+["Beatriz Cardoso Valente", "J", "3.º", "Esquerdo", "900 000 018", "beatriz.valente18@example.com", "2025-10-01"],
+["Helena Moura Barros", "K", "3.º", "Frente", "900 000 019", "helena.barros19@example.com", "2018-08-01"],
+["Filipa Lopes Macedo", "L", "3.º", "Direito", "900 000 020", "filipa.macedo20@example.com", "2023-11-01"],
+["Luísa Esteves Pires", "N", "4.º", "Frente", "900 000 021", "luisa.pires21@example.com", "2019-11-01"],
+["Teresa Faria Duarte", "O", "4.º", "Direito", "900 000 022", "teresa.duarte22@example.com", "2019-07-01"],
+["Inês Quintas Oliveira", "P", "5.º", "Esquerdo", "900 000 023", "ines.oliveira23@example.com", "2021-08-01"],
+["Daniel Moura Macedo", "Q", "5.º", "Frente", "900 000 024", "daniel.macedo24@example.com", "2020-07-01"],
+["Sofia Oliveira Correia", "R", "5.º", "Direito", "900 000 025", "sofia.correia25@example.com", "2023-02-01"]]],
+["Torre do Pinhal", "Praceta dos Moinhos, 3", "2900-001", "Setúbal", 30, 10, 2, "2026-09-01", "2027-08-31",[
+["Beatriz Correia Gomes", "A", "R/C", "Esquerdo", "900 000 026", "beatriz.gomes26@example.com", "2021-04-01"],
+["Eduardo Cardoso Faria", "B", "R/C", "Frente", "900 000 027", "eduardo.faria27@example.com", "2018-05-01"],
+["Teresa Esteves Macedo", "C", "R/C", "Direito", "900 000 028", "teresa.macedo28@example.com", "2021-05-01"],
+["André Tavares Gomes", "D", "1.º", "Esquerdo", "900 000 029", "andre.gomes29@example.com", "2021-10-01"],
+["Rita Moura Ramos", "E", "1.º", "Frente", "900 000 030", "rita.ramos30@example.com", "2023-05-01"],
+["André Salgado Quintas", "F", "1.º", "Direito", "900 000 031", "andre.quintas31@example.com", "2024-03-01"],
+["Vasco Moura Pires", "G", "2.º", "Esquerdo", "900 000 032", "vasco.pires32@example.com", "2018-12-01"],
+["Olga Esteves Valente", "H", "2.º", "Frente", "900 000 033", "olga.valente33@example.com", "2023-08-01"],
+["Beatriz Henriques Barros", "I", "2.º", "Direito", "900 000 034", "beatriz.barros34@example.com", "2024-09-01"],
+["Sofia Cardoso Moura", "K", "3.º", "Frente", "900 000 035", "sofia.moura35@example.com", "2020-09-01"],
+["Tiago Ramos Macedo", "L", "3.º", "Direito", "900 000 036", "tiago.macedo36@example.com", "2020-09-01"],
+["Rui Macedo Moura", "M", "4.º", "Esquerdo", "900 000 037", "rui.moura37@example.com", "2018-08-01"],
+["Marco Duarte Valente", "N", "4.º", "Frente", "900 000 038", "marco.valente38@example.com", "2020-10-01"],
+["Rita Valente Quintas", "O", "4.º", "Direito", "900 000 039", "rita.quintas39@example.com", "2018-03-01"],
+["Olga Cardoso Henriques", "P", "5.º", "Esquerdo", "900 000 040", "olga.henriques40@example.com", "2020-03-01"],
+["Beatriz Cardoso Quintas", "R", "5.º", "Direito", "900 000 041", "beatriz.quintas41@example.com", "2025-10-01"],
+["Sofia Pires Oliveira", "S", "6.º", "Esquerdo", "900 000 042", "sofia.oliveira42@example.com", "2019-09-01"],
+["Vasco Macedo Tavares", "T", "6.º", "Frente", "900 000 043", "vasco.tavares43@example.com", "2018-06-01"],
+["Rita Cardoso Barros", "U", "6.º", "Direito", "900 000 044", "rita.barros44@example.com", "2025-02-01"],
+["Carla Cardoso Lopes", "V", "7.º", "Esquerdo", "900 000 045", "carla.lopes45@example.com", "2018-04-01"],
+["João Correia Cardoso", "W", "7.º", "Frente", "900 000 046", "joao.cardoso46@example.com", "2021-05-01"],
+["Rui Henriques Pires", "X", "7.º", "Direito", "900 000 047", "rui.pires47@example.com", "2018-02-01"],
+["Sofia Henriques Cardoso", "Y", "8.º", "Esquerdo", "900 000 048", "sofia.cardoso48@example.com", "2025-09-01"],
+["Lara Neves Ramos", "Z", "8.º", "Frente", "900 000 049", "lara.ramos49@example.com", "2018-02-01"],
+["Rita Neves Ramos", "AA", "8.º", "Direito", "900 000 050", "rita.ramos50@example.com", "2025-06-01"],
+["Marco Moura Barros", "AB", "9.º", "Esquerdo", "900 000 051", "marco.barros51@example.com", "2021-12-01"],
+["Carla Valente Quintas", "AC", "9.º", "Frente", "900 000 052", "carla.quintas52@example.com", "2022-08-01"],
+["Ana Ramos Oliveira", "AD", "9.º", "Direito", "900 000 053", "ana.oliveira53@example.com", "2025-09-01"]]]
+];
+const auto_={};
+function testMails(){ // os emails de teste, se existirem, substituem os fictícios nos inquilinos que não foram editados
+  if(!DEMO||!db?.mem)return;const l=(conf.teste||'').split(/[\s,;]+/).filter(okMail);let ch=0;
+  Object.keys(auto_).forEach(id=>{const t=db.mem.inquilinos[id],a=auto_[id],n=l.length?l[a.i%l.length]:a.orig;if(t&&t.email===a.cur&&n!==a.cur){db.mem.inquilinos[id]={...t,email:n};ch=1}if(!t||t.email===a.cur)a.cur=n});
+  if(ch)db.emit('inquilinos');
+}
+function demoDb(){
+  const mem={predios:{},inquilinos:{},pagamentos:{}},cbs={};
+  SEED.forEach((b,k)=>{const id='demo-'+(k+1);
+    mem.predios[id]={nome:b[0],morada:b[1],cp:b[2],localidade:b[3],fracoes:b[4],pisos:b[5],elevadores:b[6],nipc:'',inicio:b[7],fim:b[8],notas:''};
+    b[9].forEach((x,i)=>{const tid=id+'-'+(i+1),t={predioId:id,nome:x[0],fracao:x[1],piso:x[2],lado:x[3],telefone:x[4],email:x[5],desde:x[6]};mem.inquilinos[tid]=t;auto_[tid]={i,orig:x[5],cur:x[5]};mem.pagamentos[tid]=invent(t,i,k)})});
+  const emit=c=>cbs[c]?.({docs:Object.entries(mem[c]).map(([id,d])=>({id,data:()=>d}))});
+  // a configuração e o registo de emails enviados continuam a ser guardados
+  const real=Promise.resolve(window.claude?.use?window.claude.use('db'):localDb()).catch(()=>null),need=async()=>{const d=await real;if(!d)throw{code:'unavailable'};return d};
+  return{mem,emit,collection:c=>({onSnapshot(f,e){if(mem[c]){cbs[c]=f;emit(c)}else real.then(d=>d?.collection(c).onSnapshot(f,e))}}),
+    doc(path){const[c,id]=path.split('/');return mem[c]?{async set(d){mem[c][id]=d;emit(c)},async delete(){delete mem[c][id];emit(c)}}:{set:async d=>(await need()).doc(path).set(d),delete:async()=>(await need()).doc(path).delete()}}};
+}
 // Fora do Claude (por exemplo, aberto a partir do GitHub), os dados ficam só neste navegador.
 function localDb(){
   const K=c=>'condominios.'+c,read=c=>JSON.parse(localStorage.getItem(K(c))||'{}'),cbs={};
@@ -873,16 +1190,18 @@ function localDb(){
   return{collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const[c,id]=path.split('/');return{
     async set(d){put(c,{...read(c),[id]:d})},async delete(){const o=read(c);delete o[id];put(c,o)}}}};
 }
+$('demo-n').hidden=!DEMO;$('e-tl').hidden=!DEMO;
 if(lang==='en')setLang('en');else $('l-pt').setAttribute('aria-pressed',true);
 route();
 (async()=>{
   let t=setTimeout(()=>fail('Os dados estão a demorar a carregar. A lista aparece assim que houver resposta.'),10000);
   try{
-    db=window.claude?.use?await window.claude.use('db'):localDb();
+    db=DEMO?demoDb():window.claude?.use?await window.claude.use('db'):localDb();
     if(!db){clearTimeout(t);return fail('Não foi possível aceder aos dados guardados. Abre esta página com a tua sessão Claude iniciada.')}
     const got={};let q=0;
     const later=()=>{if(!q)q=setTimeout(()=>{q=0;if(loaded<2)return;clearTimeout(t);$('fail').hidden=true;$('add').disabled=false;draw();resume()},30)};
-    db.collection('definicoes').onSnapshot(s=>{conf=s.docs.find(d=>d.id==='emails')?.data()||conf;later()},()=>{});
+    db.collection('definicoes').onSnapshot(s=>{conf=s.docs.find(d=>d.id==='emails')?.data()||conf;testMails();later()},()=>{});
+    db.collection('pagamentos').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;pay=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));payOk=true;later()},()=>{});
     db.collection('emails').onSnapshot(s=>{sent=s.docs.map(d=>d.data());later()},()=>{});
     for(const c of['predios','inquilinos'])db.collection(c).onSnapshot(s=>{
       if(s.metadata?.fromCache&&!s.docs.length)return;
