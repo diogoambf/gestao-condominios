@@ -616,7 +616,7 @@ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const TF=['nome','nif','telefone','email','morada','desde'];
 // Cada proprietário tem uma ou mais frações: {fracao, piso, lado, permilagem}. Os dados antigos, com uma só, são convertidos ao ler.
 const upg=t=>{if(Array.isArray(t.fracoes))return t;const{fracao,piso,lado,permilagem,...o}=t;return{...o,fracoes:[{fracao:fracao||'',piso:piso||'',lado:lado||'',permilagem:permilagem??null}]}};
-const permil=ts=>Math.round(ts.reduce((a,t)=>a+t.fracoes.reduce((b,f)=>b+(f.permilagem||0),0),0)*100)/100,pm=v=>new Intl.NumberFormat(lang==='en'?'en-GB':'pt-PT',{maximumFractionDigits:2}).format(v)+' ‰';
+const permil=ts=>Math.round(ts.reduce((a,t)=>a+t.fracoes.reduce((b,f)=>b+(f.permilagem||0),0),0)*1000)/1000,pm=v=>new Intl.NumberFormat(lang==='en'?'en-GB':'pt-PT',{maximumFractionDigits:2}).format(v)+' ‰';
 const fk=t=>String(t.fracoes[0]?.fracao||''),byF=(x,y)=>fk(x).length-fk(y).length||fk(x).localeCompare(fk(y),'pt',{numeric:true})||x.nome.localeCompare(y.nome,'pt');
 const fl=(t,e=L('e','and'))=>{const a=t.fracoes.map(f=>f.fracao).filter(Boolean);return a.length>1?a.slice(0,-1).join(', ')+' '+e+' '+a.at(-1):a[0]||''};
 const at=(f,short)=>[f.piso,T(short?{Esquerdo:'Esq.',Direito:'Dto.'}[f.lado]||f.lado||'':f.lado||'')].filter(Boolean).join(' ');
@@ -654,8 +654,8 @@ function route(){
 }
 function detail(p){
   $('pn').textContent=p.nome;$('pa').textContent=[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Permilagem',of(p.id).length&&pm(permil(of(p.id)))],['Orçamento anual',p.orcamento&&eur(p.orcamento)],['Em dívida',owed(of(p.id))?`<span class="bad">${eur(owed(of(p.id)))}</span>`:'',1],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${T(f[0])}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
-  const s=permil(of(p.id)),n=of(p.id).length;$('onote').hidden=!n;$('omsg').className=n&&s!==1000?'warn':'';
+  $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Permilagem',of(p.id).length?pm(permil(of(p.id))):''],['Orçamento anual',p.orcamento&&eur(p.orcamento)],['Em dívida',owed(of(p.id))?`<span class="bad">${eur(owed(of(p.id)))}</span>`:'',1],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${T(f[0])}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
+  const s0=permil(of(p.id)),s=Math.abs(s0-1000)<=.5?1000:s0,n=of(p.id).length;$('onote').hidden=!n;$('omsg').className=n&&s!==1000?'warn':'';
   $('omsg').textContent=s===1000?T('A permilagem está completa.'):s<1000?L(`Faltam ${pm(Math.round((1000-s)*100)/100)} para a permilagem chegar a 1000 ‰.`,`The shares are ${pm(Math.round((1000-s)*100)/100)} short of 1000 ‰.`):L(`A permilagem passa ${pm(Math.round((s-1000)*100)/100)} dos 1000 ‰.`,`The shares are ${pm(Math.round((s-1000)*100)/100)} over 1000 ‰.`);
   trows();
 }
@@ -671,7 +671,7 @@ function rows(){
   const q=norm($('q').value.trim()),l=$('loc').value,o=$('ord').value;
   const r=all.filter(p=>(!l||p.localidade===l)&&norm([p.nome,p.morada,p.cp,p.localidade,p.nipc].join(' ')).includes(q))
    .sort((a,b)=>(o==='fracoes'?b.fracoes-a.fracoes:o==='fim'?(a.fim||'9').localeCompare(b.fim||'9'):0)||String(a.nome).localeCompare(b.nome,'pt'));
-  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc(p.morada)}, ${esc([p.cp,p.localidade].filter(Boolean).join(' '))}${p.exemplo?` (${T('exemplo')})`:''}</small></td><td class="n" data-u="${T(p.fracoes===1?'fração':'frações')}">${esc(p.fracoes)}</td><td class="n" data-u="${T(of(p.id).length===1?'proprietário':'proprietários')}">${of(p.id).length}</td><td>${mandate(p.fim)}</td></tr>`).join('');
+  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc([p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${p.exemplo?` (${T('exemplo')})`:''}</small></td><td class="n" data-u="${T(p.fracoes===1?'fração':'frações')}">${esc(p.fracoes)}</td><td class="n" data-u="${T(of(p.id).length===1?'proprietário':'proprietários')}">${of(p.id).length}</td><td>${mandate(p.fim)}</td></tr>`).join('');
   $('none').hidden=!!r.length;
 }
 function open(id,vals){
@@ -770,9 +770,9 @@ $('tdlg').addEventListener('close',()=>{tediting=null;$('tf').reset()});
 $('trows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)location.hash='i-'+b.dataset.id});
 $('tdebt').onclick=()=>{onlyDebt=!onlyDebt;trows()};
 $('edit').onclick=()=>open(pid);
-addEventListener('hashchange',()=>{$('tq').value='';onlyDebt=allMov=false;route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('tq').value='';onlyDebt=allMov=false;route();scrollTo(0,0)});
 
-// ---- Pagamentos. Um documento por proprietário: planos (quota mensal e desde quando), dia de vencimento e movimentos.
+// ---- Pagamentos. Um documento por proprietário: planos (quota mensal, dia de vencimento e desde quando) e movimentos.
 // As quotas não se guardam: calculam-se do plano até hoje. Valores em cêntimos.
 const p2=n=>String(n).padStart(2,'0'),dstr=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>dstr(new Date());
 const addM=(m,n)=>{const i=+m.slice(0,4)*12+ +m.slice(5,7)-1+n;return Math.floor(i/12)+'-'+p2(i%12+1)};
@@ -780,12 +780,16 @@ const utc=d=>Date.UTC(+d.slice(0,4),d.slice(5,7)-1,+d.slice(8,10)),gap=d=>Math.r
 const eur=c=>new Intl.NumberFormat(lang==='en'?'en-GB':'pt-PT',{style:'currency',currency:'EUR'}).format(c/100);
 const long=d=>new Date(d+'T12:00').toLocaleDateString(lang==='en'?'en-GB':'pt-PT',{day:'numeric',month:'long',year:'numeric'});
 const mname=(m,o={month:'long',year:'numeric'},l=lang)=>new Date(m+'-01T12:00').toLocaleDateString(l==='en'?'en-GB':'pt-PT',o);
-const cents=v=>{const x=String(v).trim().replace(/[€\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return/^\d+(\.\d{1,2})?$/.test(x)?Math.round(x*100):0};
+const cents=v=>{ // aceita 1.234,56, 1,234.56 e 1234,5; só com milhares, segue o idioma: 1.234 em português, 1,234 em inglês
+  let x=String(v).trim().replace(/[€\s]/g,'');const c=x.lastIndexOf(','),p=x.lastIndexOf('.');
+  if(c>=0&&p>=0){const mil=c>p?/^\d{1,3}(\.\d{3})+,/:/^\d{1,3}(,\d{3})+\./;if(!mil.test(x))return 0;x=c>p?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,'')}
+  else if((lang==='en'?/^\d{1,3}(,\d{3})+$/:/^\d{1,3}(\.\d{3})+$/).test(x))x=x.replace(/[.,]/g,'');else x=x.replace(',','.');
+  return/^\d+(\.\d{1,2})?$/.test(x)?Math.round(x*100):0};
 function ledger(id){
   const d=pay[id];if(!d)return null;
   const now=today(),mv=d.movimentos||[],pl_=[...(d.planos||[])].sort((a,b)=>a.desde.localeCompare(b.desde)),ch=[];
   if(pl_.length)for(let m=pl_[0].desde,end=addM(now.slice(0,7),60);m<=end;m=addM(m,1)){
-    const v=pl_.filter(x=>x.desde<=m).pop().valor;if(v>0)ch.push({mes:m,data:m+'-'+p2(d.dia||8),valor:v})}
+    const x=pl_.filter(x=>x.desde<=m).pop();if(x.valor>0)ch.push({mes:m,data:m+'-'+p2(x.dia||d.dia||8),valor:x.valor})}
   for(const x of mv)if(x.tipo==='cobranca')ch.push({...x});
   ch.sort((a,b)=>a.data.localeCompare(b.data));
   const paid=mv.filter(x=>x.tipo==='pagamento').reduce((a,x)=>a+x.valor,0);let left=paid;
@@ -807,12 +811,12 @@ function person(t,p){
   $('b-d').textContent=!g?T('Sem quota definida'):g.debt?pl(g.late.length,'pagamento em atraso','pagamentos em atraso')+L(', o mais antigo há ',', the oldest by ')+pl(-gap(g.late[0].data),'dia','dias'):g.credit?L('Pago adiantado, desconta nas próximas quotas','Paid in advance, goes towards the next fees'):L('Não há nada em atraso','Nothing is overdue');
   $('b-mail').hidden=!g?.debt;$('b-rec').hidden=!g?.mv.some(x=>x.tipo==='pagamento');
   const n=g?.next;$('n-v').textContent=n?long(n.data):T(g?'Sem pagamentos previstos':'Sem quota definida');
-  if(n){const k=gap(n.data);$('n-d').textContent=`${eur(n.valor-n.pago)}, ${cname(n)}. ${k?L('Faltam ','Due in ')+pl(k,'dia','dias'):L('Vence hoje','Due today')}.`}else $('n-d').textContent='';
+  if(n){const k=gap(n.data);$('n-d').textContent=`${eur(n.valor-n.pago)}, ${cname(n)}. ${k?L(k===1?'Falta ':'Faltam ','Due in ')+pl(k,'dia','dias'):L('Vence hoje','Due today')}.`}else $('n-d').textContent='';
   $('n-quota').textContent=T(g?.quota?'Alterar quota':'Definir quota');
   const y=g?g.ch.filter(c=>c.mes&&c.data<=now).slice(-12):[];$('iyear').hidden=!y.length;
   $('year').innerHTML=y.map(c=>{const s=c.pago>=c.valor?'paga':c.pago?'parcial':c.data<now?'em falta':'';return`<li data-s="${{'em falta':'no',parcial:'part'}[s]||''}" title="${esc(cname(c))}: ${eur(c.pago)} / ${eur(c.valor)}">${esc(mname(c.mes,{month:'short'}).replace('.',''))}<span>${s?T(s):L('hoje','today')}</span></li>`}).join('');
   const from=dstr(new Date(new Date().setFullYear(new Date().getFullYear()-1)));
-  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>=from).reduce((a,x)=>a+x.valor,0))],['Permilagem',permil([t])&&pm(permil([t]))],['NIF',t.nif],['Telefone',t.telefone],['Email',t.email],['Morada do proprietário',t.morada],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
+  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.quota.dia||g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>=from).reduce((a,x)=>a+x.valor,0))],['Permilagem',permil([t])&&pm(permil([t]))],['NIF',t.nif],['Telefone',t.telefone],['Email',t.email],['Morada do proprietário',t.morada],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
   $('ifacts').insertAdjacentHTML('beforeend',t.fracoes.length>1?`<div class="w"><dt>${T('Frações')}</dt><dd>${t.fracoes.map(f=>esc([f.fracao,at(f),f.permilagem&&pm(f.permilagem)].filter(Boolean).join(', '))).join('<br>')}</dd></div>`:'');
   const ms=g?[...g.ch.filter(c=>c.data<=now||!c.mes),...g.mv.filter(x=>x.tipo==='pagamento')].sort((a,b)=>b.data.localeCompare(a.data)||(a.tipo==='pagamento'?-1:1)):[],show=allMov?ms:ms.slice(0,10);
   $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${c?'':`<button class="rec" data-r="${esc(x.id)}" aria-label="${L('Descarregar recibo de ','Download receipt for ')}${esc(fdate(x.data))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></svg><span>${T('Recibo')}</span></button>`}${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento','Remove transaction')}">✕</button>`:''}</td></tr>`}).join('');
@@ -846,7 +850,7 @@ $('mf').addEventListener('submit',async e=>{
 $('mrows').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b||busy)return;busy=true;try{toast('Movimento removido.',await savePay(iid,d=>{d.movimentos=d.movimentos.filter(m=>m.id!==b.dataset.m)}))}catch(x){toast('Não foi possível remover. Tenta de novo.')}busy=false});
 $('mall').onclick=()=>{allMov=true;route()};$('iedit').onclick=()=>topen(iid);
 $('n-quota').onclick=()=>{
-  const g=ledger(iid),m=today().slice(0,7);$('q_valor').value=g?.quota?plain(g.quota.valor):'';$('q_dia').value=g?.d.dia||8;$('qmsg').textContent='';
+  const g=ledger(iid),m=today().slice(0,7);$('q_valor').value=g?.quota?plain(g.quota.valor):'';$('q_dia').value=g?.quota?.dia||g?.d.dia||8;$('qmsg').textContent='';
   $('q_desde').innerHTML=Array.from({length:g?.quota?13:25},(_,i)=>addM(m,i-(g?.quota?0:12))).map(x=>`<option value="${x}">${esc(mname(x))}</option>`).join('');$('q_desde').value=g?.quota?addM(m,1):m;$('qdlg').showModal();$('q_valor').select();
 };
 $('qf').addEventListener('submit',async e=>{
@@ -854,7 +858,7 @@ $('qf').addEventListener('submit',async e=>{
   const bad=!v?['Indica um valor maior do que zero, como 35,00.','q_valor']:!Number.isInteger(dia)||dia<1||dia>28?['O dia de vencimento tem de estar entre 1 e 28.','q_dia']:null;
   if(bad){$('qmsg').textContent=T(bad[0]);$(bad[1]).focus();return}
   busy=true;$('qsave').disabled=true;
-  try{const back=await savePay(iid,d=>{d.dia=dia;d.planos=[...(d.planos||[]).filter(x=>x.desde<desde),{desde,valor:v}]});$('qdlg').close();toast('Quota guardada.',back)}
+  try{const back=await savePay(iid,d=>{d.planos=[...(d.planos||[]).filter(x=>x.desde<desde),{desde,valor:v,dia}]});$('qdlg').close();toast('Quota guardada.',back)}
   catch(x){$('qmsg').textContent=T(saveErr())}
   busy=false;$('qsave').disabled=false;
 });
@@ -884,7 +888,7 @@ $('of').addEventListener('submit',async e=>{
   if(bad){$('omsg2').textContent=T(bad);return}
   busy=true;$('osave').disabled=true;
   const np={...strip(p),orcamento:v,reserva:res},was=ts.map(t=>pay[t.id]?['pagamentos/'+t.id,pay[t.id]]:['pagamentos/'+t.id]);
-  const jobs=ts.map(t=>{const d=structuredClone(pay[t.id]||{dia:8,planos:[],movimentos:[]});d.planos=[...(d.planos||[]).filter(x=>x.desde<desde),{desde,valor:quotaOf(np,t)}];return['pagamentos/'+t.id,d]});
+  const jobs=ts.map(t=>{const d=structuredClone(pay[t.id]||{dia:8,planos:[],movimentos:[]});const prev=(d.planos||[]).filter(x=>x.desde<desde).sort((a,b)=>a.desde.localeCompare(b.desde)),dia=(prev.at(-1)||d.planos?.[0])?.dia||d.dia||8;d.planos=[...prev,{desde,valor:quotaOf(np,t),dia}];return['pagamentos/'+t.id,d]});
   try{await pool([['predios/'+p.id,np],...jobs]);$('odlg').close();toast('Quotas atualizadas.',()=>pool([['predios/'+p.id,strip(p)],...was]))}
   catch(x){$('omsg2').textContent=T('Não foi possível guardar. Verifica a ligação e tenta de novo.')}
   busy=false;$('osave').disabled=false;
@@ -936,7 +940,8 @@ async function receiptPdf(t,p,m){
   y=Math.min(a,b)-16;
   // o que foi pago
   tx('Este pagamento refere-se a',X,y,10,F,soft);rt('Valor',R,y,10,F,soft);y-=9;rule(y);
-  let ls=rec.linhas;if(ls.length>10)ls=[...ls.slice(0,9),[`Outras ${ls.length-9} quotas e cobranças`,ls.slice(9).reduce((q,l)=>q+l[1],0)]];
+  const room=Math.max(2,Math.min(14,Math.floor((y-200)/24)));let ls=rec.linhas; // linhas que cabem acima da assinatura
+  if(ls.length>room)ls=[...ls.slice(0,room-1),[`Outros valores (${ls.length-room+1})`,ls.slice(room-1).reduce((q,l)=>q+l[1],0)]];
   for(const[n,v]of ls){y-=17;const w=wrap(n,W-110,10.5);tx(w[0]+(w.length>1?'...':''),X,y);rt(ePt(v),R,y);y-=7;rule(y)}
   y-=19;tx('Total',X,y,12,B);rt(ePt(m.valor),R,y,12,B);
   y-=30;tx('Situação na data de emissão: '+(rec.debt?`em dívida ${ePt(rec.debt)}`:rec.credit?`em dia, com ${ePt(rec.credit)} pagos adiantados`:'em dia, sem valores em atraso')+'.',X,y,10,F,soft);
@@ -952,7 +957,8 @@ async function receipt(id){
   try{
     let m=pay[t.id].movimentos.find(x=>x.id===id);
     if(!m.recibo){
-      const g=ledger(t.id),y=today().slice(0,4),n=of(p.id).flatMap(x=>pay[x.id]?.movimentos||[]).map(x=>x.recibo?.num||'').filter(x=>x.startsWith(y+'/')).reduce((a,x)=>Math.max(a,+x.slice(5)),0)+1;
+      const g=ledger(t.id),y=today().slice(0,4),n=of(p.id).flatMap(x=>pay[x.id]?.movimentos||[]).map(x=>x.recibo?.num||'').filter(x=>x.startsWith(y+'/')).reduce((a,x)=>Math.max(a,+x.slice(5)),p.recibos?.[y]||0)+1;
+      await db.doc('predios/'+p.id).set({...strip(p),recibos:{...p.recibos,[y]:n}}); // fica gasto, mesmo que o pagamento seja removido
       m={...m,recibo:{num:y+'/'+String(n).padStart(4,'0'),data:today(),linhas:covers(g,id).map(([nome,valor])=>({nome,valor})),debt:g.debt,credit:g.credit}};
       await savePay(t.id,d=>{d.movimentos=d.movimentos.map(x=>x.id===id?m:x)});
     }
@@ -1003,20 +1009,21 @@ function cell(v){
   return String(v).trim();
 }
 const str=v=>v instanceof Date?iso(v):v||'';
-const day=v=>{if(v instanceof Date)return iso(v);const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(v||'');if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return/^\d{4}-\d\d-\d\d$/.test(v||'')?v:''};
+const day=v=>{const x=day0(v);return x&&!isNaN(new Date(x+'T00:00Z'))&&new Date(x+'T00:00Z').toISOString().slice(0,10)===x?x:''}; // recusa datas como 31/02
+const day0=v=>{if(v instanceof Date)return iso(v);const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(v||'');if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return/^\d{4}-\d\d-\d\d$/.test(v||'')?v:''};
 const int=v=>/^\d+$/.test(str(v))?+v:null;
 const key=v=>norm(str(v)).replace(/[^a-z0-9]+/g,' ').trim();
-const LAB={'annual budget':'orcamento','orcamento anual':'orcamento',building:'nome',address:'morada','postal code':'cp',city:'localidade',units:'fracoes',floors:'pisos',lifts:'elevadores','start of term':'inicio','end of term':'fim',notes:'notas',predio:'nome',edificio:'nome','nome do predio':'nome',morada:'morada','codigo postal':'cp',localidade:'localidade',cidade:'localidade',fracoes:'fracoes',pisos:'pisos',elevadores:'elevadores',nipc:'nipc','inicio do mandato':'inicio','fim do mandato':'fim',notas:'notas'};
+const LAB={'annual budget':'orcamento','orcamento anual':'orcamento',building:'nome',address:'morada','postal code':'cp',city:'localidade',units:'fracoes',floors:'pisos',lifts:'elevadores','start of term':'inicio','end of term':'fim','tax id':'nipc','tax id nipc':'nipc',notes:'notas',predio:'nome',edificio:'nome','nome do predio':'nome',morada:'morada','codigo postal':'cp',localidade:'localidade',cidade:'localidade',fracoes:'fracoes',pisos:'pisos',elevadores:'elevadores',nipc:'nipc','inicio do mandato':'inicio','fim do mandato':'fim',notas:'notas'};
 const SIDE={esquerdo:'Esquerdo',esq:'Esquerdo',e:'Esquerdo',left:'Esquerdo',direito:'Direito',dto:'Direito',dir:'Direito',d:'Direito',right:'Direito',frente:'Frente',fte:'Frente',frt:'Frente',f:'Frente',front:'Frente'};
-const COL={nif:'nif','tax number':'nif',morada:'morada','morada do proprietario':'morada',address:'morada',permilagem:'permilagem',share:'permilagem',proprietario:'nome',proprietarios:'nome','nome do proprietario':'nome',condomino:'nome',owner:'nome','proprietario desde':'desde','owner since':'desde','inicio do contrato':'desde',lado:'lado',side:'lado',andar:'piso',unit:'fracao',tenant:'nome',floor:'piso',phone:'telefone','contract start':'desde',fracao:'fracao',inquilino:'nome',inquilinos:'nome','nome do inquilino':'nome',piso:'piso',telefone:'telefone',telemovel:'telefone',email:'email','e mail':'email',desde:'desde'};
+const COL={nif:'nif','tax number':'nif','tax number nif':'nif',morada:'morada','morada do proprietario':'morada',address:'morada',permilagem:'permilagem',share:'permilagem',proprietario:'nome',proprietarios:'nome','nome do proprietario':'nome',condomino:'nome',owner:'nome','proprietario desde':'desde','owner since':'desde','inicio do contrato':'desde',lado:'lado',side:'lado',andar:'piso',unit:'fracao',tenant:'nome',floor:'piso',phone:'telefone','contract start':'desde',fracao:'fracao',inquilino:'nome',inquilinos:'nome','nome do inquilino':'nome',piso:'piso',telefone:'telefone',telemovel:'telefone',email:'email','e mail':'email',desde:'desde'};
 function parse(ws){
   const p={},ts=[];let cols=null;const warn={side:0,perm:0,none:0,nif:0,dup:0};
   ws.eachRow(row=>{
-    const c=[];row.eachCell((x,n)=>c[n]=cell(x.value));
+    const c=[],raw=[];row.eachCell((x,n)=>{c[n]=cell(x.value);raw[n]=x.value?.result??x.value});
     if(!cols){
       const m={};c.forEach((v,n)=>{const k=COL[key(v)];if(k&&!(k in m))m[k]=n});
       if('nome'in m&&'fracao'in m){cols=m;return}
-      const n=c.findIndex(v=>v),k=LAB[key(c[n])];if(k&&!(k in p)&&c[n+1]!=null&&c[n+1]!=='')p[k]=c[n+1];
+      const n=c.findIndex(v=>v),k=LAB[key(c[n])];if(k&&!(k in p)&&c[n+1]!=null&&c[n+1]!=='')p[k]=k==='orcamento'&&typeof raw[n+1]==='number'?Math.round(raw[n+1]*100):c[n+1];
     }else{
       const g=k=>c[cols[k]],nome=str(g('nome'));if(!nome)return;
       const l=SIDE[key(g('lado'))]||'',pr=num(str(g('permilagem'))),f={fracao:str(g('fracao')),piso:str(g('piso')),lado:l,permilagem:Number.isNaN(pr)||pr>1000?null:pr};
@@ -1033,8 +1040,8 @@ function parse(ws){
   if(!p.nome&&!ts.length)return{sheet:ws.name,error:'falta o nome do prédio e os proprietários',blank:!Object.keys(p).length};
   const d={nome:str(p.nome)||ws.name};
   for(const k of['morada','cp','localidade','nipc','notas'])d[k]=str(p[k]);
-  for(const k of NUM)d[k]=int(p[k]);for(const k of['inicio','fim'])d[k]=day(p[k]);
-  const oa=cents(str(p.orcamento));if(oa)d.orcamento=oa;
+  for(const k of NUM)d[k]=int(p[k]);for(const k of['inicio','fim'])d[k]=day(p[k]);d.nipc=d.nipc.replace(/\s/g,'');if(/^\d{7}$/.test(d.cp))d.cp=d.cp.slice(0,4)+'-'+d.cp.slice(4);
+  const oa=typeof p.orcamento==='number'?p.orcamento:cents(str(p.orcamento));if(oa)d.orcamento=oa;
   d.fracoes??=ts.reduce((a,t)=>a+t.fracoes.length,0)||null;
   return{sheet:ws.name,p:d,ts,warn};
 }
@@ -1044,7 +1051,7 @@ async function read(f){
   ierr();$('istat').textContent='';if(!f||busy)return;
   if(!/\.xlsx$/i.test(f.name)){$('file').value='';return ierr('Escolhe um ficheiro .xlsx. Se tiveres um .xls ou .csv, abre-o no Excel e guarda-o como .xlsx.')}
   if(f.size>1e7){$('file').value='';return ierr('O ficheiro é demasiado grande. O limite é 10 MB.')}
-  if(loaded<2)return ierr('Os teus dados ainda não carregaram. Espera um momento e tenta de novo.');
+  if(loaded<2){$('file').value='';return ierr('Os teus dados ainda não carregaram. Espera um momento e tenta de novo.')}
   $('istat').textContent=T('A ler o ficheiro…');
   try{
     await loadLib();const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());
@@ -1103,7 +1110,7 @@ const cap=k=>k[0].toUpperCase()+k.slice(1),KEYS=[...new Set(Object.values(TPL.pt
 const enK=k=>(EN[cap(k)]||k).toLowerCase(),ptK=Object.fromEntries(KEYS.map(k=>[enK(k),k])),hold=k=>'['+(ml==='en'&&KEYS.includes(k)?enK(k):k)+']';
 function people(){
   const p=toB(),a=p?of(p.id):[],seen=new Set(),to=[];let none=0,ex=0;
-  for(const t of a){const e=(t.email||'').trim();if(!okMail(e)){none++;continue}if(fake(e)){ex++;continue}if(off.has(t.id)||seen.has(e.toLowerCase()))continue;seen.add(e.toLowerCase());to.push(e)}
+  for(const t of a){if(off.has(t.id))continue;const e=(t.email||'').trim();if(!okMail(e)){none++;continue}if(fake(e)){ex++;continue}if(seen.has(e.toLowerCase()))continue;seen.add(e.toLowerCase());to.push(e)}
   return{p,to,none,ex};
 }
 function info(){
@@ -1115,7 +1122,7 @@ function mails(){
   const cur=$('e-para').value;
   $('e-para').innerHTML=`<option value="">${T('Só para mim (teste)')}</option>`+[...all].sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt')).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} (${of(p.id).length})</option>`).join('');
   $('e-para').value=all.some(p=>p.id===cur)?cur:'';
-  const p=toB(),a=p?of(p.id).filter(t=>okMail(t.email)&&!fake(t.email)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt')):[],k=JSON.stringify(a.map(t=>[t.id,t.nome,fl(t)]));
+  const p=toB(),a=p?of(p.id).filter(t=>okMail((t.email||'').trim())&&!fake(t.email.trim())).sort((x,y)=>x.nome.localeCompare(y.nome,'pt')):[],k=JSON.stringify(a.map(t=>[t.id,t.nome,fl(t)]));
   $('e-det').hidden=!a.length;
   if(k!==listKey){listKey=k;$('e-lista').innerHTML=a.map(t=>`<label><input type="checkbox" data-t="${esc(t.id)}"${off.has(t.id)?'':' checked'}><span>${esc(t.nome)} <small style="display:inline">${esc(fl(t))}</small></span></label>`).join('')}
   for(const[i,f]of[['e-meu','meu'],['e-ass','assinatura'],['e-teste','teste']])if(document.activeElement!==$(i))$(i).value=conf[f]||'';
@@ -1127,16 +1134,16 @@ function mails(){
 // ---- Campos do email: cada [campo] do texto tem um input por cima, e o texto acompanha o que lá se escreve.
 // marks guarda onde está cada campo (f: a = assunto, c = corpo), para continuar certo mesmo que o texto seja editado à mão.
 const box={a:$('e-assunto'),c:$('e-corpo')},prev={a:'',c:''};
-let marks=[],vals={},ml='pt',fkey='',src=null;
+let marks=[],vals={},ml='pt',fkey='',src=null,dest=null; // dest: proprietário a quem o lembrete se refere
 const kind=k=>{const n=norm(k),d=/\b(data|date)\b/.test(n),h=/\b(horas?|time)\b/.test(n);return n==='predio'?'predio':n==='ordem de trabalhos'?'lista':n==='agua ou luz'?'corte':/^mes\b|\bmonth$/.test(n)?'mes':d&&!h?'date':h&&!d?'time':'text'};
 function say(k){
-  const v=String(vals[k]||'').replace(/[\[\]]/g,'').trim();if(!v)return hold(k);
+  const v=String(Object.hasOwn(vals,k)&&vals[k]||'').replace(/[\[\]]/g,'').trim();if(!v)return hold(k);
   const t=kind(k),loc=ml==='en'?'en-GB':'pt-PT',dt=o=>new Date(v+(t==='mes'?'-01':'')+'T12:00').toLocaleDateString(loc,o);
   if(t==='corte'&&ml==='en')return{'água':'water',luz:'power','água e luz':'water and power'}[v]||v;
   return t==='date'?dt({day:'numeric',month:'long',year:'numeric'}):t==='mes'?dt({month:'long',year:'numeric'}):t==='lista'?[...v.split('\n').map(x=>x.replace(/^\s*(\d+[.)]|[-•])\s*/,'').trim()).filter(x=>x&&norm(x)!=='outros assuntos'),ml==='en'?'Any other business':'Outros assuntos'].map((x,i)=>i+1+'. '+x).join('\n'):v;
 }
 function scan(){
-  for(const f in box)for(const m of box[f].value.matchAll(/\[([^\[\]\n]{1,60})\]/g)){const s=m.index,e=s+m[0].length;if(m[1].trim()&&!marks.some(x=>x.f===f&&x.s<e&&x.e>s)){const k=m[1].trim().toLowerCase();marks.push({f,k:ptK[k]||k,s,e})}}
+  for(const f in box)for(const m of box[f].value.matchAll(/\[([^\[\]\n]{1,60})\]/g)){const s=m.index,e=s+m[0].length;if(m[1].trim()&&!marks.some(x=>x.f===f&&x.s<e&&x.e>s)){const k=m[1].trim().toLowerCase();marks.push({f,k:Object.hasOwn(ptK,k)?ptK[k]:k,s,e})}}
 }
 function put(k){
   const t=say(k);
@@ -1151,7 +1158,7 @@ function typed(f){
   while(p<n&&a[p]===b[p])p++;while(q<n-p&&a[a.length-1-q]===b[b.length-1-q])q++;
   const end=a.length-q,d=b.length-a.length;
   marks=marks.filter(m=>m.f!==f||m.e<=p||m.s>=end);for(const m of marks)if(m.f===f&&m.s>=end&&m.e>p){m.s+=d;m.e+=d}
-  prev[f]=b;scan();fields();tongue();
+  prev[f]=b;if(!box.a.value.trim()&&!box.c.value.trim())dest=null;scan();fields();tongue();
 }
 const months=()=>Array.from({length:15},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+i-2);return[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),d.toLocaleDateString(lang==='en'?'en-GB':'pt-PT',{month:'long',year:'numeric'})]});
 function fields(){
@@ -1161,7 +1168,7 @@ function fields(){
   const opt=(o,v)=>`<option value="">${T('Escolher')}</option>`+o.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('');
   $('e-campos').querySelectorAll('label').forEach(x=>x.remove());
   $('e-campos').insertAdjacentHTML('beforeend',ks.map(k=>{
-    const t=kind(k),v=vals[k]||'',at=`data-k="${esc(k)}"`,n=T(cap(k));
+    const t=kind(k),v=Object.hasOwn(vals,k)&&vals[k]||'',at=`data-k="${esc(k)}"`,n=T(cap(k));
     const c=t==='lista'?`<textarea ${at} rows="3" maxlength="2000">${esc(v)}</textarea><small>${T('Um ponto por linha. “Outros assuntos” é acrescentado no fim.')}</small>`
      :t==='mes'?`<select ${at}>${opt(months(),v)}</select>`
      :t==='corte'?`<select ${at}>${opt([['água',L('Água','Water')],['luz',L('Luz','Power')],['água e luz',L('Água e luz','Water and power')]],v)}</select>`
@@ -1180,12 +1187,12 @@ function check2(all_){
   if(hi&&hf&&hf<=hi)return['A hora de fim tem de ser depois da hora de início.','hora de fim'];
   if(d1&&d2&&(d2<d1||d2===d1&&h1&&h2&&h2<=h1))return['A 2.ª convocatória tem de ser depois da primeira.',d2<d1?'data da 2.ª convocatória':'hora da 2.ª convocatória'];
 }
-const DK='condominios.rascunho',state=()=>({a:box.a.value,c:box.c.value,m:marks.map(m=>({...m})),v:{...vals},l:ml,s:src});
+const DK='condominios.rascunho',state=()=>({a:box.a.value,c:box.c.value,m:marks.map(m=>({...m})),v:{...vals},l:ml,s:src,d:dest});
 const draft=()=>{try{localStorage.setItem(DK,JSON.stringify(state()))}catch(e){}};
-function load(d){box.a.value=prev.a=d.a||'';box.c.value=prev.c=d.c||'';marks=(d.m||[]).filter(m=>box[m.f]&&m.e<=box[m.f].value.length);vals=d.v||{};ml=d.l||'pt';src=d.s||null;scan();auto();fkey='';fields();tongue()}
+function load(d){box.a.value=prev.a=d.a||'';box.c.value=prev.c=d.c||'';marks=(d.m||[]).filter(m=>box[m.f]&&m.e<=box[m.f].value.length);vals=d.v||{};ml=d.l||'pt';src=d.s||null;dest=d.d||null;scan();auto();fkey='';fields();tongue()}
 try{let d=JSON.parse(localStorage.getItem(DK)||'{}');if(Array.isArray(d))d={a:d[0],c:d[1]};load(d)}catch(e){}
 function fill(a,c,l,o={}){
-  const old=state();load({a,c,v:o.v||{},l,s:o.src});for(const k of new Set(marks.map(m=>m.k)))put(k);
+  const old=state();load({a,c,v:o.v||{},l,s:o.src,d:o.d||(o.src?.t==='lembrete'?o.src.id:null)});for(const k of new Set(marks.map(m=>m.k)))put(k);
   draft();emsg();info();if(!o.quiet&&(old.a||old.c))toast('Texto preenchido.',()=>{load(old);draft();info()});
 }
 const bye=l=>(l==='en'?'\n\nKind regards,\n':'\n\nCom os melhores cumprimentos,\n')+(conf.assinatura||(l==='en'?'The management':'A Administração'));
@@ -1212,12 +1219,13 @@ $('e-trad').onclick=async()=>{
     const ai=await window.claude.use('sample');if(!ai)throw 0;
     const o=await ai.json(`Traduz este email para ${to==='en'?'inglês britânico':'português de Portugal'}. Mantém o sentido, o tom, os parágrafos, os nomes e os valores. O que estiver entre parênteses retos fica exatamente igual, sem traduzir. Responde só com JSON: {"assunto":"...","mensagem":"..."}\n${JSON.stringify({assunto:raw('a'),mensagem:raw('c')})}`);
     if(typeof o?.assunto!=='string'||typeof o?.mensagem!=='string')throw 0;
-    fill(o.assunto,o.mensagem,to,{v});
+    fill(o.assunto,o.mensagem,to,{v,d:dest});
   }catch(x){emsg('Não foi possível traduzir o texto. Tenta de novo.')}
   b.disabled=false;tongue();
 };
 $('e-modelo').onchange=()=>{const id=$('e-modelo').value;if(!id)return;const x={t:'modelo',id},b=build(x,lang);fill(b[0],b[1],lang,{src:x});$('e-modelo').value=''};
-$('e-para').onchange=()=>{off.clear();listKey='';emsg();mails();draft()};
+const only=()=>{const t=ten.find(x=>x.id===dest),p=toB();if(t&&p?.id===t.predioId)off=new Set(of(p.id).filter(x=>x.id!==dest).map(x=>x.id))};
+$('e-para').onchange=()=>{off.clear();only();listKey='';emsg();mails();draft()};
 $('e-lista').onchange=e=>{const i=e.target.dataset.t;if(e.target.checked)off.delete(i);else off.add(i);info()};
 for(const f in box)box[f].oninput=()=>{typed(f);draft();emsg();info()};
 $('e-meu').onchange=$('e-ass').onchange=$('e-teste').onchange=async()=>{
@@ -1230,9 +1238,10 @@ function mail(){
   const{p,to}=people(),me=$('e-meu').value.trim(),a=$('e-assunto').value.trim(),c=$('e-corpo').value.trim();
   const bad=!okMail(me)?['Indica o teu email em “O meu email e assinatura”.','e-meu']:p&&!to.length?['Escolhe pelo menos um proprietário com email.','e-para']:!a?['Escreve o assunto.','e-assunto']:!c?['Escreve a mensagem.','e-corpo']:null;
   if(bad){emsg(bad[0]);if(bad[1]==='e-meu')$('e-def').open=true;$(bad[1]).focus();return null}
+  if(p&&dest){const t=ten.find(x=>x.id===dest),em=(t?.email||'').trim().toLowerCase();if(!t||to.length!==1||to[0].toLowerCase()!==em){emsg(L(`Este lembrete tem a dívida de ${t?.nome||'uma pessoa'} e só pode ser enviado a essa pessoa.`,`This reminder shows what ${t?.nome||'one person'} owes and can only be sent to that person.`));$('e-para').focus();return null}}
   const f=check2(!!p);
   if(f){emsg(f[0]);const i=[...$('e-campos').querySelectorAll('[data-k]')].find(x=>x.dataset.k===f[1]);if(i){$('e-ct').textContent=T(f[0]);$('e-ct').classList.add('warn');i.classList.add('bad');i.focus()}else $('e-corpo').focus();return null}
-  return{me,bcc:p?to:[],a,c,para:p?p.nome:me,n:p?to.length:1};
+  return{me,bcc:p?to:[],a,c,para:p?(dest?ten.find(x=>x.id===dest).nome+', ':'')+p.nome:me,n:p?to.length:1};
 }
 $('e-abrir').onclick=e=>{
   const m=mail();if(!m){e.preventDefault();return}
@@ -1463,6 +1472,7 @@ route();
     db=DEMO?demoDb():window.claude?.use?await window.claude.use('db'):localDb();
     if(!db){clearTimeout(t);return fail('Não foi possível aceder aos dados guardados. Abre esta página com a tua sessão Claude iniciada.')}
     const got={};let q=0;
+    let dayNow=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dayNow!==today()&&loaded>1){dayNow=today();draw()}}); // página aberta de um dia para o outro
     const later=()=>{if(!q)q=setTimeout(()=>{q=0;if(loaded<2)return;clearTimeout(t);$('fail').hidden=true;$('add').disabled=false;draw();resume()},30)};
     db.collection('definicoes').onSnapshot(s=>{conf=s.docs.find(d=>d.id==='emails')?.data()||conf;testMails();later()},()=>{});
     db.collection('pagamentos').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;pay=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));payOk=true;later()},()=>{});
