@@ -11,6 +11,8 @@ Aplicação web para gerir os prédios a cargo de um administrador de condomíni
 - Pesquisa, filtro por localidade e ordenação
 - Ficha de cada prédio com a lista de proprietários (adicionar, editar, remover, pesquisar)
 - Página de cada proprietário: saldo (dívidas a vermelho), próximo pagamento, últimas quotas e movimentos; registo de pagamentos, cobranças e quota; lembrete por email; recibo em PDF de cada pagamento, com numeração por prédio e ano
+- Proprietários com uma ou mais frações, permilagem, NIF e morada; quotas calculadas a partir do orçamento anual
+- Página **Q&A** com o que é possível fazer
 - Menu **Importar**: cria prédios e proprietários a partir de um Excel, com uma aba por prédio
 - Menu **Documentos**: descarrega o modelo do Excel em branco
 - Menu **Emails**: escreve avisos (com modelos e campos próprios para datas, horas e outros dados), escolhe os destinatários e envia. No Claude envia pelo Gmail ligado à conta; neste site abre o email já preenchido no Gmail
@@ -22,7 +24,7 @@ Abre `index.html` num navegador. Não precisa de instalação nem de compilaçã
 
 ## Formato do Excel
 
-Cada aba é um prédio: dados do prédio no topo (etiqueta na coluna A, valor na B) e, por baixo, uma tabela com `Fração` e `Proprietário`. `Piso`, `Lado` (Esquerdo, Direito ou Frente), `Telefone`, `Email` e `Proprietário desde` são opcionais. O modelo em branco é `exemplos/modelo-importacao.xlsx`.
+Cada aba é um prédio: dados do prédio no topo (etiqueta na coluna A, valor na B) e, por baixo, uma tabela com `Fração` e `Proprietário`. `Piso`, `Lado` (Esquerdo, Direito ou Frente), `Permilagem`, `NIF`, `Morada`, `Telefone`, `Email` e `Proprietário desde` são opcionais. O modelo em branco é `exemplos/modelo-importacao.xlsx`.
 
 ## Dados
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão de condomínios</title>
-<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, proprietários e fim de mandato. Cada prédio tem a sua lista de proprietários, cada proprietário tem uma página com saldo, próximo pagamento, movimentos e recibos em PDF, o menu Importar cria prédios e proprietários a partir de um Excel o menu Emails serve para escrever e enviar avisos aos proprietários e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
+<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, proprietários e fim de mandato. Cada prédio tem a sua lista de proprietários, cada proprietário tem uma página com saldo, próximo pagamento, movimentos e recibos em PDF, o menu Importar cria prédios e proprietários a partir de um Excel o menu Emails serve para escrever e enviar avisos aos proprietários, a página Q&A explica o que se pode fazer e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#66666e,#a5a5ae);--line:light-dark(#e9e9ec,#2a2a2e);--fill:light-dark(#f5f5f6,#1c1c1f);--act:light-dark(#2456e6,#8fabff);--warn:light-dark(#a84300,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414);--bad:light-dark(#c41c1c,#ff8f8f);--badbg:light-dark(#fdeceb,#3a1b1d);--ok:light-dark(#15704a,#7fdcae);--okbg:light-dark(#e6f4ec,#17352a)}
@@ -57,7 +57,7 @@ nav a[aria-current]{color:var(--ink);font-weight:500;box-shadow:inset 0 -2px var
 @media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.tiles{gap:12px}.tiles a{padding:16px;border-radius:18px}.tiles b{font-size:18px}}
 @media(max-width:700px){header .wrap{flex-wrap:wrap;height:auto;gap:0 12px;padding-block:10px 0}.brand{font-size:16px;gap:9px;flex:1;white-space:normal;line-height:1.15}nav{order:3;width:100%;height:46px;padding:0}nav::before{display:none}}
-@media(max-width:400px){nav{gap:15px;font-size:15px}}
+@media(max-width:480px){nav{gap:clamp(9px,3.2vw,18px);font-size:14px}}
 .head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:44px 28px}
 .head p{color:var(--soft);margin-top:4px}
 main{padding-bottom:100px}
@@ -65,7 +65,7 @@ main{padding-bottom:100px}
 </style>
 <header><div class="wrap">
 <a class="brand" href="#inicio"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 18V3.5h8V18M11 8h6v10M1.5 18h17M6 7h2M6 10.5h2M6 14h2M14 11.5v0M14 14.5v0"/></svg><span>Gestão de Condomínios</span></a>
-<nav aria-label="Menu principal"><a href="#predios">Prédios</a><a href="#importar">Importar</a><a href="#emails">Emails</a><a href="#documentos">Documentos</a></nav>
+<nav aria-label="Menu principal"><a href="#predios">Prédios</a><a href="#importar">Importar</a><a href="#emails">Emails</a><a href="#documentos">Documentos</a><a href="#ajuda">Q&amp;A</a></nav>
 <div class="prefs"><div class="lang" role="group" aria-label="Idioma"><button id="l-pt" lang="pt" aria-label="Português">PT</button><button id="l-en" lang="en" aria-label="English">EN</button></div>
 <button id="mode" aria-label="Modo noturno" title="Modo noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.8A7.2 7.2 0 0 1 8.2 3 7.2 7.2 0 1 0 17 11.8Z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></svg></button></div>
 </div></header>
@@ -134,6 +134,7 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 <a class="back" href="#predios">← Prédios</a>
 <div class="head"><div><h1 id="pn"></h1><p id="pa"></p></div><button id="edit">Editar prédio</button></div>
 <dl id="facts"></dl>
+<div class="note" id="onote" style="border:0"><span id="omsg"></span><button id="obtn">Orçamento e quotas</button></div>
 <div class="sub"><h2 id="tc">Proprietários</h2><button class="main" id="tadd">Adicionar proprietário</button></div>
 <div class="tbar"><input id="tq" type="search" placeholder="Pesquisar proprietário ou fração" aria-label="Pesquisar proprietários" autocomplete="off"><button id="tdebt" aria-pressed="false" hidden></button></div>
 <table id="tt-t"><thead><tr><th>Fração</th><th>Proprietário</th><th>Piso</th><th>Contacto</th><th>Saldo</th></tr></thead><tbody id="trows"></tbody></table>
@@ -210,6 +211,21 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 </form>
 <div id="e-hist" hidden><div class="sub"><h2>Enviados</h2></div><ul id="hist"></ul></div>
 </div>
+<div id="v-ajuda" hidden>
+<style>
+#a-q{margin-bottom:8px}
+#a-l h2{font-size:18px;padding:30px 0 8px}
+#a-l details{border-top:1px solid var(--line)}
+#a-l summary{color:inherit;justify-content:space-between;gap:16px;padding:14px 0;font-weight:500;line-height:1.35}
+#a-l summary::after{color:var(--soft);font-weight:400;flex:none}
+#a-l details div{padding:0 32px 18px 0;max-width:68ch;color:var(--soft)}
+#a-l details p+p{margin-top:8px}#a-l a{color:var(--act)}
+</style>
+<div class="head"><div><h1>Perguntas e respostas</h1><p>O que podes fazer na aplicação neste momento</p></div></div>
+<input id="a-q" type="search" placeholder="Pesquisar uma pergunta" aria-label="Pesquisar uma pergunta" autocomplete="off">
+<div id="a-l"></div>
+<p id="a-n" style="padding:32px 0;color:var(--soft)" hidden>Nenhuma pergunta corresponde à pesquisa.</p>
+</div>
 <div id="v-documentos" hidden>
 <style>
 .docs{list-style:none;margin:0;padding:0}.docs li{display:flex;gap:18px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
@@ -229,12 +245,12 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 <p class="warn" id="ierr" role="alert" style="margin-top:18px" hidden></p>
 <div id="preview" hidden><ul id="plist"></ul><div class="acts"><button class="main" id="go">Importar</button><button id="icancel">Cancelar</button></div></div>
 <p id="istat" role="status"></p>
-<p class="help">Cada aba do ficheiro é um prédio. No topo ficam os dados do prédio (Prédio, Morada, Localidade, Frações, Pisos) e, por baixo, uma tabela com as colunas Fração e Proprietário. Piso, Lado (Esquerdo, Direito ou Frente), Telefone, Email e Proprietário desde são opcionais. Se importares o mesmo ficheiro outra vez, os dados são atualizados, sem duplicar nem apagar nada. <a href="#documentos">Ver modelos em Documentos</a></p>
+<p class="help">Cada aba do ficheiro é um prédio. No topo ficam os dados do prédio (Prédio, Morada, Localidade, Frações, Pisos) e, por baixo, uma tabela com as colunas Fração e Proprietário. Piso, Lado (Esquerdo, Direito ou Frente), Permilagem, NIF, Telefone, Email, Morada e Proprietário desde são opcionais. Quem tem várias frações repete-se, uma linha por fração. Se importares o mesmo ficheiro outra vez, os dados são atualizados, sem duplicar nem apagar nada. <a href="#documentos">Ver modelos em Documentos</a></p>
 </div>
 <p class="warn" id="fail" role="alert" hidden style="padding-top:28px"></p>
 </main>
 <style>
-dialog{scroll-padding-bottom:140px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:clamp(20px,5vw,32px);background:var(--bg);color:var(--ink);overflow:auto;box-shadow:0 24px 80px #0004}
+dialog{scroll-padding-bottom:140px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:clamp(20px,5vw,32px);background:var(--bg);color:var(--ink);overflow:auto;box-shadow:0 24px 80px #0004}
 dialog::backdrop{background:#0006}
 form,.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 form{margin-top:22px}.more{padding-top:16px}
@@ -243,6 +259,12 @@ form label{display:grid;gap:6px;font-size:14px;font-weight:500;align-content:sta
 summary{cursor:pointer;color:var(--act);font-weight:500;min-height:44px;display:flex;align-items:center;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";margin-left:8px;font-size:20px;line-height:1}details[open] summary::after{content:"−"}
+.lb{font-size:14px;font-weight:500;margin-bottom:6px}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.45fr) minmax(0,.95fr) 24px;gap:7px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.fr input,.fr select{padding:10px}.fr button{padding:0;background:none;color:var(--soft)}
+#t_mais{background:none;color:var(--act);padding:0;min-height:40px}
+@media(max-width:480px){.fr{grid-template-columns:repeat(2,minmax(0,1fr))}.fr button{grid-column:1/-1;min-height:36px}}
+#o_lista{width:100%;font-size:15px}#o_lista td{padding:9px 0}#o_lista td+td{text-align:right;white-space:nowrap;padding-left:14px;font-variant-numeric:tabular-nums}#o_lista tr{cursor:default;display:table-row}#o_lista tr:hover td{background:none}#o_lista td:first-child{width:auto;color:var(--ink)}
 .msg{width:100%}.msg:empty{display:none}
 form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bottom:calc(-1*clamp(20px,5vw,32px));background:var(--bg);padding-block:14px clamp(20px,5vw,32px);margin-bottom:calc(-1*clamp(20px,5vw,32px))}.del{margin-right:auto;background:none;padding-left:0;color:var(--warn)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 20px;display:flex;gap:16px;align-items:center;min-height:52px}
@@ -268,11 +290,11 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 <dialog id="tdlg" aria-labelledby="tdt"><h2 id="tdt">Adicionar proprietário</h2>
 <form id="tf" novalidate>
 <label class="w">Nome<input id="t_nome" maxlength="120" autocomplete="off"></label>
-<label class="w">Fração<input id="t_fracao" maxlength="20" autocomplete="off"></label>
-<label>Piso<input id="t_piso" maxlength="20" autocomplete="off"></label>
-<label>Lado<select id="t_lado"><option value="">Sem lado</option><option value="Esquerdo">Esquerdo</option><option value="Direito">Direito</option><option value="Frente">Frente</option></select></label>
+<label class="w">NIF<input id="t_nif" inputmode="numeric" maxlength="11" autocomplete="off"></label>
+<div class="w"><p class="lb">Frações</p><div id="t_fr"></div><button type="button" id="t_mais">Adicionar fração</button></div>
 <label class="w">Telefone<input id="t_telefone" type="tel" maxlength="30" autocomplete="off"></label>
 <label class="w">Email<input id="t_email" type="email" maxlength="160" autocomplete="off"></label>
+<label class="w">Morada, se não viver no prédio<input id="t_morada" maxlength="200" autocomplete="off"></label>
 <label class="w">Proprietário desde<input id="t_desde" type="date"></label>
 <div class="acts"><p id="tmsg" class="msg warn" role="alert"></p><button type="button" class="del" id="tdel" hidden>Remover</button><button type="button" id="tcancel">Cancelar</button><button class="main" id="tsave">Guardar</button></div>
 </form></dialog>
@@ -290,6 +312,15 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 <label>Dia de vencimento<input id="q_dia" type="number" min="1" max="28"></label>
 <label class="w">A partir de<select id="q_desde"></select></label>
 <div class="acts"><p id="qmsg" class="msg warn" role="alert"></p><button type="button" id="qcancel">Cancelar</button><button class="main" id="qsave">Guardar</button></div>
+</form></dialog>
+<dialog id="odlg" aria-labelledby="odt"><h2 id="odt">Orçamento e quotas</h2>
+<form id="of" novalidate>
+<label>Orçamento anual (€)<input id="o_valor" inputmode="decimal" maxlength="14" autocomplete="off"></label>
+<label>Fundo de reserva (%)<input id="o_res" inputmode="decimal" maxlength="5" autocomplete="off"></label>
+<label class="w">Novas quotas a partir de<select id="o_desde"></select></label>
+<p class="w" id="o_tot" style="font-weight:600"></p>
+<div class="w" style="max-height:260px;overflow:auto"><table id="o_lista"></table></div>
+<div class="acts"><p id="omsg2" class="msg warn" role="alert"></p><button type="button" id="ocancel">Cancelar</button><button class="main" id="osave">Aplicar quotas</button></div>
 </form></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Anular</button></div>
 <script>
@@ -427,6 +458,29 @@ const EN={
 "A preparar o recibo…": "Preparing the receipt…",
 "Recibo pronto.": "Receipt ready.",
 "Não foi possível gerar o recibo. Tenta de novo.": "Could not create the receipt. Try again.",
+"NIF": "Tax number (NIF)",
+"Adicionar fração": "Add unit",
+"Morada, se não viver no prédio": "Address, if not living in the building",
+"Morada do proprietário": "Owner's address",
+"Permilagem": "Share (‰)",
+"Orçamento e quotas": "Budget and fees",
+"Orçamento anual (€)": "Annual budget (€)",
+"Orçamento anual": "Annual budget",
+"Fundo de reserva (%)": "Reserve fund (%)",
+"Novas quotas a partir de": "New fees from",
+"Aplicar quotas": "Apply fees",
+"Quotas atualizadas.": "Fees updated.",
+"Este NIF não é válido. Confirma os 9 dígitos.": "This tax number is not valid. Check the 9 digits.",
+"A permilagem tem de ser um número entre 0 e 1000.": "The share must be a number between 0 and 1000.",
+"Repetiste a mesma fração.": "You entered the same unit twice.",
+"Indica o orçamento anual do prédio.": "Enter the building's annual budget.",
+"O fundo de reserva tem de estar entre 0 e 100%. A lei prevê um mínimo de 10%.": "The reserve fund must be between 0 and 100%. Portuguese law sets a 10% minimum.",
+"A permilagem está completa.": "The shares add up.",
+"Remover fração": "Remove unit",
+"Perguntas e respostas": "Questions and answers",
+"O que podes fazer na aplicação neste momento": "What you can do in the app right now",
+"Pesquisar uma pergunta": "Search the questions",
+"Nenhuma pergunta corresponde à pesquisa.": "No question matches your search.",
 "Preenche os dados": "Fill in the details",
 "Data da assembleia": "Meeting date",
 "Hora da assembleia": "Meeting time",
@@ -491,7 +545,7 @@ const EN={
 "Dto.": "Right",
 "falta o nome do prédio e os proprietários": "the building name and the owners are missing",
 "O ficheiro ainda não tem prédios preenchidos.": "The file has no buildings filled in yet.",
-"Cada aba do ficheiro é um prédio. No topo ficam os dados do prédio (Prédio, Morada, Localidade, Frações, Pisos) e, por baixo, uma tabela com as colunas Fração e Proprietário. Piso, Lado (Esquerdo, Direito ou Frente), Telefone, Email e Proprietário desde são opcionais. Se importares o mesmo ficheiro outra vez, os dados são atualizados, sem duplicar nem apagar nada.": "Each sheet in the file is one building. The building details go at the top (Building, Address, City, Units, Floors), with a table below that has the columns Unit and Owner. Floor, Side (Left, Right or Front), Phone, Email and Owner since are optional. The same labels in Portuguese also work. If you import the same file again, the data is updated, with nothing duplicated or deleted.",
+"Cada aba do ficheiro é um prédio. No topo ficam os dados do prédio (Prédio, Morada, Localidade, Frações, Pisos) e, por baixo, uma tabela com as colunas Fração e Proprietário. Piso, Lado (Esquerdo, Direito ou Frente), Permilagem, NIF, Telefone, Email, Morada e Proprietário desde são opcionais. Quem tem várias frações repete-se, uma linha por fração. Se importares o mesmo ficheiro outra vez, os dados são atualizados, sem duplicar nem apagar nada.": "Each sheet in the file is one building. The building details go at the top (Building, Address, City, Units, Floors), with a table below that has the columns Unit and Owner. Floor, Side (Left, Right or Front), Share, Tax number, Phone, Email, Address and Owner since are optional. An owner with several units appears once per unit. The same labels in Portuguese also work. If you import the same file again, the data is updated, with nothing duplicated or deleted.",
 "Nome": "Name",
 "Morada": "Address",
 "Código postal": "Postal code",
@@ -555,7 +609,15 @@ const T=k=>lang==='en'&&Object.hasOwn(EN,k)?EN[k]:k,L=(pt,en)=>lang==='en'?en:pt
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const F=['nome','morada','cp','localidade','fracoes','pisos','elevadores','nipc','inicio','fim','notas'],NUM=['fracoes','pisos','elevadores'];
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const TF=['nome','fracao','piso','lado','telefone','email','desde'];
+const TF=['nome','nif','telefone','email','morada','desde'];
+// Cada proprietário tem uma ou mais frações: {fracao, piso, lado, permilagem}. Os dados antigos, com uma só, são convertidos ao ler.
+const upg=t=>{if(Array.isArray(t.fracoes))return t;const{fracao,piso,lado,permilagem,...o}=t;return{...o,fracoes:[{fracao:fracao||'',piso:piso||'',lado:lado||'',permilagem:permilagem??null}]}};
+const permil=ts=>Math.round(ts.reduce((a,t)=>a+t.fracoes.reduce((b,f)=>b+(f.permilagem||0),0),0)*100)/100,pm=v=>new Intl.NumberFormat(lang==='en'?'en-GB':'pt-PT',{maximumFractionDigits:2}).format(v)+' ‰';
+const fk=t=>String(t.fracoes[0]?.fracao||''),byF=(x,y)=>fk(x).length-fk(y).length||fk(x).localeCompare(fk(y),'pt',{numeric:true})||x.nome.localeCompare(y.nome,'pt');
+const fl=(t,e=L('e','and'))=>{const a=t.fracoes.map(f=>f.fracao).filter(Boolean);return a.length>1?a.slice(0,-1).join(', ')+' '+e+' '+a.at(-1):a[0]||''};
+const at=(f,short)=>[f.piso,T(short?{Esquerdo:'Esq.',Direito:'Dto.'}[f.lado]||f.lado||'':f.lado||'')].filter(Boolean).join(' ');
+const quotaOf=(p,t)=>Math.round((p.orcamento||0)*(1+(p.reserva??10)/100)/12*permil([t])/1000);
+const num=v=>{const x=String(v??'').trim().replace(/\s|‰|%/g,'').replace(',','.');return x===''?null:/^\d+(\.\d+)?$/.test(x)?+x:NaN};
 let iid=null,pay={},payOk=false,onlyDebt=false,allMov=false;
 let db=null,all=[],ten=[],loaded=0,view='lista',pid=null,tediting=null,undoFn=null,tm=0,busy=false;
 const of=id=>ten.filter(t=>t.predioId===id),fdate=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?(lang==='en'?`${+d.slice(8)} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.slice(5,7)-1]} ${d.slice(0,4)}`:d.split('-').reverse().join('/')):'';
@@ -581,23 +643,24 @@ function draw(){
 function route(){
   const h=location.hash.slice(1),t=h.startsWith('i-')&&ten.find(x=>x.id===h.slice(2)),p=t?all.find(x=>x.id===t.predioId):h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
   iid=t&&p?t.id:null;
-  view=['importar','documentos','emails'].includes(h)?h:iid?'proprietario':p?'predio':h==='predios'||/^[pi]-/.test(h)?'lista':'inicio';pid=p?p.id:null;
-  for(const v of['inicio','lista','predio','proprietario','importar','documentos','emails'])$('v-'+v).hidden=v!==view;
-  document.querySelectorAll('nav a').forEach(a=>a.hash===({importar:'#importar',documentos:'#documentos',emails:'#emails',inicio:''}[view]??'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  view=['importar','documentos','emails','ajuda'].includes(h)?h:iid?'proprietario':p?'predio':h==='predios'||/^[pi]-/.test(h)?'lista':'inicio';pid=p?p.id:null;
+  for(const v of['inicio','lista','predio','proprietario','importar','documentos','emails','ajuda'])$('v-'+v).hidden=v!==view;
+  document.querySelectorAll('nav a').forEach(a=>a.hash===({importar:'#importar',documentos:'#documentos',emails:'#emails',ajuda:'#ajuda',inicio:''}[view]??'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='predio')detail(p);if(view==='proprietario')person(t,p);
 }
 function detail(p){
   $('pn').textContent=p.nome;$('pa').textContent=[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Em dívida',owed(of(p.id))?`<span class="bad">${eur(owed(of(p.id)))}</span>`:'',1],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${T(f[0])}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
+  $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Permilagem',of(p.id).length&&pm(permil(of(p.id)))],['Orçamento anual',p.orcamento&&eur(p.orcamento)],['Em dívida',owed(of(p.id))?`<span class="bad">${eur(owed(of(p.id)))}</span>`:'',1],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${T(f[0])}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
+  const s=permil(of(p.id)),n=of(p.id).length;$('onote').hidden=!n;$('omsg').className=n&&s!==1000?'warn':'';
+  $('omsg').textContent=s===1000?T('A permilagem está completa.'):s<1000?L(`Faltam ${pm(Math.round((1000-s)*100)/100)} para a permilagem chegar a 1000 ‰.`,`The shares are ${pm(Math.round((1000-s)*100)/100)} short of 1000 ‰.`):L(`A permilagem passa ${pm(Math.round((s-1000)*100)/100)} dos 1000 ‰.`,`The shares are ${pm(Math.round((s-1000)*100)/100)} over 1000 ‰.`);
   trows();
 }
 function trows(){
   const a=of(pid),q=norm($('tq').value.trim());
   $('tc').textContent=a.length?pl(a.length,'proprietário','proprietários'):T('Proprietários');$('tq').hidden=a.length<6;
-  const k=t=>String(t.fracao||'');
   const nd=a.filter(t=>ledger(t.id)?.debt>0).length;$('tdebt').hidden=!nd;if(!nd)onlyDebt=false;$('tdebt').textContent=`${T('Em dívida')} (${nd})`;$('tdebt').setAttribute('aria-pressed',onlyDebt);fictNote();
-  const r=a.filter(t=>(!onlyDebt||ledger(t.id)?.debt>0)&&($('tq').hidden||norm(TF.map(f=>t[f]).join(' ')).includes(q))).sort((x,y)=>k(x).length-k(y).length||k(x).localeCompare(k(y),'pt',{numeric:true})||x.nome.localeCompare(y.nome,'pt'));
-  $('trows').innerHTML=r.map(t=>`<tr data-id="${esc(t.id)}"><td>${esc(t.fracao)}</td><td><button class="name">${esc(t.nome)}</button></td><td>${esc([t.piso,T({Esquerdo:'Esq.',Direito:'Dto.'}[t.lado]||t.lado||'')].filter(Boolean).join(' '))}</td><td>${esc(t.telefone)}${t.email?`<small>${esc(t.email)}</small>`:''}</td><td>${saldo(t.id)}</td></tr>`).join('');
+  const r=a.filter(t=>(!onlyDebt||ledger(t.id)?.debt>0)&&($('tq').hidden||norm([...TF.map(f=>t[f]),...t.fracoes.flatMap(f=>[f.fracao,f.piso,f.lado])].join(' ')).includes(q))).sort(byF);
+  $('trows').innerHTML=r.map(t=>`<tr data-id="${esc(t.id)}"><td>${esc(fl(t))}${permil([t])?`<small>${pm(permil([t]))}</small>`:''}</td><td><button class="name">${esc(t.nome)}</button></td><td>${t.fracoes.map(f=>esc(at(f,1))).filter(Boolean).join('<br>')}</td><td>${esc(t.telefone)}${t.email?`<small>${esc(t.email)}</small>`:''}</td><td>${saldo(t.id)}</td></tr>`).join('');
   $('tt-t').hidden=!r.length;$('tnone').hidden=!!r.length;$('tnone').textContent=T(a.length?'Nenhum proprietário corresponde à pesquisa.':'Este prédio ainda não tem proprietários.');
 }
 function rows(){
@@ -633,7 +696,7 @@ $('f').addEventListener('submit',async e=>{
   const d={};F.forEach(k=>{const v=$(k).value.trim();d[k]=NUM.includes(k)?(v===''?null:+v):v});
   d.nipc=d.nipc.replace(/\s/g,'');if(/^\d{7}$/.test(d.cp))d.cp=d.cp.slice(0,4)+'-'+d.cp.slice(4);
   const bad=check(d);if(bad){$('msg').textContent=T(bad[1]);if($('more').contains($(bad[0])))$('more').open=true;$(bad[0]).focus();return}
-  const old=editing&&all.find(p=>p.id===editing);if(old?.exemplo)d.exemplo=true;
+  const old=editing&&all.find(p=>p.id===editing);if(old)Object.assign(d,{...strip(old),...d});
   busy=true;$('save').disabled=true;$('msg').textContent='';
   try{await db.doc('predios/'+(editing||crypto.randomUUID())).set(d);$('dlg').close();toast(old?'Alterações guardadas.':'Prédio adicionado.')}
   catch(x){$('msg').textContent=T('Não foi possível guardar. Verifica a ligação e tenta de novo.')}
@@ -662,17 +725,30 @@ async function pool(jobs,tick){
   const res=await Promise.allSettled(Array.from({length:4},async()=>{while(i<jobs.length){await one(jobs[i++]);tick?.(++done)}}));
   const bad=res.find(x=>x.status==='rejected');if(bad)throw bad.reason;
 }
+let tfr=[];
+function frows(){
+  const o=['Esquerdo','Direito','Frente'];
+  $('t_fr').innerHTML=tfr.map((f,i)=>`<div class="fr" data-i="${i}"><label>${T('Fração')}<input id="tf${i}a" data-f="fracao" value="${esc(f.fracao)}" maxlength="20" autocomplete="off"></label><label>${T('Piso')}<input id="tf${i}b" data-f="piso" value="${esc(f.piso)}" maxlength="20" autocomplete="off"></label><label>${T('Lado')}<select id="tf${i}c" data-f="lado"><option value="">${T('Sem lado')}</option>${o.map(x=>`<option value="${x}"${x===f.lado?' selected':''}>${T(x)}</option>`).join('')}</select></label><label>${L('Permil. (‰)','Share (‰)')}<input id="tf${i}d" data-f="permilagem" value="${esc(String(f.permilagem??'').replace('.',lang==='en'?'.':','))}" inputmode="decimal" maxlength="7" autocomplete="off"></label>${tfr.length>1?`<button type="button" aria-label="${T('Remover fração')}">✕</button>`:'<span></span>'}</div>`).join('');
+}
+$('t_fr').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)tfr[e.target.closest('.fr').dataset.i][f]=e.target.value});
+$('t_fr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tfr.splice(b.closest('.fr').dataset.i,1);frows()}});
+$('t_mais').onclick=()=>{tfr.push({fracao:'',piso:'',lado:'',permilagem:''});frows();$('tf'+(tfr.length-1)+'a').focus()};
 function topen(id,vals){
   const t=id?ten.find(x=>x.id===id):null;if(id&&!t)return;
   tediting=id||null;const v=vals||t||{};TF.forEach(k=>$('t_'+k).value=v[k]??'');
+  tfr=(v.fracoes?.length?v.fracoes:[{fracao:'',piso:'',lado:'',permilagem:''}]).map(f=>({...f}));frows();
   $('tdt').textContent=t?t.nome:T('Adicionar proprietário');$('tdel').hidden=!t;$('tmsg').textContent='';
-  if(!$('tdlg').open)$('tdlg').showModal();if(!t)$('t_nome').focus();
+  if(!$('tdlg').open)$('tdlg').showModal();$('tdlg').scrollTop=0;if(!t)$('t_nome').focus();
 }
 $('tf').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
-  const old=tediting&&ten.find(t=>t.id===tediting),d={predioId:old?old.predioId:pid};TF.forEach(k=>d[k]=$('t_'+k).value.trim());
-  const bad=!d.nome?['nome','Indica o nome do proprietário.']:!d.fracao?['fracao','Indica a fração.']:d.email&&!/^\S+@\S+\.\S+$/.test(d.email)?['email','Este email não é válido.']:null;
-  if(bad){$('tmsg').textContent=T(bad[1]);$('t_'+bad[0]).focus();return}
+  const old=tediting&&ten.find(t=>t.id===tediting),d={predioId:old?old.predioId:pid};TF.forEach(k=>d[k]=$('t_'+k).value.trim());d.nif=d.nif.replace(/\s/g,'');
+  d.fracoes=tfr.map(f=>({fracao:String(f.fracao).trim(),piso:String(f.piso).trim(),lado:f.lado||'',permilagem:num(f.permilagem)}));
+  let bad=!d.nome?['t_nome','Indica o nome do proprietário.']:d.nif&&!nipcOk(d.nif)?['t_nif','Este NIF não é válido. Confirma os 9 dígitos.']:null;
+  d.fracoes.forEach((f,i)=>{if(bad)return;const o=of(d.predioId).find(x=>x.id!==tediting&&x.fracoes.some(y=>norm(y.fracao)===norm(f.fracao)));
+    bad=!f.fracao?[`tf${i}a`,'Indica a fração.']:d.fracoes.findIndex(y=>norm(y.fracao)===norm(f.fracao))<i?[`tf${i}a`,'Repetiste a mesma fração.']:o?[`tf${i}a`,L(`A fração ${f.fracao} já pertence a ${o.nome}.`,`Unit ${f.fracao} already belongs to ${o.nome}.`)]:Number.isNaN(f.permilagem)||f.permilagem>1000?[`tf${i}d`,'A permilagem tem de ser um número entre 0 e 1000.']:null});
+  if(!bad&&d.email&&!/^\S+@\S+\.\S+$/.test(d.email))bad=['t_email','Este email não é válido.'];
+  if(bad){$('tmsg').textContent=T(bad[1]);$(bad[0]).focus();return}
   busy=true;$('tsave').disabled=true;
   try{await db.doc('proprietarios/'+(tediting||crypto.randomUUID())).set(d);$('tdlg').close();toast(old?'Alterações guardadas.':'Proprietário adicionado.')}
   catch(x){$('tmsg').textContent=T('Não foi possível guardar. Verifica a ligação e tenta de novo.')}
@@ -720,7 +796,7 @@ const saldo=id=>{const g=ledger(id);return!g?'<small>—</small>':g.debt?`<span 
 function person(t,p){
   const g=ledger(t.id),now=today();
   $('iback').textContent='← '+p.nome;$('iback').href='#p-'+p.id;$('in').textContent=t.nome;
-  $('ia').textContent=[t.fracao&&L('Fração ','Unit ')+t.fracao,[t.piso,T(t.lado||'')].filter(Boolean).join(' '),p.nome].filter(Boolean).join(', ');
+  $('ia').textContent=[fl(t)&&(t.fracoes.length>1?L('Frações ','Units '):L('Fração ','Unit '))+fl(t),t.fracoes.length===1&&at(t.fracoes[0]),p.nome].filter(Boolean).join(', ');
   const st=!g?'':g.debt?'bad':'ok';$('bal').dataset.s=st;
   $('b-t').textContent=T(!g?'Saldo':g.debt?'Em dívida':g.credit?'Crédito a favor':'Saldo');
   $('b-v').textContent=!g?'—':g.debt?'−'+eur(g.debt):g.credit?'+'+eur(g.credit):T('Em dia');
@@ -732,7 +808,8 @@ function person(t,p){
   const y=g?g.ch.filter(c=>c.mes&&c.data<=now).slice(-12):[];$('iyear').hidden=!y.length;
   $('year').innerHTML=y.map(c=>{const s=c.pago>=c.valor?'paga':c.pago?'parcial':c.data<now?'em falta':'';return`<li data-s="${{'em falta':'no',parcial:'part'}[s]||''}" title="${esc(cname(c))}: ${eur(c.pago)} / ${eur(c.valor)}">${esc(mname(c.mes,{month:'short'}).replace('.',''))}<span>${s?T(s):L('hoje','today')}</span></li>`}).join('');
   const from=dstr(new Date(new Date().setFullYear(new Date().getFullYear()-1)));
-  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>=from).reduce((a,x)=>a+x.valor,0))],['Telefone',t.telefone],['Email',t.email],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
+  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>=from).reduce((a,x)=>a+x.valor,0))],['Permilagem',permil([t])&&pm(permil([t]))],['NIF',t.nif],['Telefone',t.telefone],['Email',t.email],['Morada do proprietário',t.morada],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
+  $('ifacts').insertAdjacentHTML('beforeend',t.fracoes.length>1?`<div class="w"><dt>${T('Frações')}</dt><dd>${t.fracoes.map(f=>esc([f.fracao,at(f),f.permilagem&&pm(f.permilagem)].filter(Boolean).join(', '))).join('<br>')}</dd></div>`:'');
   const ms=g?[...g.ch.filter(c=>c.data<=now||!c.mes),...g.mv.filter(x=>x.tipo==='pagamento')].sort((a,b)=>b.data.localeCompare(a.data)||(a.tipo==='pagamento'?-1:1)):[],show=allMov?ms:ms.slice(0,10);
   $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${c?'':`<button class="rec" data-r="${esc(x.id)}" aria-label="${L('Descarregar recibo de ','Download receipt for ')}${esc(fdate(x.data))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></svg><span>${T('Recibo')}</span></button>`}${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento','Remove transaction')}">✕</button>`:''}</td></tr>`}).join('');
   $('mt').hidden=!ms.length;$('mnone').hidden=!!ms.length;$('mall').hidden=ms.length<=10||allMov;$('mall').textContent=L('Ver todos os ','See all ')+ms.length;
@@ -781,9 +858,35 @@ $('b-mail').onclick=()=>{
   const t=ten.find(x=>x.id===iid),p=all.find(x=>x.id===t?.predioId),g=t&&ledger(t.id);if(!p||!g?.debt)return;
   const e2=c=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(c/100);
   $('e-para').value=p.id;off=new Set(of(p.id).filter(x=>x.id!==t.id).map(x=>x.id));listKey='';location.hash='emails';
-  fill(`Lembrete: valor em dívida, fração ${t.fracao}`,`Caro(a) ${t.nome},\n\nSegundo os nossos registos, está por pagar o valor de ${e2(g.debt)}, relativo à fração ${t.fracao} do condomínio ${p.nome}:\n\n${g.late.map(c=>`- ${cname(c,'pt')}: ${e2(c.valor-c.pago)}`).join('\n')}\n\nAgradecemos a regularização assim que possível. Se já fez o pagamento, ignore este aviso ou envie-nos o comprovativo.`+bye());
+  const fr=(t.fracoes.length>1?'frações ':'fração ')+fl(t,'e');
+  fill(`Lembrete: valor em dívida, ${fr}`,`Caro(a) ${t.nome},\n\nSegundo os nossos registos, está por pagar o valor de ${e2(g.debt)}, relativo ${t.fracoes.length>1?'às':'à'} ${fr} do condomínio ${p.nome}:\n\n${g.late.map(c=>`- ${cname(c,'pt')}: ${e2(c.valor-c.pago)}`).join('\n')}\n\nAgradecemos a regularização assim que possível. Se já fez o pagamento, ignore este aviso ou envie-nos o comprovativo.`+bye());
   mails();
 };
+// ---- Orçamento: quota de cada um = (orçamento + fundo de reserva) / 12 x permilagem / 1000
+function oread(){return{v:cents($('o_valor').value),res:num($('o_res').value)}}
+function odraw(){
+  const p=all.find(x=>x.id===pid),{v,res}=oread(),ts=of(pid).sort(byF),q={orcamento:v,reserva:res||0};if(!p)return;
+  $('o_tot').textContent=v?L('Total das quotas: ','Total fees: ')+eur(ts.reduce((a,t)=>a+quotaOf(q,t),0))+L(' por mês',' per month'):'';
+  $('o_lista').innerHTML=ts.map(t=>{const c=ledger(t.id)?.quota?.valor;return`<tr><td>${esc(t.nome)}<small>${esc(fl(t))}, ${pm(permil([t]))}</small></td><td>${c?eur(c):'—'}</td><td>${v?'→ <b>'+eur(quotaOf(q,t))+'</b>':''}</td></tr>`}).join('');
+}
+$('obtn').onclick=()=>{
+  const p=all.find(x=>x.id===pid);if(!p)return;const m=today().slice(0,7);
+  $('o_valor').value=p.orcamento?plain(p.orcamento):'';$('o_res').value=String(p.reserva??10).replace('.',lang==='en'?'.':',');$('omsg2').textContent='';
+  $('o_desde').innerHTML=Array.from({length:13},(_,i)=>addM(m,i)).map(x=>`<option value="${x}">${esc(mname(x))}</option>`).join('');$('o_desde').value=addM(m,1);
+  odraw();$('odlg').showModal();
+};
+$('o_valor').oninput=$('o_res').oninput=()=>{$('omsg2').textContent='';odraw()};$('ocancel').onclick=()=>$('odlg').close();
+$('of').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;const p=all.find(x=>x.id===pid),{v,res}=oread(),desde=$('o_desde').value,ts=of(pid),sum=permil(ts);if(!p)return;
+  const none=ts.find(t=>!permil([t])),bad=!v?'Indica o orçamento anual do prédio.':res===null||Number.isNaN(res)||res>100?'O fundo de reserva tem de estar entre 0 e 100%. A lei prevê um mínimo de 10%.':none?L(`Falta a permilagem de ${none.nome}.`,`${none.nome} has no share yet.`):Math.abs(sum-1000)>.5?L(`A permilagem do prédio soma ${pm(sum)} e tem de somar 1000 ‰.`,`The building's shares add up to ${pm(sum)} and must add up to 1000 ‰.`):!payOk?payErr:null;
+  if(bad){$('omsg2').textContent=T(bad);return}
+  busy=true;$('osave').disabled=true;
+  const np={...strip(p),orcamento:v,reserva:res},was=ts.map(t=>pay[t.id]?['pagamentos/'+t.id,pay[t.id]]:['pagamentos/'+t.id]);
+  const jobs=ts.map(t=>{const d=structuredClone(pay[t.id]||{dia:8,planos:[],movimentos:[]});d.planos=[...(d.planos||[]).filter(x=>x.desde<desde),{desde,valor:quotaOf(np,t)}];return['pagamentos/'+t.id,d]});
+  try{await pool([['predios/'+p.id,np],...jobs]);$('odlg').close();toast('Quotas atualizadas.',()=>pool([['predios/'+p.id,strip(p)],...was]))}
+  catch(x){$('omsg2').textContent=T('Não foi possível guardar. Verifica a ligação e tenta de novo.')}
+  busy=false;$('osave').disabled=false;
+});
 // ---- Recibos em PDF. O texto é sempre em português, porque é um documento para o proprietário.
 const loadPdf=()=>window.PDFLib?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/pdf-lib.min.js';x.onload=ok;x.onerror=()=>no(new Error('lib'));document.head.append(x)});
 const ePt=c=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(c/100).replace(/\s/g,' ');
@@ -827,7 +930,7 @@ async function receiptPdf(t,p,m){
   const ex=wrap(extenso(m.valor),230,10);let ey=y+35+(ex.length-1)*7-4;for(const l of ex){rt(l,R-18,ey,10,F,soft);ey-=14}
   // dados do proprietário e do pagamento
   y-=34;const col=(h,rows,x)=>{tx(h,x,y,10,F,soft);let k=y-18;for(const[i,v]of rows.filter(Boolean).entries())k=para(v,x,k,W/2-16,i?10.5:12,i?F:B);return k};
-  const a=col('Recebemos de',[t.nome,t.fracao&&'Fração '+t.fracao,[t.piso&&'Piso '+t.piso,t.lado].filter(Boolean).join(', '),t.email],X),b=col('Pagamento',[dPt(m.data),m.metodo,m.desc],X+W/2+8);
+  const a=col('Recebemos de',[t.nome,t.nif&&'NIF '+t.nif,...t.fracoes.slice(0,4).map(f=>['Fração '+f.fracao,f.piso&&'piso '+f.piso,(f.lado||'').toLowerCase()].filter(Boolean).join(', ')),t.fracoes.length>4&&`e mais ${t.fracoes.length-4} frações`,t.morada],X),b=col('Pagamento',[dPt(m.data),m.metodo,m.desc],X+W/2+8);
   y=Math.min(a,b)-16;
   // o que foi pago
   tx('Este pagamento refere-se a',X,y,10,F,soft);rt('Valor',R,y,10,F,soft);y-=9;rule(y);
@@ -868,8 +971,8 @@ function fictNote(){
   $('fnote').hidden=!(none||any);$('fmsg').textContent=T(none?'Os proprietários ainda não têm pagamentos. Podes criar dados fictícios para todos, em todos os prédios.':'Há pagamentos fictícios, criados para experimentares.');
   if(!$('fgo').disabled){$('fgo').textContent=T(none?'Criar pagamentos fictícios':'Remover pagamentos fictícios');$('fgo').dataset.a=none?'new':'del'}
 }
-function invent(t,i,b){
-  const m=today().slice(0,7),h=(i*7+b*3)%10,q=[3000,3500,4250,5000,2750][(i+b*2)%5],dia=8,first=addM(m,-13),how=['Transferência','MB WAY','Débito direto','Numerário'][(i+b)%4];
+function invent(t,i,b,qv){
+  const m=today().slice(0,7),h=(i*7+b*3)%10,q=qv||[3000,3500,4250,5000,2750][(i+b*2)%5],dia=8,first=addM(m,-13),how=['Transferência','MB WAY','Débito direto','Numerário'][(i+b)%4];
   const start=t.desde&&t.desde.slice(0,7)>first?t.desde.slice(0,7):first,mv=[],now=today(),ex=addM(m,-3)+'-15',hasEx=start<=addM(m,-3);
   // a maioria paga a horas; alguns têm 1, 2 ou 4 quotas em atraso, um pagou só parte e outro pagou adiantado
   const behind={2:1,5:2,7:4}[h]||0,part=h===4,ahead=h===9?3:0;let n=0;
@@ -882,7 +985,7 @@ function invent(t,i,b){
 }
 $('fgo').onclick=async()=>{
   if(busy||!payOk)return;busy=true;const b=$('fgo'),mk=b.dataset.a==='new';b.disabled=true;
-  const jobs=mk?all.flatMap((p,k)=>of(p.id).sort((x,y)=>String(x.fracao).localeCompare(y.fracao,'pt',{numeric:true})||x.nome.localeCompare(y.nome)).map((t,i)=>[t,i,k])).filter(x=>!pay[x[0].id]).map(x=>['pagamentos/'+x[0].id,invent(...x)]):Object.entries(pay).filter(x=>x[1].ficticio).map(x=>['pagamentos/'+x[0]]);
+  const jobs=mk?all.flatMap((p,k)=>of(p.id).sort(byF).map((t,i)=>[t,i,k,quotaOf(p,t)])).filter(x=>!pay[x[0].id]).map(x=>['pagamentos/'+x[0].id,invent(...x)]):Object.entries(pay).filter(x=>x[1].ficticio).map(x=>['pagamentos/'+x[0]]);
   const back=mk?jobs.map(j=>[j[0]]):jobs.map(j=>[j[0],pay[j[0].slice(11)]]);
   try{await pool(jobs,n=>b.textContent=n+' / '+jobs.length);toast(mk?'Pagamentos fictícios criados.':'Pagamentos fictícios removidos.',()=>pool(back))}catch(x){toast('Não foi possível concluir. Tenta de novo.')}
   busy=false;b.disabled=false;fictNote();
@@ -901,11 +1004,11 @@ const str=v=>v instanceof Date?iso(v):v||'';
 const day=v=>{if(v instanceof Date)return iso(v);const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(v||'');if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return/^\d{4}-\d\d-\d\d$/.test(v||'')?v:''};
 const int=v=>/^\d+$/.test(str(v))?+v:null;
 const key=v=>norm(str(v)).replace(/[^a-z0-9]+/g,' ').trim();
-const LAB={building:'nome',address:'morada','postal code':'cp',city:'localidade',units:'fracoes',floors:'pisos',lifts:'elevadores','start of term':'inicio','end of term':'fim',notes:'notas',predio:'nome',edificio:'nome','nome do predio':'nome',morada:'morada','codigo postal':'cp',localidade:'localidade',cidade:'localidade',fracoes:'fracoes',pisos:'pisos',elevadores:'elevadores',nipc:'nipc','inicio do mandato':'inicio','fim do mandato':'fim',notas:'notas'};
+const LAB={'annual budget':'orcamento','orcamento anual':'orcamento',building:'nome',address:'morada','postal code':'cp',city:'localidade',units:'fracoes',floors:'pisos',lifts:'elevadores','start of term':'inicio','end of term':'fim',notes:'notas',predio:'nome',edificio:'nome','nome do predio':'nome',morada:'morada','codigo postal':'cp',localidade:'localidade',cidade:'localidade',fracoes:'fracoes',pisos:'pisos',elevadores:'elevadores',nipc:'nipc','inicio do mandato':'inicio','fim do mandato':'fim',notas:'notas'};
 const SIDE={esquerdo:'Esquerdo',esq:'Esquerdo',e:'Esquerdo',left:'Esquerdo',direito:'Direito',dto:'Direito',dir:'Direito',d:'Direito',right:'Direito',frente:'Frente',fte:'Frente',frt:'Frente',f:'Frente',front:'Frente'};
-const COL={proprietario:'nome',proprietarios:'nome','nome do proprietario':'nome',condomino:'nome',owner:'nome','proprietario desde':'desde','owner since':'desde','inicio do contrato':'desde',lado:'lado',side:'lado',andar:'piso',unit:'fracao',tenant:'nome',floor:'piso',phone:'telefone','contract start':'desde',fracao:'fracao',inquilino:'nome',inquilinos:'nome','nome do inquilino':'nome',piso:'piso',telefone:'telefone',telemovel:'telefone',email:'email','e mail':'email',desde:'desde'};
+const COL={nif:'nif','tax number':'nif',morada:'morada','morada do proprietario':'morada',address:'morada',permilagem:'permilagem',share:'permilagem',proprietario:'nome',proprietarios:'nome','nome do proprietario':'nome',condomino:'nome',owner:'nome','proprietario desde':'desde','owner since':'desde','inicio do contrato':'desde',lado:'lado',side:'lado',andar:'piso',unit:'fracao',tenant:'nome',floor:'piso',phone:'telefone','contract start':'desde',fracao:'fracao',inquilino:'nome',inquilinos:'nome','nome do inquilino':'nome',piso:'piso',telefone:'telefone',telemovel:'telefone',email:'email','e mail':'email',desde:'desde'};
 function parse(ws){
-  const p={},ts=[];let cols=null,badSide=0;
+  const p={},ts=[];let cols=null;const warn={side:0,perm:0,none:0,nif:0,dup:0};
   ws.eachRow(row=>{
     const c=[];row.eachCell((x,n)=>c[n]=cell(x.value));
     if(!cols){
@@ -913,8 +1016,15 @@ function parse(ws){
       if('nome'in m&&'fracao'in m){cols=m;return}
       const n=c.findIndex(v=>v),k=LAB[key(c[n])];if(k&&!(k in p)&&c[n+1]!=null&&c[n+1]!=='')p[k]=c[n+1];
     }else{
-      const t={};for(const k of TF)t[k]=k==='desde'?day(c[cols[k]]):str(c[cols[k]]);
-      const l=SIDE[key(t.lado)]||'';if(t.nome){if(t.lado&&!l)badSide++;t.lado=l;ts.push(t)}
+      const g=k=>c[cols[k]],nome=str(g('nome'));if(!nome)return;
+      const l=SIDE[key(g('lado'))]||'',pr=num(str(g('permilagem'))),f={fracao:str(g('fracao')),piso:str(g('piso')),lado:l,permilagem:Number.isNaN(pr)||pr>1000?null:pr};
+      if(str(g('lado'))&&!l)warn.side++;if(Number.isNaN(pr)||pr>1000)warn.perm++;if(!f.fracao)warn.none++;
+      let nif=str(g('nif')).replace(/\s/g,'');if(nif&&!nipcOk(nif)){warn.nif++;nif=''}
+      if(f.fracao&&ts.some(t=>t.fracoes.some(y=>norm(y.fracao)===norm(f.fracao)))){warn.dup++;return}
+      // a mesma pessoa em várias linhas (mesmo nome, sem NIF diferente) fica com várias frações
+      const o=ts.find(t=>norm(t.nome)===norm(nome)&&(!nif||!t.nif||t.nif===nif));
+      if(o){o.fracoes.push(f);for(const k of['nif','telefone','email','morada'])o[k]||=k==='nif'?nif:str(g(k));return}
+      ts.push({nome,nif,telefone:str(g('telefone')),email:str(g('email')),morada:str(g('morada')),desde:day(g('desde')),fracoes:[f]});
     }
   });
   if(!cols)return{sheet:ws.name,error:'falta a tabela com as colunas Fração e Proprietário'};
@@ -922,8 +1032,9 @@ function parse(ws){
   const d={nome:str(p.nome)||ws.name};
   for(const k of['morada','cp','localidade','nipc','notas'])d[k]=str(p[k]);
   for(const k of NUM)d[k]=int(p[k]);for(const k of['inicio','fim'])d[k]=day(p[k]);
-  d.fracoes??=new Set(ts.map(t=>t.fracao).filter(Boolean)).size||null;
-  return{sheet:ws.name,p:d,ts,badSide,semFracao:ts.filter(t=>!t.fracao).length};
+  const oa=cents(str(p.orcamento));if(oa)d.orcamento=oa;
+  d.fracoes??=ts.reduce((a,t)=>a+t.fracoes.length,0)||null;
+  return{sheet:ws.name,p:d,ts,warn};
 }
 const ierr=t=>{$('ierr').textContent=T(t||'');$('ierr').hidden=!t};
 function reset(){plan=null;$('file').value='';$('preview').hidden=true;$('drop').hidden=false}
@@ -944,7 +1055,7 @@ async function read(f){
 }
 function showPlan(){
   const ok=plan.filter(s=>!s.error);
-  $('plist').innerHTML=plan.map(s=>s.error?`<li><div><b>${esc(s.sheet)}</b><small class="warn">${L('Aba ignorada: ','Sheet skipped: ')}${esc(T(s.error))}</small></div></li>`:`<li><div><b>${esc(s.p.nome)}</b><small>${esc([s.p.morada,s.p.localidade].filter(Boolean).join(', ')||T('Sem morada'))}</small></div><div>${pl(s.ts.length,'proprietário','proprietários')}<small>${T(s.old?'Já existe, será atualizado':'Novo prédio')}</small>${s.semFracao?`<small class="warn">${s.semFracao} ${L('sem fração','without a unit')}</small>`:''}${s.badSide?`<small class="warn">${s.badSide} ${L('com lado não reconhecido, fica vazio','with an unknown side, left blank')}</small>`:''}</div></li>`).join('');
+  $('plist').innerHTML=plan.map(s=>s.error?`<li><div><b>${esc(s.sheet)}</b><small class="warn">${L('Aba ignorada: ','Sheet skipped: ')}${esc(T(s.error))}</small></div></li>`:`<li><div><b>${esc(s.p.nome)}</b><small>${esc([s.p.morada,s.p.localidade].filter(Boolean).join(', ')||T('Sem morada'))}</small></div><div>${pl(s.ts.length,'proprietário','proprietários')}<small>${T(s.old?'Já existe, será atualizado':'Novo prédio')}</small>${[[s.warn.none,L('sem fração','without a unit')],[s.warn.side,L('com lado não reconhecido, fica vazio','with an unknown side, left blank')],[s.warn.perm,L('com permilagem inválida, fica vazia','with an invalid share, left blank')],[s.warn.nif,L('com NIF inválido, fica vazio','with an invalid tax number, left blank')],[s.warn.dup,L('com fração repetida, ignorados','with a repeated unit, skipped')]].filter(x=>x[0]).map(x=>`<small class="warn">${x[0]} ${x[1]}</small>`).join('')}</div></li>`).join('');
   $('go').hidden=!ok.length;$('go').textContent=`${T('Importar')} ${pl(ok.length,'prédio','prédios')} ${L('e','and')} ${pl(ok.reduce((a,s)=>a+s.ts.length,0),'proprietário','proprietários')}`;
   $('preview').hidden=false;$('drop').hidden=true;
 }
@@ -957,8 +1068,11 @@ $('go').onclick=async()=>{
   for(const s of plan){if(s.error)continue;
     const old=all.find(p=>norm(p.nome)===norm(s.p.nome)),id=old?old.id:crypto.randomUUID(),free=old?of(id):[];
     ps.push(['predios/'+id,old?{...strip(old),...full(s.p)}:s.p]);
-    for(const t of s.ts){const i=free.findIndex(x=>norm(x.nome)===norm(t.nome)&&norm(x.fracao)===norm(t.fracao)),o=i<0?null:free.splice(i,1)[0];
-      ts.push(['proprietarios/'+(o?o.id:crypto.randomUUID()),{...(o?strip(o):t),...full(t),predioId:id}])}
+    for(const t of s.ts){
+      let i=t.nif?free.findIndex(x=>x.nif===t.nif):-1;if(i<0)i=free.findIndex(x=>norm(x.nome)===norm(t.nome)&&(!x.nif||!t.nif||x.nif===t.nif));
+      const o=i<0?null:free.splice(i,1)[0],fr=o?o.fracoes.map(f=>({...f})):[];
+      for(const f of t.fracoes){const y=fr.find(z=>norm(z.fracao)===norm(f.fracao));if(y)Object.assign(y,full(f));else fr.push(f)}
+      ts.push(['proprietarios/'+(o?o.id:crypto.randomUUID()),{...(o?strip(o):t),...full(t),fracoes:fr,predioId:id}])}
   }
   const n=ps.length+ts.length;
   try{await pool(ps);await pool(ts,d=>$('istat').textContent=L(`A gravar ${ps.length+d} de ${n}…`,`Saving ${ps.length+d} of ${n}…`));
@@ -991,9 +1105,9 @@ function mails(){
   const cur=$('e-para').value;
   $('e-para').innerHTML=`<option value="">${T('Só para mim (teste)')}</option>`+[...all].sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt')).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} (${of(p.id).length})</option>`).join('');
   $('e-para').value=all.some(p=>p.id===cur)?cur:'';
-  const p=toB(),a=p?of(p.id).filter(t=>okMail(t.email)&&!fake(t.email)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt')):[],k=JSON.stringify(a.map(t=>[t.id,t.nome,t.fracao]));
+  const p=toB(),a=p?of(p.id).filter(t=>okMail(t.email)&&!fake(t.email)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt')):[],k=JSON.stringify(a.map(t=>[t.id,t.nome,fl(t)]));
   $('e-det').hidden=!a.length;
-  if(k!==listKey){listKey=k;$('e-lista').innerHTML=a.map(t=>`<label><input type="checkbox" data-t="${esc(t.id)}"${off.has(t.id)?'':' checked'}><span>${esc(t.nome)} <small style="display:inline">${esc(t.fracao)}</small></span></label>`).join('')}
+  if(k!==listKey){listKey=k;$('e-lista').innerHTML=a.map(t=>`<label><input type="checkbox" data-t="${esc(t.id)}"${off.has(t.id)?'':' checked'}><span>${esc(t.nome)} <small style="display:inline">${esc(fl(t))}</small></span></label>`).join('')}
   for(const[i,f]of[['e-meu','meu'],['e-ass','assinatura'],['e-teste','teste']])if(document.activeElement!==$(i))$(i).value=conf[f]||'';
   if(!conf.meu)$('e-def').open=true;
   $('e-hist').hidden=!sent.length;
@@ -1126,6 +1240,35 @@ $('ef').addEventListener('submit',async e=>{
 });
 if(window.claude?.use){$('e-enviar').hidden=false;$('e-ai').hidden=false}
 
+// ---- Perguntas e respostas: [grupo pt, en, [[pergunta pt, en, resposta pt, en, ligação, texto pt, en]]]
+const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informação posso ter de cada prédio?", "What can I keep about each building?", "Nome, morada, NIPC, número de frações, pisos e elevadores, datas do mandato, orçamento anual e notas. Quando faltam 60 dias ou menos para o fim do mandato, aparece um aviso na lista.", "Name, address, tax ID, number of units, floors and lifts, term dates, annual budget and notes. When the term ends in 60 days or less, the list shows a warning.", "predios", "Abrir Prédios", "Open Buildings"],
+["Como adiciono, edito ou removo um prédio?", "How do I add, edit or remove a building?", "Em Prédios, usa o botão Adicionar prédio. Para mudar ou remover, abre o prédio e carrega em Editar prédio. Ao remover, saem também os proprietários e os pagamentos, mas podes anular logo a seguir.", "In Buildings, use Add building. To change or remove one, open it and press Edit building. Removing it also removes its owners and payments, but you can undo right after."],
+["Um proprietário pode ter várias frações?", "Can an owner have several units?", "Sim. Ao editar o proprietário, carrega em Adicionar fração. Cada fração tem piso, lado (esquerdo, direito ou frente) e permilagem, e o saldo é um só. Se a mesma pessoa tiver frações em dois prédios, regista-a em cada um, porque as contas dos condomínios são separadas.", "Yes. When editing the owner, press Add unit. Each unit has a floor, a side (left, right or front) and a share, and there is a single balance. If someone owns units in two buildings, add them to each one, because the condominiums' accounts are separate."],
+["Para que serve a permilagem?", "What is the share (‰) for?", "É a parte de cada fração no prédio, em mil. Serve para calcular as quotas. A página do prédio avisa se a soma não der 1000 ‰.", "It is each unit's part of the building, out of a thousand. It is used to work out the fees. The building page warns you if the total is not 1000 ‰."]]],
+["Quotas e pagamentos", "Fees and payments", [["Como calculo as quotas a partir do orçamento?", "How do I work out the fees from the budget?", "Abre o prédio e carrega em Orçamento e quotas. Escreves o orçamento anual e a percentagem do fundo de reserva, e vês a quota atual e a nova de cada proprietário antes de aplicar.", "Open the building and press Budget and fees. Enter the annual budget and the reserve fund percentage, and you see each owner's current and new fee before applying them."],
+["Posso definir uma quota diferente só para um proprietário?", "Can I set a different fee for one owner?", "Sim. Na página do proprietário, carrega em Alterar quota e escolhe o valor, o dia de vencimento e o mês em que começa.", "Yes. On the owner's page, press Change fee and choose the amount, the due day and the starting month."],
+["Como sei quem tem dívidas?", "How do I see who owes money?", "Na página do prédio, os saldos em dívida aparecem a vermelho e o botão Em dívida mostra só essas pessoas. Na página do proprietário vês o total, há quantos dias está em atraso, as últimas 12 quotas e o próximo pagamento.", "On the building page, debts are shown in red and the Owed button lists only those people. The owner's page shows the total, how many days it is overdue, the last 12 fees and the next payment."],
+["Como registo um pagamento?", "How do I record a payment?", "Na página do proprietário, carrega em Registar pagamento. O valor em dívida já vem preenchido e podes alterá-lo. O dinheiro abate primeiro à dívida mais antiga, e o que sobrar fica como crédito.", "On the owner's page, press Record payment. The amount owed is already filled in and you can change it. The money goes to the oldest debt first, and anything left stays as credit."],
+["Posso cobrar uma despesa extra?", "Can I charge for something extra?", "Sim, com Adicionar cobrança, na página do proprietário. Por enquanto é feita pessoa a pessoa.", "Yes, with Add charge on the owner's page. For now it is done one person at a time."],
+["Como descarrego um recibo?", "How do I download a receipt?", "Em Movimentos, cada pagamento tem um botão Recibo. O PDF traz os dados do prédio e do proprietário, o que foi pago e um número próprio. Sai sempre em português.", "Under Transactions, each payment has a Receipt button. The PDF has the building's and owner's details, what was paid and its own number. It is always in Portuguese."]]],
+["Emails", "Emails", [["Como envio um aviso aos proprietários?", "How do I send a notice to the owners?", "Em Emails, escolhe o prédio e, se quiseres, só alguns proprietários. Escolhe um modelo, preenche os campos e o texto completa-se sozinho. Vai em BCC, por isso ninguém vê os emails dos outros.", "In Emails, choose the building and, if you like, only some owners. Pick a template, fill in the fields and the text completes itself. It goes in BCC, so nobody sees the others' addresses.", "emails", "Abrir Emails", "Open Emails"],
+["Porque só vejo o botão Abrir no Gmail?", "Why do I only see the Open in Gmail button?", "O envio direto e a escrita com o Claude só existem na versão aberta no Claude, com o Gmail ligado. No site público, Abrir no Gmail abre a mensagem já preenchida e és tu que a envias.", "Direct sending and writing with Claude only exist in the version opened in Claude, with Gmail connected. On the public site, Open in Gmail opens the message already filled in and you send it yourself."],
+["Porque aparecem 0 destinatários?", "Why does it say 0 recipients?", "Os emails de demonstração não existem e são ignorados. Em Emails, em O meu email e assinatura, podes escrever emails de teste que os substituem.", "The demo addresses do not exist and are skipped. In Emails, under My email and signature, you can enter test addresses that replace them."],
+["Como envio um lembrete a quem deve?", "How do I remind someone who owes money?", "Na página do proprietário, carrega em Enviar lembrete. O email abre com o valor e as quotas em atraso, para reveres antes de enviar.", "On the owner's page, press Send reminder. The email opens with the amount and the overdue fees, for you to check before sending. It is written in Portuguese."]]],
+["Excel e documentos", "Excel and documents", [["Como importo prédios de um Excel?", "How do I import buildings from Excel?", "Descarrega o modelo em Documentos, preenche uma aba por prédio e uma linha por fração, e abre-o em Importar. Vês o que vai entrar antes de gravar.", "Download the template in Documents, fill in one sheet per building and one row per unit, and open it in Import. You see what will be added before saving.", "documentos", "Abrir Documentos", "Open Documents"],
+["Se importar o mesmo ficheiro duas vezes, fica tudo repetido?", "If I import the same file twice, is everything duplicated?", "Não. Os prédios e proprietários que já existem são atualizados. A importação nunca apaga ninguém: se uma fração mudou de dono, corrige-a à mão.", "No. Buildings and owners that already exist are updated. Importing never deletes anyone: if a unit changed hands, correct it by hand."]]],
+["Dados e definições", "Data and settings", [["Os meus dados ficam guardados?", "Is my data saved?", "@DEMO", "@DEMO"],
+["Posso usar em inglês ou em modo noturno?", "Can I use it in English or in night mode?", "Sim, com os botões no canto superior direito. A escolha fica guardada no teu browser.", "Yes, with the buttons in the top right corner. Your choice is saved in your browser."],
+["Funciona no telemóvel?", "Does it work on a phone?", "Sim, no browser. Não é preciso instalar nada.", "Yes, in the browser. There is nothing to install."],
+["O que ainda não é possível fazer?", "What can't it do yet?", "Entrar com login, partilhar com colegas, registar despesas e fornecedores, fazer assembleias e atas, guardar documentos por prédio e enviar recibos ou lembretes em lote.", "Log in, share with colleagues, record expenses and suppliers, run meetings and minutes, store documents per building, or send receipts and reminders in bulk."]]]];
+const demoA=()=>DEMO?L('Ainda não. Os prédios, proprietários e pagamentos são de demonstração: podes mudar tudo, mas voltam ao início quando recarregas a página. Ficam guardados só o idioma, o tema, o teu email, a assinatura, os emails de teste, o rascunho e, na versão do Claude, o registo dos emails enviados.','Not yet. The buildings, owners and payments are demo data: you can change everything, but it goes back to the start when you reload the page. Only the language, theme, your email, signature, test addresses, draft and, in the Claude version, the log of sent emails are saved.'):window.claude?.use?L('Sim, na tua conta Claude, e aparecem em todos os teus dispositivos.','Yes, in your Claude account, and it shows up on all your devices.'):L('Sim, mas só neste browser. Não passam para outros dispositivos e perdem-se se limpares os dados do browser.','Yes, but only in this browser. It does not reach other devices and is lost if you clear the browser data.');
+function help(){
+  const e=lang==='en'?1:0,q=norm($('a-q').value.trim());let n=0;
+  $('a-l').innerHTML=QA.map(g=>{const x=g[2].map(i=>[i[e],i[2+e]==='@DEMO'?demoA():i[2+e],i[4],i[5+e]]).filter(i=>norm(i[0]+' '+i[1]).includes(q));n+=x.length;
+    return x.length?`<h2>${esc(g[e])}</h2>`+x.map(i=>`<details${q&&x.length<4?' open':''}><summary>${esc(i[0])}</summary><div><p>${esc(i[1])}</p>${i[2]?`<p><a href="#${i[2]}">${esc(i[3])}</a></p>`:''}</div></details>`).join(''):''}).join('');
+  $('a-n').hidden=!!n;
+}
+$('a-q').oninput=help;
 // ---- Documentos: no Claude o ficheiro é entregue pela aplicação; fora dele, por um link normal.
 document.querySelector('.docs').addEventListener('click',async e=>{
   const b=e.target.closest('[data-doc]');if(!b||b.disabled)return;
@@ -1169,7 +1312,7 @@ function setLang(l){
   for(const[f,k]of fixed)f(T(k));
   for(const x of['pt','en'])$('l-'+x).setAttribute('aria-pressed',x===l);
   $('toast').hidden=true;$('dstat').textContent='';ierr();emsg();if(!$('e-gerar').disabled)$('e-gerar').textContent=T('Gerar texto');if(failed)$('fail').textContent=T(failed);
-  if(loaded>1)draw();if(plan)showPlan();
+  help();if(loaded>1)draw();if(plan)showPlan();
 }
 for(const x of['pt','en'])$('l-'+x).onclick=()=>{try{localStorage.setItem('condominios.idioma',x)}catch(e){}setLang(x)};
 const sys=matchMedia('(prefers-color-scheme:dark)'),root=document.documentElement;
@@ -1178,72 +1321,72 @@ $('mode').onclick=()=>{const m=isDark()?'light':'dark';root.dataset.mode=m;try{l
 const modeWatch=new MutationObserver(markMode);modeWatch.observe(root,{attributes:true,attributeFilter:['data-mode','data-theme']});sys.addEventListener('change',markMode);markMode();
 let pending=null;
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({q:$('q').value,ord:$('ord').value,dlg:$('dlg').open?{id:editing,v:Object.fromEntries(F.map(k=>[k,$(k).value]))}:$('tdlg').open?{t:1,pid,id:tediting,v:Object.fromEntries(TF.map(k=>[k,$('t_'+k).value]))}:pending}));
+hot?.snapshot?.(()=>({q:$('q').value,ord:$('ord').value,dlg:$('dlg').open?{id:editing,v:Object.fromEntries(F.map(k=>[k,$(k).value]))}:$('tdlg').open?{t:1,pid,id:tediting,v:{...Object.fromEntries(TF.map(k=>[k,$('t_'+k).value])),fracoes:tfr}}:pending}));
 const start=s=>{if(s?.q)$('q').value=s.q;if(s?.ord)$('ord').value=s.ord;pending=s?.dlg||null;if(all.length)rows();if(!$('add').disabled)resume()};
 const resume=()=>{if(pending){const p=pending;pending=null;if(!p.t)open(p.id,p.v);else if(all.some(x=>x.id===p.pid)){location.hash='p-'+p.pid;pid=p.pid;topen(p.id,p.v)}}};
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 // ---- Demonstração: com DEMO a true, prédios, proprietários e pagamentos vêm daqui e as alterações vivem só até recarregar.
 // Com DEMO a false, tudo é guardado (no Claude, na base de dados; fora dele, no navegador).
 const DEMO=true;
-// Dados fictícios. Prédio: nome, morada, código postal, localidade, frações, pisos, elevadores, mandato (início, fim), proprietários.
-// Proprietário: nome, fração, piso, lado, telefone, email, proprietário desde.
+// Dados fictícios. Prédio: nome, morada, código postal, localidade, frações, pisos, elevadores, mandato (início, fim), orçamento anual em cêntimos, proprietários.
+// Proprietário: nome, NIF (999999990 é o número genérico), morada se não viver no prédio, telefone, email, desde, frações [fração, piso, lado, permilagem].
 const SEED=[
-["Edifício Aurora", "Rua das Camélias Azuis, 14", "1000-001", "Lisboa", 10, 5, 1, "2026-03-01", "2027-02-28",[
-["Diana Quintas Valente", "A", "R/C", "Esquerdo", "900 000 001", "diana.valente1@example.com", "2022-08-01"],
-["Rita Barros Gomes", "B", "R/C", "Direito", "900 000 002", "rita.gomes2@example.com", "2020-09-01"],
-["Diana Valente Duarte", "C", "1.º", "Esquerdo", "900 000 003", "diana.duarte3@example.com", "2018-04-01"],
-["Filipa Correia Duarte", "D", "1.º", "Direito", "900 000 004", "filipa.duarte4@example.com", "2023-03-01"],
-["Vasco Moura Gomes", "E", "2.º", "Esquerdo", "900 000 005", "vasco.gomes5@example.com", "2018-09-01"],
-["Beatriz Moura Duarte", "G", "3.º", "Esquerdo", "900 000 006", "beatriz.duarte6@example.com", "2022-11-01"],
-["Teresa Lopes Esteves", "H", "3.º", "Direito", "900 000 007", "teresa.esteves7@example.com", "2019-12-01"],
-["Filipa Ramos Pires", "I", "4.º", "Esquerdo", "900 000 008", "filipa.pires8@example.com", "2022-09-01"],
-["Nuno Salgado Cardoso", "J", "4.º", "Direito", "900 000 009", "nuno.cardoso9@example.com", "2023-03-01"]]],
-["Edifício Ribeira Nova", "Avenida do Farol Velho, 88", "4000-001", "Porto", 18, 6, 1, "2026-01-15", "2028-01-14",[
-["Marta Barros Cardoso", "A", "R/C", "Esquerdo", "900 000 010", "marta.cardoso10@example.com", "2022-08-01"],
-["Vasco Ramos Oliveira", "C", "R/C", "Direito", "900 000 011", "vasco.oliveira11@example.com", "2022-04-01"],
-["Filipa Neves Esteves", "D", "1.º", "Esquerdo", "900 000 012", "filipa.esteves12@example.com", "2023-08-01"],
-["João Henriques Faria", "E", "1.º", "Frente", "900 000 013", "joao.faria13@example.com", "2023-06-01"],
-["Lara Macedo Esteves", "F", "1.º", "Direito", "900 000 014", "lara.esteves14@example.com", "2019-04-01"],
-["Ana Salgado Moura", "G", "2.º", "Esquerdo", "900 000 015", "ana.moura15@example.com", "2019-04-01"],
-["Daniel Tavares Quintas", "H", "2.º", "Frente", "900 000 016", "daniel.quintas16@example.com", "2025-04-01"],
-["Tiago Pires Henriques", "I", "2.º", "Direito", "900 000 017", "tiago.henriques17@example.com", "2023-04-01"],
-["Beatriz Cardoso Valente", "J", "3.º", "Esquerdo", "900 000 018", "beatriz.valente18@example.com", "2025-10-01"],
-["Helena Moura Barros", "K", "3.º", "Frente", "900 000 019", "helena.barros19@example.com", "2018-08-01"],
-["Filipa Lopes Macedo", "L", "3.º", "Direito", "900 000 020", "filipa.macedo20@example.com", "2023-11-01"],
-["Luísa Esteves Pires", "N", "4.º", "Frente", "900 000 021", "luisa.pires21@example.com", "2019-11-01"],
-["Teresa Faria Duarte", "O", "4.º", "Direito", "900 000 022", "teresa.duarte22@example.com", "2019-07-01"],
-["Inês Quintas Oliveira", "P", "5.º", "Esquerdo", "900 000 023", "ines.oliveira23@example.com", "2021-08-01"],
-["Daniel Moura Macedo", "Q", "5.º", "Frente", "900 000 024", "daniel.macedo24@example.com", "2020-07-01"],
-["Sofia Oliveira Correia", "R", "5.º", "Direito", "900 000 025", "sofia.correia25@example.com", "2023-02-01"]]],
-["Torre do Pinhal", "Praceta dos Moinhos, 3", "2900-001", "Setúbal", 30, 10, 2, "2026-09-01", "2027-08-31",[
-["Beatriz Correia Gomes", "A", "R/C", "Esquerdo", "900 000 026", "beatriz.gomes26@example.com", "2021-04-01"],
-["Eduardo Cardoso Faria", "B", "R/C", "Frente", "900 000 027", "eduardo.faria27@example.com", "2018-05-01"],
-["Teresa Esteves Macedo", "C", "R/C", "Direito", "900 000 028", "teresa.macedo28@example.com", "2021-05-01"],
-["André Tavares Gomes", "D", "1.º", "Esquerdo", "900 000 029", "andre.gomes29@example.com", "2021-10-01"],
-["Rita Moura Ramos", "E", "1.º", "Frente", "900 000 030", "rita.ramos30@example.com", "2023-05-01"],
-["André Salgado Quintas", "F", "1.º", "Direito", "900 000 031", "andre.quintas31@example.com", "2024-03-01"],
-["Vasco Moura Pires", "G", "2.º", "Esquerdo", "900 000 032", "vasco.pires32@example.com", "2018-12-01"],
-["Olga Esteves Valente", "H", "2.º", "Frente", "900 000 033", "olga.valente33@example.com", "2023-08-01"],
-["Beatriz Henriques Barros", "I", "2.º", "Direito", "900 000 034", "beatriz.barros34@example.com", "2024-09-01"],
-["Sofia Cardoso Moura", "K", "3.º", "Frente", "900 000 035", "sofia.moura35@example.com", "2020-09-01"],
-["Tiago Ramos Macedo", "L", "3.º", "Direito", "900 000 036", "tiago.macedo36@example.com", "2020-09-01"],
-["Rui Macedo Moura", "M", "4.º", "Esquerdo", "900 000 037", "rui.moura37@example.com", "2018-08-01"],
-["Marco Duarte Valente", "N", "4.º", "Frente", "900 000 038", "marco.valente38@example.com", "2020-10-01"],
-["Rita Valente Quintas", "O", "4.º", "Direito", "900 000 039", "rita.quintas39@example.com", "2018-03-01"],
-["Olga Cardoso Henriques", "P", "5.º", "Esquerdo", "900 000 040", "olga.henriques40@example.com", "2020-03-01"],
-["Beatriz Cardoso Quintas", "R", "5.º", "Direito", "900 000 041", "beatriz.quintas41@example.com", "2025-10-01"],
-["Sofia Pires Oliveira", "S", "6.º", "Esquerdo", "900 000 042", "sofia.oliveira42@example.com", "2019-09-01"],
-["Vasco Macedo Tavares", "T", "6.º", "Frente", "900 000 043", "vasco.tavares43@example.com", "2018-06-01"],
-["Rita Cardoso Barros", "U", "6.º", "Direito", "900 000 044", "rita.barros44@example.com", "2025-02-01"],
-["Carla Cardoso Lopes", "V", "7.º", "Esquerdo", "900 000 045", "carla.lopes45@example.com", "2018-04-01"],
-["João Correia Cardoso", "W", "7.º", "Frente", "900 000 046", "joao.cardoso46@example.com", "2021-05-01"],
-["Rui Henriques Pires", "X", "7.º", "Direito", "900 000 047", "rui.pires47@example.com", "2018-02-01"],
-["Sofia Henriques Cardoso", "Y", "8.º", "Esquerdo", "900 000 048", "sofia.cardoso48@example.com", "2025-09-01"],
-["Lara Neves Ramos", "Z", "8.º", "Frente", "900 000 049", "lara.ramos49@example.com", "2018-02-01"],
-["Rita Neves Ramos", "AA", "8.º", "Direito", "900 000 050", "rita.ramos50@example.com", "2025-06-01"],
-["Marco Moura Barros", "AB", "9.º", "Esquerdo", "900 000 051", "marco.barros51@example.com", "2021-12-01"],
-["Carla Valente Quintas", "AC", "9.º", "Frente", "900 000 052", "carla.quintas52@example.com", "2022-08-01"],
-["Ana Ramos Oliveira", "AD", "9.º", "Direito", "900 000 053", "ana.oliveira53@example.com", "2025-09-01"]]]
+["Edifício Aurora", "Rua das Camélias Azuis, 14", "1000-001", "Lisboa", 10, 5, 1, "2026-03-01", "2027-02-28", 380000,[
+["Diana Quintas Valente", "999999990", "", "900 000 001", "diana.valente1@example.com", "2022-08-01", [["A", "R/C", "Esquerdo", 101], ["F", "2.º", "Direito", 101]]],
+["Rita Barros Gomes", "999999990", "", "900 000 002", "rita.gomes2@example.com", "2020-09-01", [["B", "R/C", "Direito", 101]]],
+["Diana Valente Duarte", "999999990", "", "900 000 003", "diana.duarte3@example.com", "2018-04-01", [["C", "1.º", "Esquerdo", 91]]],
+["Filipa Correia Duarte", "999999990", "Rua do Exemplo, 21, 3000-001 Coimbra", "900 000 004", "filipa.duarte4@example.com", "2023-03-01", [["D", "1.º", "Direito", 111]]],
+["Vasco Moura Gomes", "999999990", "", "900 000 005", "vasco.gomes5@example.com", "2018-09-01", [["E", "2.º", "Esquerdo", 111]]],
+["Beatriz Moura Duarte", "999999990", "", "900 000 006", "beatriz.duarte6@example.com", "2022-11-01", [["G", "3.º", "Esquerdo", 91]]],
+["Teresa Lopes Esteves", "999999990", "Avenida do Exemplo, 105, 4700-001 Braga", "900 000 007", "teresa.esteves7@example.com", "2019-12-01", [["H", "3.º", "Direito", 91]]],
+["Filipa Ramos Pires", "999999990", "", "900 000 008", "filipa.pires8@example.com", "2022-09-01", [["I", "4.º", "Esquerdo", 91]]],
+["Nuno Salgado Cardoso", "999999990", "", "900 000 009", "nuno.cardoso9@example.com", "2023-03-01", [["J", "4.º", "Direito", 111]]]]],
+["Edifício Ribeira Nova", "Avenida do Farol Velho, 88", "4000-001", "Porto", 18, 6, 1, "2026-01-15", "2028-01-14", 690000,[
+["Marta Barros Cardoso", "999999990", "", "900 000 010", "marta.cardoso10@example.com", "2022-08-01", [["A", "R/C", "Esquerdo", 65], ["B", "R/C", "Frente", 54]]],
+["Vasco Ramos Oliveira", "999999990", "", "900 000 011", "vasco.oliveira11@example.com", "2022-04-01", [["C", "R/C", "Direito", 48]]],
+["Filipa Neves Esteves", "999999990", "", "900 000 012", "filipa.esteves12@example.com", "2023-08-01", [["D", "1.º", "Esquerdo", 54]]],
+["João Henriques Faria", "999999990", "Rua do Exemplo, 21, 3000-001 Coimbra", "900 000 013", "joao.faria13@example.com", "2023-06-01", [["E", "1.º", "Frente", 65]]],
+["Lara Macedo Esteves", "999999990", "", "900 000 014", "lara.esteves14@example.com", "2019-04-01", [["F", "1.º", "Direito", 66], ["M", "4.º", "Esquerdo", 49]]],
+["Ana Salgado Moura", "999999990", "", "900 000 015", "ana.moura15@example.com", "2019-04-01", [["G", "2.º", "Esquerdo", 55]]],
+["Daniel Tavares Quintas", "999999990", "Avenida do Exemplo, 105, 4700-001 Braga", "900 000 016", "daniel.quintas16@example.com", "2025-04-01", [["H", "2.º", "Frente", 55]]],
+["Tiago Pires Henriques", "999999990", "", "900 000 017", "tiago.henriques17@example.com", "2023-04-01", [["I", "2.º", "Direito", 55]]],
+["Beatriz Cardoso Valente", "999999990", "", "900 000 018", "beatriz.valente18@example.com", "2025-10-01", [["J", "3.º", "Esquerdo", 49]]],
+["Helena Moura Barros", "999999990", "", "900 000 019", "helena.barros19@example.com", "2018-08-01", [["K", "3.º", "Frente", 55]]],
+["Filipa Lopes Macedo", "999999990", "", "900 000 020", "filipa.macedo20@example.com", "2023-11-01", [["L", "3.º", "Direito", 55]]],
+["Luísa Esteves Pires", "999999990", "", "900 000 021", "luisa.pires21@example.com", "2019-11-01", [["N", "4.º", "Frente", 55]]],
+["Teresa Faria Duarte", "999999990", "Rua do Exemplo, 8, 8000-001 Faro", "900 000 022", "teresa.duarte22@example.com", "2019-07-01", [["O", "4.º", "Direito", 55]]],
+["Inês Quintas Oliveira", "999999990", "", "900 000 023", "ines.oliveira23@example.com", "2021-08-01", [["P", "5.º", "Esquerdo", 55]]],
+["Daniel Moura Macedo", "999999990", "", "900 000 024", "daniel.macedo24@example.com", "2020-07-01", [["Q", "5.º", "Frente", 55]]],
+["Sofia Oliveira Correia", "999999990", "", "900 000 025", "sofia.correia25@example.com", "2023-02-01", [["R", "5.º", "Direito", 55]]]]],
+["Torre do Pinhal", "Praceta dos Moinhos, 3", "2900-001", "Setúbal", 30, 10, 2, "2026-09-01", "2027-08-31", 1100000,[
+["Beatriz Correia Gomes", "999999990", "", "900 000 026", "beatriz.gomes26@example.com", "2021-04-01", [["A", "R/C", "Esquerdo", 31], ["J", "3.º", "Esquerdo", 32]]],
+["Eduardo Cardoso Faria", "999999990", "", "900 000 027", "eduardo.faria27@example.com", "2018-05-01", [["B", "R/C", "Frente", 31]]],
+["Teresa Esteves Macedo", "999999990", "", "900 000 028", "teresa.macedo28@example.com", "2021-05-01", [["C", "R/C", "Direito", 28]]],
+["André Tavares Gomes", "999999990", "Rua do Exemplo, 21, 3000-001 Coimbra", "900 000 029", "andre.gomes29@example.com", "2021-10-01", [["D", "1.º", "Esquerdo", 37]]],
+["Rita Moura Ramos", "999999990", "", "900 000 030", "rita.ramos30@example.com", "2023-05-01", [["E", "1.º", "Frente", 31], ["Q", "5.º", "Frente", 32]]],
+["André Salgado Quintas", "999999990", "", "900 000 031", "andre.quintas31@example.com", "2024-03-01", [["F", "1.º", "Direito", 35]]],
+["Vasco Moura Pires", "999999990", "Avenida do Exemplo, 105, 4700-001 Braga", "900 000 032", "vasco.pires32@example.com", "2018-12-01", [["G", "2.º", "Esquerdo", 38]]],
+["Olga Esteves Valente", "999999990", "", "900 000 033", "olga.valente33@example.com", "2023-08-01", [["H", "2.º", "Frente", 32]]],
+["Beatriz Henriques Barros", "999999990", "", "900 000 034", "beatriz.barros34@example.com", "2024-09-01", [["I", "2.º", "Direito", 32]]],
+["Sofia Cardoso Moura", "999999990", "", "900 000 035", "sofia.moura35@example.com", "2020-09-01", [["K", "3.º", "Frente", 35]]],
+["Tiago Ramos Macedo", "999999990", "", "900 000 036", "tiago.macedo36@example.com", "2020-09-01", [["L", "3.º", "Direito", 32]]],
+["Rui Macedo Moura", "999999990", "", "900 000 037", "rui.moura37@example.com", "2018-08-01", [["M", "4.º", "Esquerdo", 29]]],
+["Marco Duarte Valente", "999999990", "Rua do Exemplo, 8, 8000-001 Faro", "900 000 038", "marco.valente38@example.com", "2020-10-01", [["N", "4.º", "Frente", 38]]],
+["Rita Valente Quintas", "999999990", "", "900 000 039", "rita.quintas39@example.com", "2018-03-01", [["O", "4.º", "Direito", 32]]],
+["Olga Cardoso Henriques", "999999990", "", "900 000 040", "olga.henriques40@example.com", "2020-03-01", [["P", "5.º", "Esquerdo", 29]]],
+["Beatriz Cardoso Quintas", "999999990", "", "900 000 041", "beatriz.quintas41@example.com", "2025-10-01", [["R", "5.º", "Direito", 38]]],
+["Sofia Pires Oliveira", "999999990", "", "900 000 042", "sofia.oliveira42@example.com", "2019-09-01", [["S", "6.º", "Esquerdo", 32]]],
+["Vasco Macedo Tavares", "999999990", "", "900 000 043", "vasco.tavares43@example.com", "2018-06-01", [["T", "6.º", "Frente", 38]]],
+["Rita Cardoso Barros", "999999990", "", "900 000 044", "rita.barros44@example.com", "2025-02-01", [["U", "6.º", "Direito", 32]]],
+["Carla Cardoso Lopes", "999999990", "", "900 000 045", "carla.lopes45@example.com", "2018-04-01", [["V", "7.º", "Esquerdo", 35]]],
+["João Correia Cardoso", "999999990", "", "900 000 046", "joao.cardoso46@example.com", "2021-05-01", [["W", "7.º", "Frente", 35]]],
+["Rui Henriques Pires", "999999990", "", "900 000 047", "rui.pires47@example.com", "2018-02-01", [["X", "7.º", "Direito", 38]]],
+["Sofia Henriques Cardoso", "999999990", "", "900 000 048", "sofia.cardoso48@example.com", "2025-09-01", [["Y", "8.º", "Esquerdo", 32]]],
+["Lara Neves Ramos", "999999990", "", "900 000 049", "lara.ramos49@example.com", "2018-02-01", [["Z", "8.º", "Frente", 35]]],
+["Rita Neves Ramos", "999999990", "", "900 000 050", "rita.ramos50@example.com", "2025-06-01", [["AA", "8.º", "Direito", 35]]],
+["Marco Moura Barros", "999999990", "", "900 000 051", "marco.barros51@example.com", "2021-12-01", [["AB", "9.º", "Esquerdo", 32]]],
+["Carla Valente Quintas", "999999990", "", "900 000 052", "carla.quintas52@example.com", "2022-08-01", [["AC", "9.º", "Frente", 32]]],
+["Ana Ramos Oliveira", "999999990", "", "900 000 053", "ana.oliveira53@example.com", "2025-09-01", [["AD", "9.º", "Direito", 32]]]]]
 ];
 const auto_={};
 function testMails(){ // os emails de teste, se existirem, substituem os fictícios nos proprietários que não foram editados
@@ -1254,8 +1397,8 @@ function testMails(){ // os emails de teste, se existirem, substituem os fictíc
 function demoDb(){
   const mem={predios:{},proprietarios:{},pagamentos:{}},cbs={};
   SEED.forEach((b,k)=>{const id='demo-'+(k+1);
-    mem.predios[id]={nome:b[0],morada:b[1],cp:b[2],localidade:b[3],fracoes:b[4],pisos:b[5],elevadores:b[6],nipc:'',inicio:b[7],fim:b[8],notas:''};
-    b[9].forEach((x,i)=>{const tid=id+'-'+(i+1),t={predioId:id,nome:x[0],fracao:x[1],piso:x[2],lado:x[3],telefone:x[4],email:x[5],desde:x[6]};mem.proprietarios[tid]=t;auto_[tid]={i,orig:x[5],cur:x[5]};mem.pagamentos[tid]=invent(t,i,k)})});
+    mem.predios[id]={nome:b[0],morada:b[1],cp:b[2],localidade:b[3],fracoes:b[4],pisos:b[5],elevadores:b[6],nipc:'',inicio:b[7],fim:b[8],notas:'',orcamento:b[9],reserva:10};
+    b[10].forEach((x,i)=>{const tid=id+'-'+(i+1),t={predioId:id,nome:x[0],nif:x[1],morada:x[2],telefone:x[3],email:x[4],desde:x[5],fracoes:x[6].map(f=>({fracao:f[0],piso:f[1],lado:f[2],permilagem:f[3]}))};mem.proprietarios[tid]=t;auto_[tid]={i,orig:x[4],cur:x[4]};mem.pagamentos[tid]=invent(t,i,k,quotaOf(mem.predios[id],t))})});
   const emit=c=>cbs[c]?.({docs:Object.entries(mem[c]).map(([id,d])=>({id,data:()=>d}))});
   // a configuração e o registo de emails enviados continuam a ser guardados
   const real=Promise.resolve(window.claude?.use?window.claude.use('db'):localDb()).catch(()=>null),need=async()=>{const d=await real;if(!d)throw{code:'unavailable'};return d};
@@ -1271,7 +1414,7 @@ function localDb(){
   return{collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const[c,id]=path.split('/');return{
     async set(d){put(c,{...read(c),[id]:d})},async delete(){const o=read(c);delete o[id];put(c,o)}}}};
 }
-$('demo-n').hidden=!DEMO;$('e-tl').hidden=!DEMO;
+help();$('demo-n').hidden=!DEMO;$('e-tl').hidden=!DEMO;
 if(lang==='en')setLang('en');else $('l-pt').setAttribute('aria-pressed',true);
 route();
 (async()=>{
@@ -1286,7 +1429,7 @@ route();
     db.collection('emails').onSnapshot(s=>{sent=s.docs.map(d=>d.data());later()},()=>{});
     for(const c of['predios','proprietarios'])db.collection(c).onSnapshot(s=>{
       if(s.metadata?.fromCache&&!s.docs.length)return;
-      const a=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='predios')all=a;else ten=a;
+      const a=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='predios')all=a;else ten=a.map(upg);
       got[c]=1;loaded=Object.keys(got).length;later();
     },()=>{clearTimeout(t);fail('Não foi possível ler os dados. Recarrega a página ou confirma que tens permissão.')});
   }catch(x){clearTimeout(t);fail('Não foi possível ler os prédios. Recarrega a página.')}
