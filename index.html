@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão de condomínios</title>
-<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, inquilinos e fim de mandato. Cada prédio tem a sua lista de inquilinos, o menu Importar cria prédios e inquilinos a partir de um Excel e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
+<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, inquilinos e fim de mandato. Cada prédio tem a sua lista de inquilinos, o menu Importar cria prédios e inquilinos a partir de um Excel o menu Emails serve para escrever e enviar avisos aos inquilinos e o menu Documentos tem o modelo desse Excel para descarregar. Tem uma página inicial com quadrados que levam a cada menu, versão em português e inglês e modo noturno. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#66666e,#a5a5ae);--line:light-dark(#e9e9ec,#2a2a2e);--fill:light-dark(#f5f5f6,#1c1c1f);--act:light-dark(#2456e6,#8fabff);--warn:light-dark(#a84300,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414)}
@@ -45,8 +45,18 @@ nav a[aria-current]{color:var(--ink);font-weight:500;box-shadow:inset 0 -2px var
 .lang button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600}
 #mode{width:44px;padding:0;display:grid;place-items:center}
 #mode svg{width:20px;height:20px}#mode .sun,#mode[aria-pressed=true] .moon{display:none}#mode[aria-pressed=true] .sun{display:block}
-#v-inicio h1{padding-block:44px}
+#v-inicio h1{padding-block:44px 28px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.tiles a{aspect-ratio:1;display:flex;flex-direction:column;padding:22px;border-radius:22px;background:var(--fill);color:inherit;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.tiles svg{width:30px;height:30px;margin-bottom:auto;color:var(--act)}
+.tiles b{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.tiles small{margin-top:3px;line-height:1.35}
+@media(hover:hover){.tiles a:hover{transform:scale(1.05);background:light-dark(#fff,#26262b);box-shadow:0 14px 36px light-dark(#18181b22,#0009)}}
+.tiles a:focus-visible{transform:scale(1.05)}.tiles a:active{transform:scale(.98)}
+@media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.tiles{gap:12px}.tiles a{padding:16px;border-radius:18px}.tiles b{font-size:18px}}
 @media(max-width:700px){header .wrap{flex-wrap:wrap;height:auto;gap:0 12px;padding-block:10px 0}.brand{font-size:16px;gap:9px;flex:1;white-space:normal;line-height:1.15}nav{order:3;width:100%;height:46px;padding:0}nav::before{display:none}}
+@media(max-width:400px){nav{gap:15px;font-size:15px}}
 .head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:44px 28px}
 .head p{color:var(--soft);margin-top:4px}
 main{padding-bottom:100px}
@@ -54,12 +64,18 @@ main{padding-bottom:100px}
 </style>
 <header><div class="wrap">
 <a class="brand" href="#inicio"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 18V3.5h8V18M11 8h6v10M1.5 18h17M6 7h2M6 10.5h2M6 14h2M14 11.5v0M14 14.5v0"/></svg><span>Gestão de Condomínios</span></a>
-<nav aria-label="Menu principal"><a href="#predios">Prédios</a><a href="#importar">Importar</a><a href="#documentos">Documentos</a></nav>
+<nav aria-label="Menu principal"><a href="#predios">Prédios</a><a href="#importar">Importar</a><a href="#emails">Emails</a><a href="#documentos">Documentos</a></nav>
 <div class="prefs"><div class="lang" role="group" aria-label="Idioma"><button id="l-pt" lang="pt" aria-label="Português">PT</button><button id="l-en" lang="en" aria-label="English">EN</button></div>
 <button id="mode" aria-label="Modo noturno" title="Modo noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.8A7.2 7.2 0 0 1 8.2 3 7.2 7.2 0 1 0 17 11.8Z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></svg></button></div>
 </div></header>
 <main class="wrap">
-<div id="v-inicio" hidden><h1>Gestão de Condomínios</h1></div>
+<div id="v-inicio" hidden><h1>Gestão de Condomínios</h1>
+<div class="tiles">
+<a href="#predios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 21V4h9v17M13 9h7v12M2.5 21h19M7.5 8h2M7.5 12h2M7.5 16h2M16.5 13v0M16.5 17v0"/></svg><b>Prédios</b><small id="home-n"></small></a>
+<a href="#emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7"/></svg><b>Emails</b><small>Avisos aos inquilinos</small></a>
+<a href="#documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg><b>Documentos</b><small>Modelos para descarregar</small></a>
+<a href="#importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 16v4.5h16V16"/></svg><b>Importar</b><small>Prédios a partir de um Excel</small></a>
+</div></div>
 <div id="v-lista" hidden>
 <div class="head"><div><h1>Prédios</h1><p id="sum" aria-live="polite">A carregar os teus prédios…</p></div><button class="main" id="add" disabled>Adicionar prédio</button></div>
 <style>
@@ -119,6 +135,39 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 <table id="tt-t"><thead><tr><th>Fração</th><th>Inquilino</th><th>Piso</th><th>Contacto</th><th>Desde</th></tr></thead><tbody id="trows"></tbody></table>
 <p id="tnone" style="padding:32px 0;text-align:center;color:var(--soft)" hidden></p>
 </div>
+<div id="v-emails" hidden>
+<style>
+#ef{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:680px}
+#e-corpo{min-height:260px;resize:vertical;line-height:1.55}
+.ai{grid-column:1/-1;background:var(--fill);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.ai input{background:var(--bg)}.ai button{background:var(--act);color:var(--bg);min-height:46px}
+#ef small{font-weight:400}
+#e-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;max-height:260px;overflow:auto;padding:4px 2px}
+#e-lista label{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:400;font-size:15px}
+#e-lista input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--act)}
+#ef .acts{position:static;margin:0;padding:0;justify-content:flex-start}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--fill);color:inherit;text-decoration:none;font-weight:500}
+#e-msg{grid-column:1/-1}#e-msg:empty{display:none}#e-msg.ok{color:var(--act)}
+#hist{list-style:none;margin:0;padding:0}#hist li{border-top:1px solid var(--line);padding:6px 0}
+#hist summary{color:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:8px 0}#hist summary::after{display:none}
+#hist summary small{grid-column:1/-1}#hist time{font-size:14px;color:var(--soft);font-weight:400}
+#hist pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;padding:16px;background:var(--fill);border-radius:12px}
+@media(max-width:480px){.ai{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="head"><div><h1>Emails</h1><p>Escreve um aviso e envia-o aos inquilinos</p></div></div>
+<form id="ef" novalidate>
+<label>Para<select id="e-para"></select></label>
+<label>Modelo<select id="e-modelo"><option value="">Escolher modelo</option><option value="assembleia">Convocatória de assembleia</option><option value="obras">Obras no prédio</option><option value="corte">Corte de água ou luz</option><option value="quota">Lembrete de quota</option></select></label>
+<div class="w"><small id="e-info"></small><details id="e-det" hidden><summary>Escolher inquilinos</summary><div id="e-lista"></div></details></div>
+<div class="ai" id="e-ai" hidden><label>Escrever com o Claude<input id="e-pedido" maxlength="600" placeholder="Ex.: o elevador fica parado na terça de manhã" autocomplete="off"></label><button type="button" id="e-gerar">Gerar texto</button></div>
+<label class="w">Assunto<input id="e-assunto" maxlength="200" autocomplete="off"></label>
+<label class="w">Mensagem<textarea id="e-corpo" maxlength="20000"></textarea></label>
+<details class="w" id="e-def"><summary>O meu email e assinatura</summary><div class="more"><label class="w">O meu email<input id="e-meu" type="email" maxlength="160" autocomplete="email"></label><label class="w">Assinatura<textarea id="e-ass" rows="2" maxlength="300" placeholder="A Administração"></textarea></label></div></details>
+<p id="e-msg" class="warn" role="alert"></p>
+<div class="acts"><button class="main" id="e-enviar" hidden>Enviar</button><a class="btn" id="e-abrir" href="https://mail.google.com/mail/?view=cm" target="_blank" rel="noopener">Abrir no Gmail</a><button type="button" id="e-copiar">Copiar texto</button></div>
+</form>
+<div id="e-hist" hidden><div class="sub"><h2>Enviados</h2></div><ul id="hist"></ul></div>
+</div>
 <div id="v-documentos" hidden>
 <style>
 .docs{list-style:none;margin:0;padding:0}.docs li{display:flex;gap:18px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
@@ -130,7 +179,6 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 <div class="head"><div><h1>Documentos</h1><p>Modelos e ficheiros para descarregar</p></div></div>
 <ul class="docs">
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M10 9.3V20"/></svg><div><b>Modelo para importar prédios</b><small>Excel em branco, com instruções e uma aba para cada prédio. Preenche-o e abre-o em Importar.</small></div><button class="main" data-doc="modelo-importacao.xlsx">Descarregar</button></li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M10 9.3V20"/></svg><div><b>Exemplo preenchido</b><small>O mesmo Excel com 3 prédios e 53 inquilinos fictícios, para veres como fica ou testares a importação.</small></div><button data-doc="predios-e-inquilinos.xlsx">Descarregar</button></li>
 </ul><p id="dstat" role="status"></p>
 </div>
 <div id="v-importar" hidden>
@@ -242,11 +290,53 @@ const EN={
 "Anular": "Undo",
 "Ver modelos em Documentos": "See templates in Documents",
 "Documentos": "Documents",
+"Avisos aos inquilinos": "Notices to tenants",
+"Modelos para descarregar": "Templates to download",
+"Prédios a partir de um Excel": "Buildings from an Excel file",
+"Emails": "Emails",
+"Escreve um aviso e envia-o aos inquilinos": "Write a notice and send it to your tenants",
+"Para": "To",
+"Modelo": "Template",
+"Escolher modelo": "Choose a template",
+"Convocatória de assembleia": "Meeting notice (Portuguese)",
+"Obras no prédio": "Building works (Portuguese)",
+"Corte de água ou luz": "Water or power cut (Portuguese)",
+"Lembrete de quota": "Fee reminder (Portuguese)",
+"Escolher inquilinos": "Choose tenants",
+"Escrever com o Claude": "Write with Claude",
+"Ex.: o elevador fica parado na terça de manhã": "E.g. the lift will be off on Tuesday morning",
+"Gerar texto": "Generate text",
+"A escrever…": "Writing…",
+"Assunto": "Subject",
+"Mensagem": "Message",
+"O meu email e assinatura": "My email and signature",
+"O meu email": "My email",
+"Assinatura": "Signature",
+"A Administração": "The management",
+"Enviar": "Send",
+"A enviar…": "Sending…",
+"Abrir no Gmail": "Open in Gmail",
+"Copiar texto": "Copy text",
+"Texto copiado.": "Text copied.",
+"Não foi possível copiar.": "Could not copy.",
+"Texto preenchido.": "Text filled in.",
+"Enviados": "Sent",
+"Só para mim (teste)": "Only me (test)",
+"Indica o teu email em “O meu email e assinatura”.": "Enter your email under “My email and signature”.",
+"Escolhe pelo menos um inquilino com email.": "Choose at least one tenant with an email address.",
+"Escreve o assunto.": "Write the subject.",
+"Escreve a mensagem.": "Write the message.",
+"Escreve primeiro, numa frase, o que queres dizer.": "First write, in one sentence, what you want to say.",
+"Não foi possível gerar o texto. Tenta de novo.": "Could not generate the text. Try again.",
+"Não foi possível guardar o email e a assinatura.": "Could not save the email and signature.",
+"O Gmail ainda não está ligado ao Claude. Liga-o em claude.ai, em Definições, Conectores, ou usa “Abrir no Gmail”.": "Gmail is not connected to Claude yet. Connect it on claude.ai, under Settings, Connectors, or use “Open in Gmail”.",
+"O envio não foi autorizado, por isso nada foi enviado.": "Sending was not approved, so nothing was sent.",
+"O envio pelo Gmail não está disponível aqui. Usa “Abrir no Gmail”.": "Sending through Gmail is not available here. Use “Open in Gmail”.",
+"Não houve confirmação do Gmail. Vê na pasta Enviados se o email saiu antes de tentares de novo.": "Gmail did not confirm. Check your Sent folder before trying again.",
+"Esta ligação ao Gmail não permite enviar em BCC. Usa “Abrir no Gmail”.": "This Gmail connection cannot send in BCC. Use “Open in Gmail”.",
 "Modelos e ficheiros para descarregar": "Templates and files to download",
 "Modelo para importar prédios": "Building import template",
 "Excel em branco, com instruções e uma aba para cada prédio. Preenche-o e abre-o em Importar.": "Blank Excel file, with instructions (in Portuguese) and one sheet per building. Fill it in and open it in Import.",
-"Exemplo preenchido": "Filled-in example",
-"O mesmo Excel com 3 prédios e 53 inquilinos fictícios, para veres como fica ou testares a importação.": "The same Excel file with 3 buildings and 53 fictional tenants, to see how it looks or to test the import.",
 "Descarregar": "Download",
 "A preparar o ficheiro…": "Preparing the file…",
 "Não foi possível descarregar o ficheiro. Tenta de novo.": "Could not download the file. Try again.",
@@ -338,18 +428,19 @@ function mandate(d){
 function draw(){
   const nf=all.reduce((a,p)=>a+(+p.fracoes||0),0);
   $('sum').textContent=all.length?pl(all.length,'prédio','prédios')+L(' a teu cargo, ',' under your management, ')+pl(nf,'fração','frações')+L(' no total',' in total'):T('Nenhum prédio a teu cargo');
+  $('home-n').textContent=all.length?pl(all.length,'prédio','prédios')+', '+pl(ten.length,'inquilino','inquilinos'):T('Nenhum prédio a teu cargo');
   $('empty').hidden=!!all.length;$('listing').hidden=!all.length;
   $('demonote').hidden=!all.some(p=>p.exemplo);
   const cur=$('loc').value,ls=[...new Set(all.map(p=>p.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   $('loc').innerHTML=`<option value="">${T('Localidade')}</option>`+ls.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
   $('loc').value=ls.includes(cur)?cur:'';
-  rows();route();
+  rows();route();mails();
 }
 function route(){
   const h=location.hash.slice(1),p=h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
-  view=h==='importar'||h==='documentos'?h:p?'predio':h==='predios'||h.startsWith('p-')?'lista':'inicio';pid=p?p.id:null;
-  for(const v of['inicio','lista','predio','importar','documentos'])$('v-'+v).hidden=v!==view;
-  document.querySelectorAll('nav a').forEach(a=>a.hash===({importar:'#importar',documentos:'#documentos',inicio:''}[view]??'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  view=['importar','documentos','emails'].includes(h)?h:p?'predio':h==='predios'||h.startsWith('p-')?'lista':'inicio';pid=p?p.id:null;
+  for(const v of['inicio','lista','predio','importar','documentos','emails'])$('v-'+v).hidden=v!==view;
+  document.querySelectorAll('nav a').forEach(a=>a.hash===({importar:'#importar',documentos:'#documentos',emails:'#emails',inicio:''}[view]??'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(p)detail(p);
 }
 function detail(p){
@@ -532,6 +623,110 @@ $('go').onclick=async()=>{
   catch(x){$('istat').textContent='';ierr(x?.code==='quota_exceeded'?'Não há espaço para gravar mais dados.':'A importação parou a meio. Carrega em Importar outra vez para completar, sem criar duplicados.')}
   busy=false;$('go').disabled=$('icancel').disabled=false;
 };
+// ---- Emails
+let conf={},sent=[],off=new Set(),listKey='';
+const okMail=e=>/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(e||''),fake=e=>/@(.+\.)?example\.(com|org|net)$/i.test(e);
+const emsg=(t,ok)=>{$('e-msg').textContent=T(t||'');$('e-msg').classList.toggle('ok',!!ok)};
+const toB=()=>all.find(p=>p.id===$('e-para').value);
+const TPL={
+ assembleia:['Convocatória de assembleia de condóminos: {p}','Caros condóminos e inquilinos,\n\nConvocamos a assembleia de condóminos do {p}, a realizar no dia [data], às [hora], em [local].\n\nOrdem de trabalhos:\n1. [ponto 1]\n2. [ponto 2]\n3. Outros assuntos\n\nSe não houver quórum à hora marcada, a assembleia reúne em segunda convocatória no dia [data], às [hora], no mesmo local.'],
+ obras:['Obras no {p}','Caros vizinhos,\n\nInformamos que vão decorrer obras no {p}, de [data de início] a [data de fim], entre as [hora] e as [hora].\n\nTrabalhos previstos: [descrição].\n\nPode haver ruído e limitações de passagem nesse período. Pedimos desculpa pelo incómodo e agradecemos a compreensão.'],
+ corte:['Corte de [água ou luz] no {p}','Caros vizinhos,\n\nInformamos que haverá um corte de [água ou luz] no {p} no dia [data], entre as [hora] e as [hora], devido a [motivo].\n\nRecomendamos que se preparem com antecedência. Avisaremos se houver alterações.'],
+ quota:['Lembrete: quota de condomínio de [mês]','Caros condóminos,\n\nLembramos que a quota de condomínio de [mês] do {p} deve ser paga até [data].\n\nSe já fez o pagamento, ignore este aviso. Para qualquer dúvida sobre o valor ou a forma de pagamento, responda a este email.'],
+};
+function people(){
+  const p=toB(),a=p?of(p.id):[],seen=new Set(),to=[];let none=0,ex=0;
+  for(const t of a){const e=(t.email||'').trim();if(!okMail(e)){none++;continue}if(fake(e)){ex++;continue}if(off.has(t.id)||seen.has(e.toLowerCase()))continue;seen.add(e.toLowerCase());to.push(e)}
+  return{p,to,none,ex};
+}
+function info(){
+  const{p,to,none,ex}=people(),me=conf.meu||'';
+  $('e-info').textContent=!p?(me?L('Vai para ','Goes to ')+me:T('Indica o teu email em “O meu email e assinatura”.')):[pl(to.length,L('destinatário','recipient'),L('destinatários','recipients'))+L(', em BCC (não veem os emails uns dos outros)',', in BCC (they cannot see each other)'),none&&none+L(' sem email válido',' without a valid email'),ex&&ex+L(' com email fictício, ignorados',' with a fictional email, skipped')].filter(Boolean).join('. ');
+  $('e-enviar').textContent=T('Enviar');
+}
+function mails(){
+  const cur=$('e-para').value;
+  $('e-para').innerHTML=`<option value="">${T('Só para mim (teste)')}</option>`+[...all].sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt')).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} (${of(p.id).length})</option>`).join('');
+  $('e-para').value=all.some(p=>p.id===cur)?cur:'';
+  const p=toB(),a=p?of(p.id).filter(t=>okMail(t.email)&&!fake(t.email)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt')):[],k=JSON.stringify(a.map(t=>[t.id,t.nome,t.fracao]));
+  $('e-det').hidden=!a.length;
+  if(k!==listKey){listKey=k;$('e-lista').innerHTML=a.map(t=>`<label><input type="checkbox" data-t="${esc(t.id)}"${off.has(t.id)?'':' checked'}><span>${esc(t.nome)} <small style="display:inline">${esc(t.fracao)}</small></span></label>`).join('')}
+  for(const[i,f]of[['e-meu','meu'],['e-ass','assinatura']])if(document.activeElement!==$(i))$(i).value=conf[f]||'';
+  if(!conf.meu)$('e-def').open=true;
+  $('e-hist').hidden=!sent.length;
+  $('hist').innerHTML=[...sent].sort((a,b)=>String(b.data).localeCompare(a.data)).slice(0,30).map(m=>`<li><details><summary>${esc(m.assunto)}<time>${esc(new Date(m.data).toLocaleString(lang==='en'?'en-GB':'pt-PT',{dateStyle:'short',timeStyle:'short'}))}</time><small>${esc(m.para)}${m.n>1?` (${esc(m.n)})`:''}</small></summary><pre>${esc(m.corpo)}</pre></details></li>`).join('');
+  info();
+}
+const DK='condominios.rascunho',draft=()=>{try{localStorage.setItem(DK,JSON.stringify([$('e-assunto').value,$('e-corpo').value]))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem(DK)||'[]');$('e-assunto').value=d[0]||'';$('e-corpo').value=d[1]||''}catch(e){}
+function fill(a,c){
+  const old=[$('e-assunto').value,$('e-corpo').value],put=x=>{$('e-assunto').value=x[0];$('e-corpo').value=x[1];draft();info()};
+  put([a,c]);emsg();if(old[0]||old[1])toast('Texto preenchido.',()=>put(old));
+}
+const bye=()=>'\n\nCom os melhores cumprimentos,\n'+(conf.assinatura||'A Administração');
+$('e-modelo').onchange=()=>{const t=TPL[$('e-modelo').value];if(!t)return;const n=toB()?.nome||'[prédio]',f=x=>x.replaceAll('{p}',()=>n);fill(f(t[0]),f(t[1])+bye());$('e-modelo').value=''};
+$('e-para').onchange=()=>{off.clear();listKey='';emsg();mails()};
+$('e-lista').onchange=e=>{const i=e.target.dataset.t;if(e.target.checked)off.delete(i);else off.add(i);info()};
+$('e-assunto').oninput=$('e-corpo').oninput=()=>{draft();emsg();info()};
+$('e-meu').onchange=$('e-ass').onchange=async()=>{
+  const d={meu:$('e-meu').value.trim(),assinatura:$('e-ass').value.trim()};if(d.meu&&!okMail(d.meu))return emsg('Este email não é válido.');
+  if(!db)return;conf=d;info();emsg();try{await db.doc('definicoes/emails').set(d)}catch(x){emsg('Não foi possível guardar o email e a assinatura.')}
+};
+// Devolve o email pronto, ou null se faltar alguma coisa.
+function mail(){
+  const{p,to}=people(),me=$('e-meu').value.trim(),a=$('e-assunto').value.trim(),c=$('e-corpo').value.trim();
+  const bad=!okMail(me)?['Indica o teu email em “O meu email e assinatura”.','e-meu']:p&&!to.length?['Escolhe pelo menos um inquilino com email.','e-para']:!a?['Escreve o assunto.','e-assunto']:!c?['Escreve a mensagem.','e-corpo']:null;
+  if(bad){emsg(bad[0]);if(bad[1]==='e-meu')$('e-def').open=true;$(bad[1]).focus();return null}
+  const gap=p&&(a+' '+c).match(/\[[^\]\n]{1,40}\]/);
+  if(gap){emsg(L('Falta preencher ','Still to fill in: ')+gap[0]);$('e-corpo').focus();return null}
+  return{me,bcc:p?to:[],a,c,para:p?p.nome:me,n:p?to.length:1};
+}
+$('e-abrir').onclick=e=>{
+  const m=mail();if(!m){e.preventDefault();return}
+  const q=Object.entries({to:m.me,bcc:m.bcc.join(','),su:m.a,body:m.c}).filter(x=>x[1]).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  $('e-abrir').href='https://mail.google.com/mail/?view=cm&fs=1&'+q;
+};
+$('e-copiar').onclick=async()=>{try{await navigator.clipboard.writeText($('e-assunto').value+'\n\n'+$('e-corpo').value);toast('Texto copiado.')}catch(x){toast('Não foi possível copiar.')}};
+$('e-gerar').onclick=async()=>{
+  const q=$('e-pedido').value.trim();if(!q){emsg('Escreve primeiro, numa frase, o que queres dizer.');return $('e-pedido').focus()}
+  const b=$('e-gerar');b.disabled=true;b.textContent=T('A escrever…');emsg();
+  try{
+    const ai=await window.claude.use('sample');if(!ai)throw 0;
+    const o=await ai.json(`Escreve um email de um administrador de condomínio para os moradores, em português de Portugal, claro, cordial e curto. ${lang==='en'?'Se o pedido estiver em inglês, escreve o email em inglês. ':''}Usa só os factos do pedido; onde faltar um dado essencial põe um campo entre parênteses retos, como [data]. Não inventes datas, valores nem nomes. Não incluas despedida nem assinatura.\nPrédio: ${toB()?.nome||'não indicado'}\nPedido: ${q}\nResponde só com JSON: {"assunto":"...","mensagem":"..."}`);
+    if(typeof o?.assunto!=='string'||typeof o?.mensagem!=='string')throw 0;
+    fill(o.assunto,o.mensagem.trim()+bye());
+  }catch(x){emsg('Não foi possível gerar o texto. Tenta de novo.')}
+  b.disabled=false;b.textContent=T('Gerar texto');
+};
+$('e-pedido').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('e-gerar').click()}};
+// Monta os argumentos do envio conforme o que o Gmail declara aceitar.
+function gmailInput(m,schema){
+  const P=schema?.properties,pick=(...n)=>P?n.find(k=>k in P):n[0],many=k=>!P||/"array"/.test(JSON.stringify([P[k].type,P[k].anyOf,P[k].oneOf])),o={};
+  const put=(k,v)=>{o[k]=many(k)?v:v.join(', ')};
+  put(pick('to','recipients')||'to',[m.me]);
+  if(m.bcc.length){const k=pick('bcc','bccRecipients');if(!k)throw{code:'nobcc'};put(k,m.bcc)}
+  o[pick('subject')||'subject']=m.a;o[pick('body','plainTextBody','textBody','text','message')||'body']=m.c;return o;
+}
+const GERR={needs_reauth:1,server_not_connected:1,server_not_found:1,selection_required:1,approval_required:2,consent_required:2,cancelled:2,not_in_manifest:2,blocked_by_policy:3,not_granted:3,capability_disabled:3,capability_removed:3,held_export:3};
+$('ef').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy||$('e-enviar').hidden)return;const m=mail();if(!m)return;
+  const b=$('e-enviar'),ask=L(`Confirmar envio a ${m.n} inquilinos`,`Confirm sending to ${m.n} tenants`);
+  if(m.bcc.length&&b.textContent!==ask){b.textContent=ask;return}
+  busy=true;b.disabled=true;b.textContent=T('A enviar…');emsg();
+  try{
+    const g=await window.claude.use('mcp');if(!g)throw{code:'not_granted'};
+    const d=await g.describeTool('Gmail','send_message').catch(()=>null);
+    await g.callTool('Gmail','send_message',gmailInput(m,d?.inputSchema));
+    emsg(L('Email enviado para ','Email sent to ')+(m.bcc.length?m.n+L(' inquilinos.',' tenants.'):m.me+'.'),true);
+    db.doc('emails/'+crypto.randomUUID()).set({data:new Date().toISOString(),assunto:m.a,corpo:m.c,para:m.para,n:m.n}).catch(()=>{});
+  }catch(x){
+    const k=GERR[x?.code];
+    emsg(x?.code==='nobcc'?'Esta ligação ao Gmail não permite enviar em BCC. Usa “Abrir no Gmail”.':k===1?'O Gmail ainda não está ligado ao Claude. Liga-o em claude.ai, em Definições, Conectores, ou usa “Abrir no Gmail”.':k===2?'O envio não foi autorizado, por isso nada foi enviado.':k===3?'O envio pelo Gmail não está disponível aqui. Usa “Abrir no Gmail”.':x?.code==='tool_error'||x?.code==='bad_request'?L('O Gmail recusou o envio: ','Gmail refused to send: ')+String(x.message||'').slice(0,200):'Não houve confirmação do Gmail. Vê na pasta Enviados se o email saiu antes de tentares de novo.');
+  }
+  busy=false;b.disabled=false;b.textContent=T('Enviar');
+});
+if(window.claude?.use){$('e-enviar').hidden=false;$('e-ai').hidden=false}
+
 // ---- Documentos: no Claude o ficheiro é entregue pela aplicação; fora dele, por um link normal.
 document.querySelector('.docs').addEventListener('click',async e=>{
   const b=e.target.closest('[data-doc]');if(!b||b.disabled)return;
@@ -574,7 +769,7 @@ function setLang(l){
   lang=l;document.documentElement.lang=l==='en'?'en':'pt-PT';document.title=L('Gestão de condomínios','Condominium management');
   for(const[f,k]of fixed)f(T(k));
   for(const x of['pt','en'])$('l-'+x).setAttribute('aria-pressed',x===l);
-  $('toast').hidden=true;$('dstat').textContent='';ierr();if(failed)$('fail').textContent=T(failed);
+  $('toast').hidden=true;$('dstat').textContent='';ierr();emsg();if(!$('e-gerar').disabled)$('e-gerar').textContent=T('Gerar texto');if(failed)$('fail').textContent=T(failed);
   if(loaded>1)draw();if(plan)showPlan();
 }
 for(const x of['pt','en'])$('l-'+x).onclick=()=>{try{localStorage.setItem('condominios.idioma',x)}catch(e){}setLang(x)};
@@ -606,6 +801,8 @@ route();
     if(!db){clearTimeout(t);return fail('Não foi possível aceder aos dados guardados. Abre esta página com a tua sessão Claude iniciada.')}
     const got={};let q=0;
     const later=()=>{if(!q)q=setTimeout(()=>{q=0;if(loaded<2)return;clearTimeout(t);$('fail').hidden=true;$('add').disabled=false;draw();resume()},30)};
+    db.collection('definicoes').onSnapshot(s=>{conf=s.docs.find(d=>d.id==='emails')?.data()||conf;later()},()=>{});
+    db.collection('emails').onSnapshot(s=>{sent=s.docs.map(d=>d.data());later()},()=>{});
     for(const c of['predios','inquilinos'])db.collection(c).onSnapshot(s=>{
       if(s.metadata?.fromCache&&!s.docs.length)return;
       const a=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='predios')all=a;else ten=a;
