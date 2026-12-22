@@ -7,15 +7,25 @@ Aplicação web para gerir os prédios a cargo de um administrador de condomíni
 - Menu **Prédios** com a lista de todos os prédios a cargo
 - Adicionar, editar e remover prédios (com opção de anular)
 - Pesquisa, filtro por localidade e ordenação
+- Ficha de cada prédio com a lista de inquilinos (adicionar, editar, remover, pesquisar)
+- Menu **Importar**: cria prédios e inquilinos a partir de um Excel, com uma aba por prédio
 - Aviso quando o fim do mandato está a 60 dias ou menos
 
 ## Como abrir
 
 Abre `index.html` num navegador. Não precisa de instalação nem de compilação.
 
+## Formato do Excel
+
+Cada aba é um prédio: dados do prédio no topo (etiqueta na coluna A, valor na B) e, por baixo, uma tabela com `Fração` e `Inquilino`. `Piso`, `Telefone`, `Email` e `Início do contrato` são opcionais. Há um exemplo com dados fictícios em `exemplos/predios-e-inquilinos.xlsx`.
+
 ## Onde ficam os dados
 
 - **Aberta a partir deste repositório:** só no navegador usado (`localStorage`). Não passam para outros dispositivos e perdem-se se limpares os dados do navegador.
 - **Aberta como artefacto no Claude:** na base de dados do próprio artefacto.
 
-As duas versões não partilham dados. Os prédios registados nunca são guardados neste repositório.
+As duas versões não partilham dados. Os prédios e inquilinos registados nunca são guardados neste repositório.
+
+## Bibliotecas
+
+`vendor/exceljs.min.js`: [ExcelJS](https://github.com/exceljs/exceljs) 4.4.0, licença MIT. Só é carregada ao importar.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão de condomínios</title>
-<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, pisos e fim de mandato. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
+<meta name="claude:search" content="Aplicação de gestão de condomínios com um menu Prédios que lista os prédios administrados. Permite adicionar, editar, remover, pesquisar, filtrar e ordenar prédios, com frações, inquilinos e fim de mandato. Cada prédio tem a sua lista de inquilinos, e o menu Importar cria prédios e inquilinos a partir de um Excel. Aspeto minimalista, branco e preto com um toque de azul. Também: condominium or building manager, property portfolio list.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111113);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#66666e,#a5a5ae);--line:light-dark(#e9e9ec,#2a2a2e);--fill:light-dark(#f5f5f6,#1c1c1f);--act:light-dark(#2456e6,#8fabff);--warn:light-dark(#a84300,#ffb27a);--warnbg:light-dark(#fff1e6,#3a2414)}
@@ -31,15 +31,18 @@ header{border-bottom:1px solid var(--line)}
 .wrap{max-width:960px;margin:auto;padding-inline:clamp(16px,4vw,32px)}
 header .wrap{display:flex;align-items:center;gap:28px;height:64px}
 header b{font-weight:600;letter-spacing:-.01em}
-nav{height:100%}
-nav a{display:flex;align-items:center;height:100%;color:inherit;text-decoration:none;font-weight:500;box-shadow:inset 0 -2px var(--ink)}
+nav{height:100%;display:flex;gap:22px}
+nav a{display:flex;align-items:center;height:100%;color:inherit;text-decoration:none;color:var(--soft)}
+nav a[aria-current]{color:var(--ink);font-weight:500;box-shadow:inset 0 -2px var(--ink)}
+@media(max-width:420px){header .wrap{gap:14px}header b{font-size:14px}nav{gap:14px}}
 .head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:44px 28px}
 .head p{color:var(--soft);margin-top:4px}
 main{padding-bottom:100px}
 @media(max-width:600px){.head{padding-block:28px 20px}h1{font-size:30px}header .wrap{justify-content:space-between}}
 </style>
-<header><div class="wrap"><b>Gestão de condomínios</b><nav aria-label="Menu principal"><a href="#predios" aria-current="page">Prédios</a></nav></div></header>
+<header><div class="wrap"><b>Gestão de condomínios</b><nav aria-label="Menu principal"><a href="#predios">Prédios</a><a href="#importar">Importar</a></nav></div></header>
 <main class="wrap">
+<div id="v-lista">
 <div class="head"><div><h1>Prédios</h1><p id="sum" aria-live="polite">A carregar os teus prédios…</p></div><button class="main" id="add" disabled>Adicionar prédio</button></div>
 <style>
 .empty{background:var(--fill);border-radius:20px;padding:clamp(32px,8vw,72px) 24px;display:grid;gap:12px;justify-items:center;text-align:center}
@@ -66,10 +69,46 @@ thead{display:none}tbody tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:16p
 <section class="empty" id="empty" hidden><h2>Adiciona o teu primeiro prédio</h2><p>Só precisas do nome, da morada e do número de frações e pisos.</p><div class="acts"><button class="main" id="first">Adicionar prédio</button><button id="demo">Ver com exemplos</button></div></section>
 <section id="listing" hidden>
 <div class="tools"><input id="q" type="search" placeholder="Pesquisar" aria-label="Pesquisar por nome, morada ou NIPC" autocomplete="off"><select id="loc" aria-label="Filtrar por localidade"><option value="">Localidade</option></select><select id="ord" aria-label="Ordenar"><option value="nome">Por nome</option><option value="fracoes">Mais frações</option><option value="fim">Fim do mandato</option></select></div>
-<table><thead><tr><th>Prédio</th><th class="n">Frações</th><th class="n">Pisos</th><th>Fim do mandato</th></tr></thead><tbody id="rows"></tbody></table>
+<table><thead><tr><th>Prédio</th><th class="n">Frações</th><th class="n">Inquilinos</th><th>Fim do mandato</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="none" hidden style="padding:40px 0;text-align:center;color:var(--soft)">Nenhum prédio corresponde à pesquisa.</p>
 <div class="note" id="demonote" hidden><span>Os prédios marcados “exemplo” são fictícios.</span><button id="undemo">Remover exemplos</button></div>
 </section>
+</div>
+<style>
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;color:var(--soft);text-decoration:none}
+.back+.head{padding-top:8px}
+dl{display:flex;flex-wrap:wrap;gap:18px 40px;margin:0;padding:20px 24px;background:var(--fill);border-radius:16px}
+dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}dl .w{flex-basis:100%}dl .w dd{font-weight:400}
+.sub{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:36px 0 14px}
+#tq{margin-bottom:10px}
+#trows td{overflow-wrap:anywhere}#trows td:first-child{width:90px}#tt-t th:last-child{width:130px;padding-left:16px}#trows td:last-child{padding-left:16px}
+@media(max-width:700px){#trows td:first-child{width:auto;min-width:32px;font-weight:600}#trows td:nth-child(2){flex:1;font-size:16px;color:var(--ink)}#trows td:nth-child(3){margin-left:auto}#trows td:nth-child(n+4){width:100%}#trows td:nth-child(n+3):empty{display:none}#trows tr{gap:2px 10px}#trows td:last-child{padding-left:0}}
+.drop{display:grid;gap:8px;justify-items:center;text-align:center;padding:clamp(32px,7vw,60px) 20px;border:1.5px dashed var(--soft);border-radius:20px;cursor:pointer}
+.drop.on{background:var(--fill);border-color:var(--act)}.drop:focus-within{outline:2px solid var(--act);outline-offset:2px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.drop span,.help{color:var(--soft)}
+.help{margin-top:18px;font-size:15px;max-width:68ch}.help a{color:var(--act)}
+#plist{list-style:none;margin:20px 0 0;padding:0}#plist li{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line)}
+#plist b{font-weight:600}#plist div:last-child{text-align:right}
+#preview .acts{justify-content:flex-start;margin-top:18px}
+#istat{margin-top:18px}
+</style>
+<div id="v-predio" hidden>
+<a class="back" href="#predios">← Prédios</a>
+<div class="head"><div><h1 id="pn"></h1><p id="pa"></p></div><button id="edit">Editar prédio</button></div>
+<dl id="facts"></dl>
+<div class="sub"><h2 id="tc">Inquilinos</h2><button class="main" id="tadd">Adicionar inquilino</button></div>
+<input id="tq" type="search" placeholder="Pesquisar inquilino ou fração" aria-label="Pesquisar inquilinos" autocomplete="off">
+<table id="tt-t"><thead><tr><th>Fração</th><th>Inquilino</th><th>Piso</th><th>Contacto</th><th>Desde</th></tr></thead><tbody id="trows"></tbody></table>
+<p id="tnone" style="padding:32px 0;text-align:center;color:var(--soft)" hidden></p>
+</div>
+<div id="v-importar" hidden>
+<div class="head"><div><h1>Importar</h1><p>Cria prédios e inquilinos a partir de um ficheiro Excel</p></div></div>
+<label class="drop" id="drop"><b>Escolher ficheiro Excel</b><span>ou arrasta-o para aqui (.xlsx)</span><input type="file" id="file" accept=".xlsx"></label>
+<p class="warn" id="ierr" role="alert" style="margin-top:18px" hidden></p>
+<div id="preview" hidden><ul id="plist"></ul><div class="acts"><button class="main" id="go">Importar</button><button id="icancel">Cancelar</button></div></div>
+<p id="istat" role="status"></p>
+<p class="help">Cada aba do ficheiro é um prédio. No topo ficam os dados do prédio (Prédio, Morada, Localidade, Frações, Pisos) e, por baixo, uma tabela com as colunas Fração e Inquilino. Piso, Telefone, Email e Início do contrato são opcionais. Se importares o mesmo ficheiro outra vez, os dados são atualizados, sem duplicar nem apagar nada. <a id="sample" href="exemplos/predios-e-inquilinos.xlsx" download hidden>Descarregar ficheiro de exemplo</a></p>
+</div>
 <p class="warn" id="fail" role="alert" hidden style="padding-top:28px"></p>
 </main>
 <style>
@@ -82,8 +121,8 @@ form label{display:grid;gap:6px;font-size:14px;font-weight:500;align-content:sta
 summary{cursor:pointer;color:var(--act);font-weight:500;min-height:44px;display:flex;align-items:center;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";margin-left:8px;font-size:20px;line-height:1}details[open] summary::after{content:"−"}
-#msg{width:100%}#msg:empty{display:none}
-form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bottom:calc(-1*clamp(20px,5vw,32px));background:var(--bg);padding-block:14px clamp(20px,5vw,32px);margin-bottom:calc(-1*clamp(20px,5vw,32px))}#del{margin-right:auto;background:none;padding-left:0;color:var(--warn)}
+.msg{width:100%}.msg:empty{display:none}
+form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bottom:calc(-1*clamp(20px,5vw,32px));background:var(--bg);padding-block:14px clamp(20px,5vw,32px);margin-bottom:calc(-1*clamp(20px,5vw,32px))}.del{margin-right:auto;background:none;padding-left:0;color:var(--warn)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 20px;display:flex;gap:16px;align-items:center;min-height:52px}
 #toast button{background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
 </style>
@@ -102,7 +141,17 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 <label class="w">NIPC do condomínio<input id="nipc" inputmode="numeric" maxlength="11" autocomplete="off"></label>
 <label class="w">Notas<textarea id="notas" rows="3" maxlength="2000"></textarea></label>
 </div></details>
-<div class="acts"><p id="msg" class="warn" role="alert"></p><button type="button" id="del" hidden>Remover</button><button type="button" id="cancel">Cancelar</button><button class="main" id="save">Guardar</button></div>
+<div class="acts"><p id="msg" class="msg warn" role="alert"></p><button type="button" class="del" id="del" hidden>Remover</button><button type="button" id="cancel">Cancelar</button><button class="main" id="save">Guardar</button></div>
+</form></dialog>
+<dialog id="tdlg" aria-labelledby="tdt"><h2 id="tdt">Adicionar inquilino</h2>
+<form id="tf" novalidate>
+<label class="w">Nome<input id="t_nome" maxlength="120" autocomplete="off"></label>
+<label>Fração<input id="t_fracao" maxlength="20" autocomplete="off"></label>
+<label>Piso<input id="t_piso" maxlength="20" autocomplete="off"></label>
+<label class="w">Telefone<input id="t_telefone" type="tel" maxlength="30" autocomplete="off"></label>
+<label class="w">Email<input id="t_email" type="email" maxlength="160" autocomplete="off"></label>
+<label class="w">Início do contrato<input id="t_desde" type="date"></label>
+<div class="acts"><p id="tmsg" class="msg warn" role="alert"></p><button type="button" class="del" id="tdel" hidden>Remover</button><button type="button" id="tcancel">Cancelar</button><button class="main" id="tsave">Guardar</button></div>
 </form></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Anular</button></div>
 <script>
@@ -110,7 +159,9 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const F=['nome','morada','cp','localidade','fracoes','pisos','elevadores','nipc','inicio','fim','notas'],NUM=['fracoes','pisos','elevadores'];
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-let db=null,all=[],editing=null,undoFn=null,tm=0,busy=false;
+const TF=['nome','fracao','piso','telefone','email','desde'];
+let db=null,all=[],ten=[],loaded=0,view='lista',pid=null,tediting=null,undoFn=null,tm=0,busy=false;
+const of=id=>ten.filter(t=>t.predioId===id),fdate=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.split('-').reverse().join('/'):'';
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
 function mandate(d){
@@ -127,20 +178,40 @@ function draw(){
   const cur=$('loc').value,ls=[...new Set(all.map(p=>p.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   $('loc').innerHTML='<option value="">Localidade</option>'+ls.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
   $('loc').value=ls.includes(cur)?cur:'';
-  rows();
+  rows();route();
+}
+function route(){
+  const h=location.hash.slice(1),p=h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
+  view=h==='importar'?'importar':p?'predio':'lista';pid=p?p.id:null;
+  for(const v of['lista','predio','importar'])$('v-'+v).hidden=v!==view;
+  document.querySelectorAll('nav a').forEach(a=>a.hash===(view==='importar'?'#importar':'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(p)detail(p);
+}
+function detail(p){
+  $('pn').textContent=p.nome;$('pa').textContent=[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${f[0]}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
+  trows();
+}
+function trows(){
+  const a=of(pid),q=norm($('tq').value.trim());
+  $('tc').textContent=a.length?pl(a.length,'inquilino','inquilinos'):'Inquilinos';$('tq').hidden=a.length<6;
+  const k=t=>String(t.fracao||'');
+  const r=a.filter(t=>$('tq').hidden||norm(TF.map(f=>t[f]).join(' ')).includes(q)).sort((x,y)=>k(x).length-k(y).length||k(x).localeCompare(k(y),'pt',{numeric:true})||x.nome.localeCompare(y.nome,'pt'));
+  $('trows').innerHTML=r.map(t=>`<tr data-id="${esc(t.id)}"><td>${esc(t.fracao)}</td><td><button class="name">${esc(t.nome)}</button></td><td>${esc(t.piso)}</td><td>${esc(t.telefone)}${t.email?`<small>${esc(t.email)}</small>`:''}</td><td>${fdate(t.desde)}</td></tr>`).join('');
+  $('tt-t').hidden=!r.length;$('tnone').hidden=!!r.length;$('tnone').textContent=a.length?'Nenhum inquilino corresponde à pesquisa.':'Este prédio ainda não tem inquilinos.';
 }
 function rows(){
   const q=norm($('q').value.trim()),l=$('loc').value,o=$('ord').value;
   const r=all.filter(p=>(!l||p.localidade===l)&&norm([p.nome,p.morada,p.cp,p.localidade,p.nipc].join(' ')).includes(q))
    .sort((a,b)=>(o==='fracoes'?b.fracoes-a.fracoes:o==='fim'?(a.fim||'9').localeCompare(b.fim||'9'):0)||String(a.nome).localeCompare(b.nome,'pt'));
-  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc(p.morada)}, ${esc([p.cp,p.localidade].filter(Boolean).join(' '))}${p.exemplo?' (exemplo)':''}</small></td><td class="n" data-u="${p.fracoes===1?'fração':'frações'}">${esc(p.fracoes)}</td><td class="n" data-u="${p.pisos===1?'piso':'pisos'}">${esc(p.pisos)}</td><td>${mandate(p.fim)}</td></tr>`).join('');
+  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc(p.morada)}, ${esc([p.cp,p.localidade].filter(Boolean).join(' '))}${p.exemplo?' (exemplo)':''}</small></td><td class="n" data-u="${p.fracoes===1?'fração':'frações'}">${esc(p.fracoes)}</td><td class="n" data-u="${of(p.id).length===1?'inquilino':'inquilinos'}">${of(p.id).length}</td><td>${mandate(p.fim)}</td></tr>`).join('');
   $('none').hidden=!!r.length;
 }
 function open(id,vals){
   const p=id?all.find(x=>x.id===id):null;if(id&&!p)return;
   editing=id||null;const v=vals||p||{};
   F.forEach(k=>$(k).value=v[k]??'');
-  $('dt').textContent=p?p.nome:'Adicionar prédio';$('del').hidden=!p;$('msg').textContent='';
+  $('dt').textContent=p?p.nome:'Adicionar prédio';$('del').hidden=!p;$('del').textContent='Remover';$('msg').textContent='';
   $('more').open=!!p&&['inicio','fim','cp','nipc','elevadores','notas'].some(k=>v[k]!=null&&v[k]!=='');
   if(!$('dlg').open)$('dlg').showModal();
   if(!p)$('nome').focus();
@@ -168,17 +239,134 @@ $('f').addEventListener('submit',async e=>{
   catch(x){$('msg').textContent='Não foi possível guardar. Verifica a ligação e tenta de novo.'}
   busy=false;$('save').disabled=false;
 });
+async function removeAll(ps){
+  const ts=ps.flatMap(p=>of(p.id));
+  await pool([...ts.map(t=>['inquilinos/'+t.id]),...ps.map(p=>['predios/'+p.id])]);
+  return()=>pool([...ps.map(p=>['predios/'+p.id,strip(p)]),...ts.map(t=>['inquilinos/'+t.id,strip(t)])]);
+}
 $('del').onclick=async()=>{
-  const p=all.find(x=>x.id===editing);if(!p||busy)return;busy=true;
-  try{await db.doc('predios/'+p.id).delete();$('dlg').close();toast(`${p.nome} foi removido.`,()=>db.doc('predios/'+p.id).set(strip(p)))}
-  catch(x){$('msg').textContent='Não foi possível remover. Tenta de novo.'}
+  const p=all.find(x=>x.id===editing);if(!p||busy)return;
+  const n=of(p.id).length,ask=`Remover também ${pl(n,'inquilino','inquilinos')}?`;
+  if(n&&$('del').textContent!==ask){$('del').textContent=ask;return}
+  busy=true;
+  try{const back=await removeAll([p]);$('dlg').close();if(pid===p.id||view==='predio')location.hash='predios';toast(`${p.nome} foi removido.`,back)}
+  catch(x){$('msg').textContent='Não foi possível remover tudo. Tenta de novo.'}
   busy=false;
 };
+// Grava ou apaga vários documentos, quatro de cada vez. Tarefa: [caminho, dados]; sem dados, apaga.
+async function pool(jobs,tick){
+  let i=0,done=0;
+  const one=async([path,d])=>{for(let k=0;;k++)try{return await(d?db.doc(path).set(d):db.doc(path).delete())}
+    catch(e){if(k>4||!['unavailable','resource_exhausted'].includes(e?.code))throw e;await new Promise(r=>setTimeout(r,600*2**k+Math.random()*400))}};
+  const res=await Promise.allSettled(Array.from({length:4},async()=>{while(i<jobs.length){await one(jobs[i++]);tick?.(++done)}}));
+  const bad=res.find(x=>x.status==='rejected');if(bad)throw bad.reason;
+}
+function topen(id,vals){
+  const t=id?ten.find(x=>x.id===id):null;if(id&&!t)return;
+  tediting=id||null;const v=vals||t||{};TF.forEach(k=>$('t_'+k).value=v[k]??'');
+  $('tdt').textContent=t?t.nome:'Adicionar inquilino';$('tdel').hidden=!t;$('tmsg').textContent='';
+  if(!$('tdlg').open)$('tdlg').showModal();if(!t)$('t_nome').focus();
+}
+$('tf').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const old=tediting&&ten.find(t=>t.id===tediting),d={predioId:old?old.predioId:pid};TF.forEach(k=>d[k]=$('t_'+k).value.trim());
+  const bad=!d.nome?['nome','Indica o nome do inquilino.']:!d.fracao?['fracao','Indica a fração onde habita.']:d.email&&!/^\S+@\S+\.\S+$/.test(d.email)?['email','Este email não é válido.']:null;
+  if(bad){$('tmsg').textContent=bad[1];$('t_'+bad[0]).focus();return}
+  busy=true;$('tsave').disabled=true;
+  try{await db.doc('inquilinos/'+(tediting||crypto.randomUUID())).set(d);$('tdlg').close();toast(old?'Alterações guardadas.':'Inquilino adicionado.')}
+  catch(x){$('tmsg').textContent='Não foi possível guardar. Verifica a ligação e tenta de novo.'}
+  busy=false;$('tsave').disabled=false;
+});
+$('tdel').onclick=async()=>{
+  const t=ten.find(x=>x.id===tediting);if(!t||busy)return;busy=true;
+  try{await db.doc('inquilinos/'+t.id).delete();$('tdlg').close();toast(`${t.nome} foi removido.`,()=>db.doc('inquilinos/'+t.id).set(strip(t)))}
+  catch(x){$('tmsg').textContent='Não foi possível remover. Tenta de novo.'}
+  busy=false;
+};
+$('tcancel').onclick=()=>$('tdlg').close();$('tadd').onclick=()=>topen();$('tq').oninput=trows;
+$('tdlg').addEventListener('close',()=>{tediting=null;$('tf').reset()});
+$('trows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)topen(b.dataset.id)});
+$('edit').onclick=()=>open(pid);
+addEventListener('hashchange',()=>{$('tq').value='';route();scrollTo(0,0)});
+
+// ---- Importar Excel
+let plan=null,lib=null;
+const loadLib=()=>lib||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/exceljs.min.js';s.onload=ok;s.onerror=()=>{lib=null;no(new Error('lib'))};document.head.append(s)});
+const iso=d=>d instanceof Date&&!isNaN(d)?d.toISOString().slice(0,10):''; // o Excel guarda datas sem fuso, lidas em UTC
+function cell(v){
+  if(v==null)return'';if(v instanceof Date)return v;
+  if(typeof v==='object'){if(v.richText)return v.richText.map(x=>x.text).join('').trim();if('result'in v)return cell(v.result);if('text'in v)return cell(v.text);return''}
+  return String(v).trim();
+}
+const str=v=>v instanceof Date?iso(v):v||'';
+const day=v=>{if(v instanceof Date)return iso(v);const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(v||'');if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return/^\d{4}-\d\d-\d\d$/.test(v||'')?v:''};
+const int=v=>/^\d+$/.test(str(v))?+v:null;
+const key=v=>norm(str(v)).replace(/[^a-z0-9]+/g,' ').trim();
+const LAB={predio:'nome',edificio:'nome','nome do predio':'nome',morada:'morada','codigo postal':'cp',localidade:'localidade',cidade:'localidade',fracoes:'fracoes',pisos:'pisos',elevadores:'elevadores',nipc:'nipc','inicio do mandato':'inicio','fim do mandato':'fim',notas:'notas'};
+const COL={fracao:'fracao',inquilino:'nome',inquilinos:'nome','nome do inquilino':'nome',piso:'piso',telefone:'telefone',telemovel:'telefone',email:'email','e mail':'email','inicio do contrato':'desde',desde:'desde'};
+function parse(ws){
+  const p={},ts=[];let cols=null;
+  ws.eachRow(row=>{
+    const c=[];row.eachCell((x,n)=>c[n]=cell(x.value));
+    if(!cols){
+      const m={};c.forEach((v,n)=>{const k=COL[key(v)];if(k&&!(k in m))m[k]=n});
+      if('nome'in m&&'fracao'in m){cols=m;return}
+      const n=c.findIndex(v=>v),k=LAB[key(c[n])];if(k&&!(k in p)&&c[n+1]!=null&&c[n+1]!=='')p[k]=c[n+1];
+    }else{
+      const t={};for(const k of TF)t[k]=k==='desde'?day(c[cols[k]]):str(c[cols[k]]);
+      if(t.nome)ts.push(t);
+    }
+  });
+  if(!cols)return{sheet:ws.name,error:'falta a tabela com as colunas Fração e Inquilino'};
+  const d={nome:str(p.nome)||ws.name};
+  for(const k of['morada','cp','localidade','nipc','notas'])d[k]=str(p[k]);
+  for(const k of NUM)d[k]=int(p[k]);for(const k of['inicio','fim'])d[k]=day(p[k]);
+  d.fracoes??=new Set(ts.map(t=>t.fracao).filter(Boolean)).size||null;
+  return{sheet:ws.name,p:d,ts,semFracao:ts.filter(t=>!t.fracao).length};
+}
+const ierr=t=>{$('ierr').textContent=t||'';$('ierr').hidden=!t};
+function reset(){plan=null;$('file').value='';$('preview').hidden=true;$('drop').hidden=false}
+async function read(f){
+  ierr();$('istat').textContent='';if(!f||busy)return;
+  if(!/\.xlsx$/i.test(f.name)){$('file').value='';return ierr('Escolhe um ficheiro .xlsx. Se tiveres um .xls ou .csv, abre-o no Excel e guarda-o como .xlsx.')}
+  if(f.size>1e7){$('file').value='';return ierr('O ficheiro é demasiado grande. O limite é 10 MB.')}
+  if(loaded<2)return ierr('Os teus dados ainda não carregaram. Espera um momento e tenta de novo.');
+  $('istat').textContent='A ler o ficheiro…';
+  try{
+    await loadLib();const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());
+    const seen=new Set();
+    plan=wb.worksheets.map(parse).map(s=>{if(s.error)return s;const k=norm(s.p.nome);if(seen.has(k))return{sheet:s.sheet,error:'repete o nome de um prédio de outra aba'};seen.add(k);s.old=all.find(p=>norm(p.nome)===k);return s});
+  }catch(x){$('istat').textContent='';reset();return ierr(x.message==='lib'?'Não foi possível carregar o leitor de Excel. Recarrega a página.':'Não foi possível ler este ficheiro. Confirma que é um Excel válido e sem palavra-passe.')}
+  $('istat').textContent='';
+  const ok=plan.filter(s=>!s.error);
+  $('plist').innerHTML=plan.map(s=>s.error?`<li><div><b>${esc(s.sheet)}</b><small class="warn">Aba ignorada: ${esc(s.error)}</small></div></li>`:`<li><div><b>${esc(s.p.nome)}</b><small>${esc([s.p.morada,s.p.localidade].filter(Boolean).join(', ')||'Sem morada')}</small></div><div>${pl(s.ts.length,'inquilino','inquilinos')}<small>${s.old?'Já existe, será atualizado':'Novo prédio'}</small>${s.semFracao?`<small class="warn">${s.semFracao} sem fração</small>`:''}</div></li>`).join('');
+  $('go').hidden=!ok.length;$('go').textContent=`Importar ${pl(ok.length,'prédio','prédios')} e ${pl(ok.reduce((a,s)=>a+s.ts.length,0),'inquilino','inquilinos')}`;
+  $('preview').hidden=false;$('drop').hidden=true;
+}
+$('file').onchange=e=>read(e.target.files[0]);
+for(const t of['dragover','dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('on',t==='dragover');if(t==='drop')read(e.dataTransfer.files[0])});
+$('icancel').onclick=()=>{if(!busy){reset();ierr()}};
+$('go').onclick=async()=>{
+  if(!plan||busy)return;busy=true;$('go').disabled=$('icancel').disabled=true;ierr();
+  const ps=[],ts=[],full=d=>Object.fromEntries(Object.entries(d).filter(([,v])=>v!==''&&v!=null));
+  for(const s of plan){if(s.error)continue;
+    const old=all.find(p=>norm(p.nome)===norm(s.p.nome)),id=old?old.id:crypto.randomUUID(),free=old?of(id):[];
+    ps.push(['predios/'+id,old?{...strip(old),...full(s.p)}:s.p]);
+    for(const t of s.ts){const i=free.findIndex(x=>norm(x.nome)===norm(t.nome)&&norm(x.fracao)===norm(t.fracao)),o=i<0?null:free.splice(i,1)[0];
+      ts.push(['inquilinos/'+(o?o.id:crypto.randomUUID()),{...(o?strip(o):t),...full(t),predioId:id}])}
+  }
+  const n=ps.length+ts.length;
+  try{await pool(ps);await pool(ts,d=>$('istat').textContent=`A gravar ${ps.length+d} de ${n}…`);
+    reset();$('istat').textContent='';location.hash='predios';toast(`Importação concluída: ${pl(ps.length,'prédio','prédios')} e ${pl(ts.length,'inquilino','inquilinos')}.`)}
+  catch(x){$('istat').textContent='';ierr(x?.code==='quota_exceeded'?'Não há espaço para gravar mais dados.':'A importação parou a meio. Carrega em Importar outra vez para completar, sem criar duplicados.')}
+  busy=false;$('go').disabled=$('icancel').disabled=false;
+};
+if(!window.claude)$('sample').hidden=false;
 $('undo').onclick=async()=>{const fn=undoFn;$('toast').hidden=true;try{await fn?.()}catch(x){toast('Não foi possível anular.')}};
 $('cancel').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{editing=null;$('f').reset()});
 $('add').onclick=$('first').onclick=()=>open();
-$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)location.hash='p-'+b.dataset.id});
 $('q').oninput=$('loc').onchange=$('ord').onchange=rows;
 $('demo').onclick=async()=>{
   const day=n=>{const t=new Date();t.setDate(t.getDate()+n);return[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-')};
@@ -190,36 +378,39 @@ $('demo').onclick=async()=>{
 };
 $('undemo').onclick=async()=>{
   const ex=all.filter(p=>p.exemplo);$('undemo').disabled=true;
-  try{for(const p of ex)await db.doc('predios/'+p.id).delete();toast('Exemplos removidos.',async()=>{for(const p of ex)await db.doc('predios/'+p.id).set(strip(p))})}
+  try{toast('Exemplos removidos.',await removeAll(ex))}
   catch(x){toast('Não foi possível remover todos os exemplos.')}
   $('undemo').disabled=false;
 };
 const fail=t=>{$('fail').textContent=t;$('fail').hidden=false;if(!all.length)$('sum').textContent='Lista indisponível'};
 let pending=null;
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({q:$('q').value,ord:$('ord').value,dlg:$('dlg').open?{id:editing,v:Object.fromEntries(F.map(k=>[k,$(k).value]))}:pending}));
+hot?.snapshot?.(()=>({q:$('q').value,ord:$('ord').value,dlg:$('dlg').open?{id:editing,v:Object.fromEntries(F.map(k=>[k,$(k).value]))}:$('tdlg').open?{t:1,pid,id:tediting,v:Object.fromEntries(TF.map(k=>[k,$('t_'+k).value]))}:pending}));
 const start=s=>{if(s?.q)$('q').value=s.q;if(s?.ord)$('ord').value=s.ord;pending=s?.dlg||null;if(all.length)rows();if(!$('add').disabled)resume()};
-const resume=()=>{if(pending){const p=pending;pending=null;open(p.id,p.v)}};
+const resume=()=>{if(pending){const p=pending;pending=null;if(!p.t)open(p.id,p.v);else if(all.some(x=>x.id===p.pid)){location.hash='p-'+p.pid;pid=p.pid;topen(p.id,p.v)}}};
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 // Fora do Claude (por exemplo, aberto a partir do GitHub), os dados ficam só neste navegador.
 function localDb(){
-  const K='condominios.predios',read=()=>JSON.parse(localStorage.getItem(K)||'{}');let cb;
-  const emit=()=>cb?.({docs:Object.entries(read()).map(([id,d])=>({id,data:()=>d}))});
-  const put=o=>{localStorage.setItem(K,JSON.stringify(o));emit()};
-  addEventListener('storage',e=>{if(e.key===K)emit()});
-  return{collection:()=>({onSnapshot(f){cb=f;emit()}}),doc(path){const id=path.split('/')[1];return{
-    async set(d){put({...read(),[id]:d})},async delete(){const o=read();delete o[id];put(o)}}}};
+  const K=c=>'condominios.'+c,read=c=>JSON.parse(localStorage.getItem(K(c))||'{}'),cbs={};
+  const emit=c=>cbs[c]?.({docs:Object.entries(read(c)).map(([id,d])=>({id,data:()=>d}))});
+  const put=(c,o)=>{localStorage.setItem(K(c),JSON.stringify(o));emit(c)};
+  addEventListener('storage',e=>{for(const c in cbs)if(e.key===K(c))emit(c)});
+  return{collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const[c,id]=path.split('/');return{
+    async set(d){put(c,{...read(c),[id]:d})},async delete(){const o=read(c);delete o[id];put(c,o)}}}};
 }
+route();
 (async()=>{
   let t=setTimeout(()=>fail('Os dados estão a demorar a carregar. A lista aparece assim que houver resposta.'),10000);
   try{
     db=window.claude?.use?await window.claude.use('db'):localDb();
     if(!db){clearTimeout(t);return fail('Não foi possível aceder aos dados guardados. Abre esta página com a tua sessão Claude iniciada.')}
-    db.collection('predios').onSnapshot(s=>{
+    const got={};let q=0;
+    const later=()=>{if(!q)q=setTimeout(()=>{q=0;if(loaded<2)return;clearTimeout(t);$('fail').hidden=true;$('add').disabled=false;draw();resume()},30)};
+    for(const c of['predios','inquilinos'])db.collection(c).onSnapshot(s=>{
       if(s.metadata?.fromCache&&!s.docs.length)return;
-      clearTimeout(t);$('fail').hidden=true;
-      all=s.docs.map(d=>({...d.data(),id:d.id}));$('add').disabled=false;draw();resume();
-    },()=>{clearTimeout(t);fail('Não foi possível ler os prédios. Recarrega a página ou confirma que tens permissão.')});
+      const a=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='predios')all=a;else ten=a;
+      got[c]=1;loaded=Object.keys(got).length;later();
+    },()=>{clearTimeout(t);fail('Não foi possível ler os dados. Recarrega a página ou confirma que tens permissão.')});
   }catch(x){clearTimeout(t);fail('Não foi possível ler os prédios. Recarrega a página.')}
 })();
 }
