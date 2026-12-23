@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-i1n4tpvyXU0Csu7koQPMVc5mjj9hx5TfWAn6EitCA7w='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-2Z6Oy0rsa8Ei253Xiz6YrtSAU2cOdspyIZmoqFryeLw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -745,7 +745,6 @@ function draw(){
   $('loc').value=ls.includes(cur)?cur:'';
   home();rows();route();mails();
 }
-// Resumo da página inicial: o que precisa de atenção.
 function home(){
   const L1=ten.map(t=>({t,p:all.find(p=>p.id===t.predioId),g:ledger(t.id)})).filter(x=>x.p&&x.g?.debt),tot=L1.reduce((a,x)=>a+x.g.debt,0);
   const by=all.map(p=>({p,v:owed(of(p.id))})).filter(x=>x.v).sort((a,b)=>b.v-a.v),old=[...L1].sort((a,b)=>a.g.late[0].data.localeCompare(b.g.late[0].data)||b.g.debt-a.g.debt).slice(0,5);
@@ -841,7 +840,6 @@ async function pool(jobs,tick){
   const res=await Promise.allSettled(Array.from({length:4},async()=>{while(i<jobs.length){await one(jobs[i++]);tick?.(++done)}}));
   const bad=res.find(x=>x.status==='rejected');if(bad)throw bad.reason;
 }
-// Pergunta antes de fazer algo difícil de desfazer. Devolve true se a pessoa confirmar.
 const ask=(t,x,ok,bad=true)=>new Promise(res=>{let v=false;$('cdt').textContent=t;$('cdx').textContent=x;$('c-ok').textContent=ok;$('c-ok').className=bad?'danger':'main';$('c-ok').onclick=()=>{v=true;$('cdlg').close()};$('c-no').onclick=()=>$('cdlg').close();$('cdlg').onclose=()=>res(v);$('cdlg').showModal();$('c-no').focus()});
 let tfr=[];
 function frows(){
@@ -1042,32 +1040,26 @@ async function receiptPdf(t,p,m){
   const rule=y=>pg.drawLine({start:{x:X,y},end:{x:R,y},thickness:.8,color:line}),rec=m.recibo;
   doc.setTitle(`Recibo ${rec.num}`);doc.setLanguage('pt-PT');
   if(DEMO)pg.drawText('DEMONSTRAÇÃO',{x:92,y:255,size:62,font:B,color:rgb(.9,.91,.94),rotate:degrees(38)});
-  // cabeçalho: prédio à esquerda, recibo à direita
   pg.drawRectangle({x:0,y:833,width:595.28,height:9,color:blue});
   let y=para(p.nome,X,776,300,17,B);y=para('Administração do condomínio',X,y+2,300,10,F,soft);
   y=para([p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '),X,y,300,10,F,soft);if(p.nipc)y=para('NIPC '+p.nipc,X,y,300,10,F,soft);
   rt('Recibo',R,772,26,B);rt('N.º '+rec.num,R,752,11,B,blue);rt('Emitido em '+dPt(rec.data),R,736,10,F,soft);
   y=Math.min(y,730)-14;rule(y);
-  // valor
   y-=88;pg.drawRectangle({x:X,y,width:W,height:70,color:fill});tx('Valor recebido',X+18,y+46,10,F,soft);tx(ePt(m.valor),X+18,y+18,24,B);
   const ex=wrap(extenso(m.valor),230,10);let ey=y+35+(ex.length-1)*7-4;for(const l of ex){rt(l,R-18,ey,10,F,soft);ey-=14}
-  // dados do proprietário e do pagamento
   y-=34;const col=(h,rows,x)=>{tx(h,x,y,10,F,soft);let k=y-18;for(const[i,v]of rows.filter(Boolean).entries())k=para(v,x,k,W/2-16,i?10.5:12,i?F:B);return k};
   const a=col('Recebemos de',[t.nome,t.nif&&'NIF '+t.nif,...t.fracoes.slice(0,4).map(f=>['Fração '+f.fracao,f.piso&&'piso '+f.piso,(f.lado||'').toLowerCase()].filter(Boolean).join(', ')),t.fracoes.length>4&&`e mais ${t.fracoes.length-4} frações`,t.morada],X),b=col('Pagamento',[dPt(m.data),m.metodo,m.desc],X+W/2+8);
   y=Math.min(a,b)-16;
-  // o que foi pago
   tx('Este pagamento refere-se a',X,y,10,F,soft);rt('Valor',R,y,10,F,soft);y-=9;rule(y);
   const room=Math.max(2,Math.min(14,Math.floor((y-200)/24)));let ls=rec.linhas; // linhas que cabem acima da assinatura
   if(ls.length>room)ls=[...ls.slice(0,room-1),[`Outros valores (${ls.length-room+1})`,ls.slice(room-1).reduce((q,l)=>q+l[1],0)]];
   for(const[n,v]of ls){y-=17;const w=wrap(n,W-110,10.5);tx(w[0]+(w.length>1?'...':''),X,y);rt(ePt(v),R,y);y-=7;rule(y)}
   y-=19;tx('Total',X,y,12,B);rt(ePt(m.valor),R,y,12,B);
   y-=30;tx('Situação na data de emissão: '+(rec.debt?`em dívida ${ePt(rec.debt)}`:rec.credit?`em dia, com ${ePt(rec.credit)} pagos adiantados`:'em dia, sem valores em atraso')+'.',X,y,10,F,soft);
-  // assinatura e rodapé
   const by=112;pg.drawLine({start:{x:R-210,y:by},end:{x:R,y:by},thickness:.8,color:ink});tx('A Administração',R-210,by-14,10,F,soft);const as=wrap((conf.assinatura||'').replace(/\n+/g,', '),210,10,B)[0];if(as&&norm(as)!=='a administracao')tx(as,R-210,by-28,10,B);
   tx(DEMO?'Documento de demonstração, com dados fictícios. Não serve de comprovativo.':`Recibo de pagamento ao condomínio ${p.nome}.`,X,48,8.5,F,soft);
   return new Blob([await doc.save()],{type:'application/pdf'});
 }
-// O número é atribuído na primeira vez, por prédio e por ano, e fica guardado com o pagamento.
 const slug=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').slice(0,80).replace(/^-|-$/g,'');
 // Entrega um ficheiro. Devolve false se a pessoa recusar.
 async function deliver(blob,f){
@@ -1075,6 +1067,7 @@ async function deliver(blob,f){
   else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=f;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
   return true;
 }
+// O número é atribuído na primeira vez, por prédio e por ano, e fica guardado com o pagamento.
 async function receipt(id){
   if(busy)return;const t=ten.find(x=>x.id===iid),p=all.find(x=>x.id===t?.predioId);if(!t||!p)return;
   busy=true;toast('A preparar o recibo…');
@@ -1126,7 +1119,6 @@ async function mapXlsx(p,y){
   ws.getCell(r,16).value={formula:`SUM(P7:P${last})`,result:d.rows.reduce((a,x)=>a+(x.extra||0),0)/100};ws.getCell(r,17).value={formula:`SUM(Q7:Q${last})`,result:d.debt/100};
   for(let i=1;i<18;i++){const c=ws.getCell(r,i);c.font=A({bold:true});c.border={top:{style:'medium',color:{argb:'FF18181B'}}};c.alignment={horizontal:i<3?'left':i<16?'center':'right'};if(i>15)c.numFmt=E}
   [12,34,12,...Array(12).fill(9.5),16,15].forEach((w,i)=>ws.getColumn(i+1).width=w);ws.autoFilter={from:{row:6,column:1},to:{row:last,column:17}};
-  // segunda aba: os valores por trás de cada mês
   const w2=wb.addWorksheet(L('Detalhe','Detail'),{views:[{state:'frozen',ySplit:1,showGridLines:false}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1'}});
   head(w2,1,[...HD().slice(0,2),T('Descrição'),L('Vencimento','Due date'),T('Valor'),L('Pago','Paid'),L('Por pagar','Outstanding'),L('Estado','Status')]);let q=2;
   for(const x of d.rows)for(const{c,s}of x.ch){[fl(x.t),x.t.nome,cname(c),new Date(c.data+'T00:00:00Z'),c.valor/100,c.pago/100,{formula:`E${q}-F${q}`,result:(c.valor-c.pago)/100},M[s]].forEach((v,i)=>{const k=w2.getCell(q,i+1);k.value=v;k.font=A(i===7?{color:{argb:C[s][1]},bold:s==='falta'}:{});k.border=line;k.alignment={horizontal:i<3?'left':i===7||i===3?'center':'right'};if(i===3)k.numFmt='dd/mm/yyyy';if(i>3&&i<7)k.numFmt=E});q++}
