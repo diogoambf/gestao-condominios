@@ -21,9 +21,24 @@ Each change goes in its own branch and pull request. Nothing is pushed directly 
 
 Run `npm test` before opening a pull request (first time: `npm ci` and `npx playwright install chromium`). The same tests run on every pull request. A bug fix or a new rule about money, receipts or privacy comes with a test. Do not loosen a test to make it pass.
 
+## Bugs: critical or non-critical
+
+A bug is anything that does not work, or does not read, as it should. Ask two questions:
+
+1. **Can the person still finish what they came to do?** If not, and there is no other way to do it in the app, it is **critical**. Example: the Excel file cannot be imported.
+2. **Can it do harm without the person noticing?** Wrong amounts, one person's data shown to another, lost data or a repeated receipt number are always **critical**, even if every button works.
+
+Everything else is **non-critical**: a typo, or a missing button when there is another easy way. Example: a link back to the home page is missing, but the icon at the top left still goes there.
+
+Another way only counts if people aged 30 to 70 would find it without help. If in doubt between the two, treat it as critical and say why.
+
+What people come to do: see their buildings and who owes money; add, edit or remove buildings and owners; import from Excel; record payments and charges; set fees; download receipts and payment maps; send emails; save and restore a backup; sign in.
+
+Critical bugs are fixed before merging, with a test. Non-critical bugs do not hold up a merge, but are written down so they are not forgotten.
+
 ## Code review
 
-In order of importance:
+What to look for, in order of importance:
 
 1. **Site down:** outdated CSP `sha256` (check whether the script changed and the hash did not), or an error that stops the site from starting.
 2. **Wrong money:** incorrect debts, fees, receipts or payment map; rounding; changes that alter past months; repeated receipt numbers.
