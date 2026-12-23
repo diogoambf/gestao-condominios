@@ -19,6 +19,8 @@ Web app for condominium administrators, used by people aged 30 to 70. Static sit
 
 Each change goes in its own branch and pull request. Nothing is pushed directly to `main`. Merging is the project owner's decision.
 
+Run `npm test` before opening a pull request (first time: `npm ci` and `npx playwright install chromium`). The same tests run on every pull request. A bug fix or a new rule about money, receipts or privacy comes with a test. Do not loosen a test to make it pass.
+
 ## Code review
 
 In order of importance:

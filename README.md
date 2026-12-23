@@ -34,6 +34,10 @@ Cada aba é um prédio: dados do prédio no topo (etiqueta na coluna A, valor na
 
 Para guardar dados a sério, muda `const DEMO=true` para `false` em `index.html`. Nesse caso ficam no navegador usado (`localStorage`) ou, no Claude, na base de dados do artefacto. Nenhum dado registado vai para este repositório.
 
+## Testes
+
+`npm ci`, `npx playwright install chromium` e `npm test`. Abrem o site num browser e verificam dívidas, recibos, mapa de pagamentos, importação, emails, regras de acesso e legibilidade. Correm também em cada pull request. O site em si continua a não precisar de instalação.
+
 ## Bibliotecas
 
 `vendor/exceljs.min.js`: [ExcelJS](https://github.com/exceljs/exceljs) 4.4.0, licença MIT. Só é carregada ao importar.
