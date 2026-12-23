@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-2Z6Oy0rsa8Ei253Xiz6YrtSAU2cOdspyIZmoqFryeLw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-gDGbJviODQO/Qb9yz8RN1cIAfZsA+4Pe+CrHeZnWatc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -293,6 +293,11 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 <ul class="docs">
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M10 9.3V20"/></svg><div><b>Modelo para importar prédios</b><small>Excel em branco, com instruções e uma aba para cada prédio. Preenche-o e abre-o em Importar.</small></div><button class="main" data-doc="modelo-importacao.xlsx">Descarregar</button></li>
 </ul><p id="dstat" role="status"></p>
+<div class="sub"><h2>Cópia de segurança</h2></div>
+<ul class="docs">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 20h14"/></svg><div><b>Guardar uma cópia de tudo</b><small>Um ficheiro com os prédios, proprietários e pagamentos. Guarda-o num sítio seguro, porque tem dados pessoais.</small></div><button class="main" id="bk-get">Guardar cópia</button></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v5h5"/></svg><div><b>Repor uma cópia</b><small>Substitui o que está na aplicação pelo que está no ficheiro. Vês o que vai mudar antes de confirmar.</small></div><button id="bk-put">Escolher ficheiro</button><input type="file" id="bk-file" accept=".json,application/json" aria-label="Ficheiro da cópia de segurança" hidden></li>
+</ul><p id="bk-s" class="msg" role="status"></p>
 </div>
 <div id="v-importar" hidden>
 <div class="head"><div><h1>Importar</h1><p>Cria prédios e proprietários a partir de um ficheiro Excel</p></div></div>
@@ -442,6 +447,25 @@ const EN={
 "Remover": "Remove",
 "Anular": "Undo",
 "Ver modelos em Documentos": "See templates in Documents",
+"Cópia de segurança": "Backup",
+"Guardar uma cópia de tudo": "Save a copy of everything",
+"Um ficheiro com os prédios, proprietários e pagamentos. Guarda-o num sítio seguro, porque tem dados pessoais.": "One file with the buildings, owners and payments. Keep it somewhere safe, because it has personal data.",
+"Guardar cópia": "Save copy",
+"Repor uma cópia": "Restore a copy",
+"Substitui o que está na aplicação pelo que está no ficheiro. Vês o que vai mudar antes de confirmar.": "Replaces what is in the app with what is in the file. You see what will change before you confirm.",
+"Escolher ficheiro": "Choose file",
+"Ficheiro da cópia de segurança": "Backup file",
+"A preparar a cópia…": "Preparing the copy…",
+"Cópia guardada.": "Copy saved.",
+"Os dados ainda não carregaram todos. Tenta de novo daqui a pouco.": "Not all the data has loaded yet. Try again in a moment.",
+"Não foi possível guardar a cópia. Tenta de novo.": "Could not save the copy. Try again.",
+"Este ficheiro não é uma cópia de segurança desta aplicação.": "This file is not a backup from this app.",
+"Esta cópia foi feita por uma versão mais recente da aplicação. Recarrega a página e tenta de novo.": "This copy was made by a newer version of the app. Reload the page and try again.",
+"Este ficheiro está danificado. Não foi alterado nada.": "This file is damaged. Nothing was changed.",
+"Não foi possível ler os dados atuais. Não foi alterado nada.": "Could not read the current data. Nothing was changed.",
+"A reposição parou a meio. Escolhe o mesmo ficheiro outra vez para completar.": "The restore stopped halfway. Choose the same file again to finish it.",
+"Repor esta cópia?": "Restore this copy?",
+"Substituir tudo": "Replace everything",
 "Documentos": "Documents",
 "Avisos aos proprietários": "Notices to owners",
 "Modelos para descarregar": "Templates to download",
@@ -725,6 +749,7 @@ const quotaOf=(p,t)=>Math.round((p.orcamento||0)*(1+(p.reserva??10)/100)/12*perm
 const num=v=>{const x=String(v??'').trim().replace(/\s|‰|%/g,'').replace(',','.');return x===''?null:/^\d+(\.\d+)?$/.test(x)?+x:NaN};
 let iid=null,pay={},payOk=false,onlyDebt=false,allMov=false;
 let db=null,all=[],ten=[],loaded=0,view='lista',pid=null,tediting=null,undoFn=null,tm=0,busy=false;
+let raw={}; // cada coleção tal como está guardada: {id: dados}
 const of=id=>ten.filter(t=>t.predioId===id),fdate=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?(lang==='en'?`${+d.slice(8)} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.slice(5,7)-1]} ${d.slice(0,4)}`:d.split('-').reverse().join('/')):'';
 const pl=(n,a,b)=>n+' '+T(n===1?a:b);
 
@@ -1507,6 +1532,7 @@ const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informaç
 ["Se importar o mesmo ficheiro duas vezes, fica tudo repetido?", "If I import the same file twice, is everything duplicated?", "Não. Os prédios e proprietários que já existem são atualizados. A importação nunca apaga ninguém: se uma fração mudou de dono, corrige-a à mão.", "No. Buildings and owners that already exist are updated. Importing never deletes anyone: if a unit changed hands, correct it by hand."]]],
 ["Dados e definições", "Data and settings", [["Como entro na minha conta?", "How do I sign in?", "@LOGIN", "@LOGIN"],
 ["Os meus dados ficam guardados?", "Is my data saved?", "@DEMO", "@DEMO"],
+["Como faço uma cópia de segurança?", "How do I make a backup?", "Em Documentos, carrega em Guardar cópia. Recebes um ficheiro com tudo. Para voltar a esse ponto, escolhe o ficheiro em Repor uma cópia: vês o que vai mudar, confirmas e podes anular logo a seguir. Faz uma cópia por mês e antes de alterações grandes.", "In Documents, press Save copy. You get one file with everything. To go back to that point, choose the file under Restore a copy: you see what will change, confirm, and can undo right after. Make a copy every month and before big changes.", "documentos", "Ir para Documentos", "Go to Documents"],
 ["O que mostra a página inicial?", "What does the home page show?", "O total em atraso, por prédio, quem deve há mais tempo e o que há a tratar, como mandatos que terminam nos próximos 90 dias. Carrega em qualquer linha para abrir a página respetiva.", "The total overdue, by building, who has owed the longest, and what needs doing, such as terms ending in the next 90 days. Press any row to open its page."],
 ["Posso aumentar a letra?", "Can I make the text bigger?", "Sim. No topo há três letras A: normal, grande e muito grande. A escolha fica guardada no teu browser.", "Yes. At the top there are three letter As: normal, large and very large. Your choice is saved in your browser."],
 ["Posso usar em inglês ou com fundo escuro?", "Can I use it in English or with a dark background?", "Sim, com os botões PT, EN e Modo escuro, no topo. A escolha fica guardada no teu browser.", "Yes, with the PT, EN and Dark mode buttons at the top. Your choice is saved in your browser."],
@@ -1552,6 +1578,70 @@ $('undemo').onclick=async()=>{
   try{toast('Exemplos removidos.',await removeAll(ex))}
   catch(x){toast('Não foi possível remover todos os exemplos.')}
   $('undemo').disabled=false;
+};
+// ---- Cópia de segurança: um ficheiro JSON com as coleções tal como estão guardadas.
+// Na demonstração só entram prédios, proprietários e pagamentos: o resto são definições reais de quem a usa.
+const BK={app:'gestao-condominios',versao:1},bkCols=()=>['predios','proprietarios','pagamentos',...(DEMO?[]:['definicoes','emails'])];
+// O ficheiro pode vir danificado ou alterado: um valor do tipo errado estragaria contas ou impediria a página de abrir.
+const okTxt=v=>v==null||typeof v==='string'&&v.length<=1e5,okName=v=>typeof v==='string'&&!!v.trim()&&okTxt(v),okInt=v=>v==null||v===''||Number.isSafeInteger(v)&&v>=0,okVal=v=>Number.isSafeInteger(v)&&v>=0;
+const okObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),okList=(v,f)=>v==null||Array.isArray(v)&&v.every(x=>okObj(x)&&f(x)),okDay=v=>typeof v==='string'&&/^\d{4,6}-\d\d-\d\d$/.test(v),okDue=v=>v==null||Number.isInteger(v)&&v>0&&v<29,okUpTo=(v,n)=>v==null||typeof v==='number'&&v>=0&&v<=n;
+const okRec=r=>okObj(r)&&/^\d{4}\/\d{4,}$/.test(r.num)&&okDay(r.data)&&Array.isArray(r.linhas)&&okList(r.linhas,l=>okTxt(l.nome)&&okVal(l.valor))&&okInt(r.debt)&&okInt(r.credit);
+const BKOK={
+  predios:d=>okName(d.nome)&&['morada','cp','localidade','nipc','notas','inicio','fim'].every(k=>okTxt(d[k]))&&['fracoes','pisos','elevadores','orcamento'].every(k=>okInt(d[k]))&&okUpTo(d.reserva,100)&&(d.recibos==null||okObj(d.recibos)&&Object.entries(d.recibos).every(([y,n])=>/^\d{4}$/.test(y)&&okVal(n))),
+  proprietarios:d=>okName(d.nome)&&okName(d.predioId)&&TF.every(k=>okTxt(d[k]))&&okUpTo(d.permilagem,1000)&&okList(d.fracoes,f=>['fracao','piso','lado'].every(k=>okTxt(f[k]))&&okUpTo(f.permilagem,1000)),
+  pagamentos:d=>okDue(d.dia)&&okList(d.planos,x=>/^(19[5-9]|2\d\d)\d-(0[1-9]|1[0-2])$/.test(x.desde)&&okVal(x.valor)&&okDue(x.dia))&&okList(d.movimentos,x=>okName(x.id)&&['pagamento','cobranca'].includes(x.tipo)&&okDay(x.data)&&okVal(x.valor)&&okTxt(x.desc)&&okTxt(x.metodo)&&(x.recibo==null||okRec(x.recibo))),
+  definicoes:d=>['meu','assinatura','teste'].every(k=>okTxt(d[k])),
+  emails:d=>['data','assunto','corpo','para'].every(k=>okTxt(d[k]))&&okInt(d.n)
+};
+const bkMsg=(t,bad)=>{$('bk-s').textContent=T(t);$('bk-s').classList.toggle('warn',!!bad)};
+// Lê os dados mais recentes. Devolve null se faltar alguma coleção, para nunca haver cópias incompletas.
+async function bkNow(){await db?.refresh?.();const c=bkCols();return c.every(k=>raw[k])?Object.fromEntries(c.map(k=>[k,raw[k]])):null}
+$('bk-get').onclick=async()=>{
+  if(busy)return;busy=true;$('bk-get').disabled=true;bkMsg('A preparar a cópia…');
+  try{
+    const dados=await bkNow();
+    if(!dados)bkMsg('Os dados ainda não carregaram todos. Tenta de novo daqui a pouco.',1);
+    else bkMsg(await deliver(new Blob([JSON.stringify({...BK,data:new Date().toISOString(),demonstracao:DEMO,dados})],{type:'application/json'}),`Copia-de-seguranca-${today()}.json`)===false?'':'Cópia guardada.');
+  }catch(x){bkMsg('Não foi possível guardar a cópia. Tenta de novo.',1)}
+  busy=false;$('bk-get').disabled=false;
+};
+// Devolve o conteúdo do ficheiro, ou lança a mensagem de erro a mostrar.
+async function bkRead(f){
+  let b;if(f.size>5e7)throw'Este ficheiro não é uma cópia de segurança desta aplicação.';
+  try{b=JSON.parse(await f.text())}catch(x){}
+  if(!okObj(b)||b.app!==BK.app)throw'Este ficheiro não é uma cópia de segurança desta aplicação.';
+  if(b.versao>BK.versao)throw'Esta cópia foi feita por uma versão mais recente da aplicação. Recarrega a página e tenta de novo.';
+  const d=b.dados,must=['predios','proprietarios','pagamentos'];
+  if(b.versao!==1||isNaN(new Date(b.data))||!okObj(d)||!must.every(c=>okObj(d[c]))||!Object.entries(d).every(([c,o])=>Object.hasOwn(BKOK,c)&&okObj(o)&&Object.entries(o).every(([id,x])=>/^[A-Za-z0-9][\w-]{0,199}$/.test(id)&&okObj(x)&&BKOK[c](x))))throw'Este ficheiro está danificado. Não foi alterado nada.';
+  return b;
+}
+// Troca os dados atuais (was) pelos novos (to). Primeiro grava e só no fim apaga: se parar a meio, nada do ficheiro se perde e pode repetir-se.
+async function swap(was,to,tick){
+  const set=[],del=[];
+  for(const c in was){if(!to[c])continue;
+    for(const[id,d]of Object.entries(to[c])){
+      let x=d;const old=was[c][id];
+      // os números de recibo já usados não voltam a sair, mesmo que a cópia seja mais antiga
+      if(c==='predios'&&old?.recibos){const n={...d.recibos};for(const y in old.recibos)n[y]=Math.max(n[y]||0,old.recibos[y]);x={...d,recibos:n}}
+      if(JSON.stringify(x)!==JSON.stringify(old))set.push([c+'/'+id,x])}
+    for(const id in was[c])if(!Object.hasOwn(to[c],id))del.push([c+'/'+id])}
+  const n=set.length+del.length;await pool(set,i=>tick?.(i,n));await pool(del,i=>tick?.(set.length+i,n));
+}
+$('bk-put').onclick=()=>{if(!busy)$('bk-file').click()};
+$('bk-file').onchange=async()=>{
+  const f=$('bk-file').files[0];$('bk-file').value='';if(!f||busy)return;bkMsg('A ler o ficheiro…');
+  let b,was;try{b=await bkRead(f)}catch(x){return bkMsg(typeof x==='string'?x:'Este ficheiro está danificado. Não foi alterado nada.',1)}
+  try{was=await bkNow()}catch(x){}
+  if(!was)return bkMsg('Não foi possível ler os dados atuais. Não foi alterado nada.',1);
+  bkMsg('');
+  const size=o=>pl(Object.keys(o.predios).length,'prédio','prédios')+L(' e ',' and ')+pl(Object.keys(o.proprietarios).length,'proprietário','proprietários'),d=new Date(b.data),when=d.toLocaleString(lang==='en'?'en-GB':'pt-PT',{dateStyle:'long',timeStyle:'short'});
+  if(!await ask(T('Repor esta cópia?'),L(`Cópia de ${when}, com ${size(b.dados)}. Substitui tudo o que está agora na aplicação: ${size(was)}. O que registaste depois dessa data perde-se.`,`Copy from ${when}, with ${size(b.dados)}. It replaces everything now in the app: ${size(was)}. Anything recorded after that date is lost.`)
+    +(b.demonstracao&&!DEMO?L(' Atenção: esta cópia é da demonstração, com dados fictícios.',' Warning: this copy is from the demonstration, with made-up data.'):'')+(DEMO?L(' Na demonstração, dura até recarregares a página.',' In the demonstration, it lasts until you reload the page.'):''),T('Substituir tudo'))||busy)return;
+  const back=async()=>swap(await bkNow(),was);
+  busy=true;$('bk-put').disabled=$('bk-get').disabled=true;
+  try{await swap(was,b.dados,(i,n)=>bkMsg(L(`A repor ${i} de ${n}…`,`Restoring ${i} of ${n}…`)));bkMsg('');toast(L('Cópia reposta: ','Copy restored: ')+size(b.dados)+'.',back)}
+  catch(x){bkMsg('A reposição parou a meio. Escolhe o mesmo ficheiro outra vez para completar.',1)}
+  busy=false;$('bk-put').disabled=$('bk-get').disabled=false;
 };
 let failed='';
 const fail=t=>{failed=t;$('fail').textContent=T(t);$('fail').hidden=false;if(!all.length)$('sum').textContent=T('Lista indisponível')};
@@ -1637,7 +1727,7 @@ async function cloudDb(){
   await read();
   // ao voltar à página, vai buscar o que mudou noutro dispositivo
   document.addEventListener('visibilitychange',async()=>{if(document.hidden||busy||Date.now()-at<30000||document.querySelector('dialog[open]'))return;try{await read();C.forEach(emit)}catch(x){}});
-  return{collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1);return{
+  return{async refresh(){await read();C.forEach(emit)},collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1);return{
     async set(d){const{error}=await T1().upsert({utilizador:user.id,colecao:c,id,dados:d},{onConflict:'utilizador,colecao,id'});if(error)throw bad(error);mem[c][id]=d;emit(c)},
     async delete(){const{error}=await T1().delete().eq('utilizador',user.id).eq('colecao',c).eq('id',id);if(error)throw bad(error);delete mem[c][id];emit(c)}}}};
 }
@@ -1746,12 +1836,13 @@ route();
     const got={};let q=0;
     let dayNow=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dayNow!==today()&&loaded>1){dayNow=today();draw()}}); // página aberta de um dia para o outro
     const later=()=>{if(!q)q=setTimeout(()=>{q=0;if(loaded<2)return;clearTimeout(t);$('fail').hidden=true;$('add').disabled=false;draw();resume()},30)};
-    db.collection('definicoes').onSnapshot(s=>{conf=s.docs.find(d=>d.id==='emails')?.data()||conf;testMails();later()},()=>{});
-    db.collection('pagamentos').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;pay=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));payOk=true;later()},()=>{});
-    db.collection('emails').onSnapshot(s=>{sent=s.docs.map(d=>d.data());later()},()=>{});
+    const keep=(c,s)=>{if(!s.metadata?.fromCache||s.docs.length)raw[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]))};
+    db.collection('definicoes').onSnapshot(s=>{keep('definicoes',s);conf=s.docs.find(d=>d.id==='emails')?.data()||conf;testMails();later()},()=>{});
+    db.collection('pagamentos').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;keep('pagamentos',s);pay=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));payOk=true;later()},()=>{});
+    db.collection('emails').onSnapshot(s=>{keep('emails',s);sent=s.docs.map(d=>d.data());later()},()=>{});
     for(const c of['predios','proprietarios'])db.collection(c).onSnapshot(s=>{
       if(s.metadata?.fromCache&&!s.docs.length)return;
-      const a=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='predios')all=a;else ten=a.map(upg);
+      keep(c,s);const a=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='predios')all=a;else ten=a.map(upg);
       got[c]=1;loaded=Object.keys(got).length;later();
     },()=>{clearTimeout(t);fail('Não foi possível ler os dados. Recarrega a página ou confirma que tens permissão.')});
   }catch(x){clearTimeout(t);fail('Não foi possível ler os prédios. Recarrega a página.')}
