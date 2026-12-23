@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-i1n4tpvyXU0Csu7koQPMVc5mjj9hx5TfWAn6EitCA7w='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-WxKYgZrxhPetqvlTaV07Ibg67vM6JIyqhbdW1KaJDLk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -909,7 +909,7 @@ function ledger(id){
   ch.sort((a,b)=>a.data.localeCompare(b.data));
   const paid=mv.filter(x=>x.tipo==='pagamento').reduce((a,x)=>a+x.valor,0);let left=paid;
   for(const c of ch){c.pago=Math.min(left,c.valor);left-=c.pago} // o que se paga abate primeiro à dívida mais antiga
-  const late=ch.filter(c=>c.data<now&&c.pago<c.valor),debt=late.reduce((a,c)=>a+c.valor-c.pago,0);
+  const late=ch.filter(c=>c.data<now&&c.pago<c.valor),debt=late.reduce((a,c)=>a+c.valor,0);
   const due=ch.filter(c=>c.data<=now).reduce((a,c)=>a+c.valor,0);
   return{d,ch,mv,late,debt,credit:Math.max(0,paid-due),next:ch.find(c=>c.data>=now&&c.pago<c.valor),quota:pl_.filter(x=>x.desde<=now.slice(0,7)).pop()||pl_[0]};
 }
