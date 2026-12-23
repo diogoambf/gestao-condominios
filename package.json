@@ -1,0 +1,14 @@
+{
+  "name": "gestao-condominios",
+  "private": true,
+  "description": "Automatic tests for the site. The site itself needs no installation.",
+  "scripts": {
+    "test": "python3 ferramentas/atualizar-csp.py --verificar && playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@electric-sql/pglite": "0.6.4",
+    "@playwright/test": "1.63.0",
+    "pdfjs-dist": "6.5.438"
+  }
+}
