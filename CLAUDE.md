@@ -1,27 +1,32 @@
 # Gestão de Condomínios
 
-Aplicação web para administradores de condomínios, usada por pessoas dos 30 aos 70 anos. Site estático no GitHub Pages: o que entra em `main` fica público em poucos minutos.
+Web app for condominium administrators, used by people aged 30 to 70. Static site on GitHub Pages: whatever lands in `main` is public within minutes.
 
-## Como está feito
+## Languages
 
-- Tudo está em `index.html` (HTML, CSS e um script), sem compilação. As bibliotecas estão em `vendor/`: não se editam nem se reveem linha a linha.
-- `DEMO` a `true`: dados fictícios em memória. Com login: Supabase, com as regras de acesso em `supabase/esquema.sql`.
-- Valores em dinheiro são sempre inteiros, em cêntimos. Datas são texto `AAAA-MM-DD`.
-- `ledger()` calcula dívidas, créditos e próximo pagamento. Ficha, listas, recibos e mapa de pagamentos dependem dela.
-- Depois de mexer no script, correr `python3 ferramentas/atualizar-csp.py`. Sem isso, o site público deixa de funcionar.
+- Conversation, commits, pull requests and reviews: English.
+- The site itself: Portuguese (Portugal) first, with an English translation in `EN`.
 
-## Como se trabalha
+## How it is built
 
-Cada alteração vai num ramo próprio e num pull request. Não se envia nada diretamente para `main`. O merge é decisão do dono do projeto.
+- Everything is in `index.html` (HTML, CSS and one script), with no build step. Libraries are in `vendor/`: do not edit them or review them line by line.
+- `DEMO` set to `true`: fictional data in memory. With login: Supabase, with the access rules in `supabase/esquema.sql`.
+- Money is always an integer, in cents. Dates are `YYYY-MM-DD` text.
+- `ledger()` works out debts, credits and the next payment. The owner page, lists, receipts and payment map depend on it.
+- After changing the script, run `python3 ferramentas/atualizar-csp.py`. Without it, the public site stops working.
 
-## Revisão de código
+## How we work
 
-Por ordem de importância:
+Each change goes in its own branch and pull request. Nothing is pushed directly to `main`. Merging is the project owner's decision.
 
-1. **Site parado:** `sha256` da CSP desatualizado (confirmar se o script mudou e o hash não), erro que impeça o arranque.
-2. **Dinheiro errado:** dívidas, quotas, recibos ou mapa com valores incorretos; arredondamentos; alterações que mudem meses passados; números de recibo repetidos.
-3. **Dados expostos:** dívida ou contacto de uma pessoa mostrado ou enviado a outra; regras do Supabase mais abertas; chaves, emails ou dados reais no código (o repositório é público).
-4. **Código injetado:** texto de utilizador, Excel ou base de dados posto em `innerHTML` sem `esc()`.
-5. **Dados perdidos:** remover sem confirmação, gravar por cima, formato novo que não lê os dados antigos.
-6. **Idioma:** texto novo em português sem tradução em `EN`.
-7. **Leitura:** texto abaixo de 16 px, contraste abaixo de 7:1, conteúdo cortado a 320 px ou com a letra maior.
+## Code review
+
+In order of importance:
+
+1. **Site down:** outdated CSP `sha256` (check whether the script changed and the hash did not), or an error that stops the site from starting.
+2. **Wrong money:** incorrect debts, fees, receipts or payment map; rounding; changes that alter past months; repeated receipt numbers.
+3. **Exposed data:** one person's debt or contact details shown or sent to another; looser Supabase rules; keys, emails or real data in the code (the repository is public).
+4. **Injected code:** text from users, Excel or the database put into `innerHTML` without `esc()`.
+5. **Lost data:** removing without confirmation, overwriting, or a new format that cannot read old data.
+6. **Language:** new Portuguese text with no translation in `EN`.
+7. **Readability:** text below 16 px, contrast below 7:1, content cut off at 320 px or with larger text.
