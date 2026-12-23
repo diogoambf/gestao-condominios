@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-gDGbJviODQO/Qb9yz8RN1cIAfZsA+4Pe+CrHeZnWatc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-DpkK5nra9ulciQk9TvPV5PGIhSEQ91mctpAKBhLz78k='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -448,6 +448,7 @@ const EN={
 "Anular": "Undo",
 "Ver modelos em Documentos": "See templates in Documents",
 "Cópia de segurança": "Backup",
+"Isto foi removido noutro dispositivo, por isso não foi guardado.": "This was removed on another device, so it was not saved.",
 "Guardar uma cópia de tudo": "Save a copy of everything",
 "Um ficheiro com os prédios, proprietários e pagamentos. Guarda-o num sítio seguro, porque tem dados pessoais.": "One file with the buildings, owners and payments. Keep it somewhere safe, because it has personal data.",
 "Guardar cópia": "Save copy",
@@ -810,9 +811,11 @@ function rows(){
   $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc([p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${p.exemplo?` (${T('exemplo')})`:''}</small></td><td class="n" data-u="${T(p.fracoes===1?'fração':'frações')}">${esc(p.fracoes)}</td><td class="n" data-u="${T(of(p.id).length===1?'proprietário':'proprietários')}">${of(p.id).length}</td><td>${mandate(p.fim)}</td></tr>`).join('');
   $('none').hidden=!!r.length;
 }
+// O que estava no formulário ao abrir: só se gravam os campos que a pessoa mudou. newId fica igual se carregar duas vezes em Guardar.
+let ebase=null,tbase=null,newId='';
 function open(id,vals){
   const p=id?all.find(x=>x.id===id):null;if(id&&!p)return;
-  editing=id||null;const v=vals||p||{};
+  editing=id||null;ebase=p?strip(p):null;newId=crypto.randomUUID();const v=vals||p||{};
   F.forEach(k=>$(k).value=v[k]??'');
   $('dt').textContent=p?p.nome:T('Adicionar prédio');$('del').hidden=!p;$('del').textContent=T('Remover');$('msg').textContent='';
   $('more').open=!!p&&['inicio','fim','cp','nipc','elevadores','notas'].some(k=>v[k]!=null&&v[k]!=='');
@@ -836,13 +839,14 @@ $('f').addEventListener('submit',async e=>{
   const d={};F.forEach(k=>{const v=$(k).value.trim();d[k]=NUM.includes(k)?(v===''?null:+v):v});
   d.nipc=d.nipc.replace(/\s/g,'');if(/^\d{7}$/.test(d.cp))d.cp=d.cp.slice(0,4)+'-'+d.cp.slice(4);
   const bad=check(d);if(bad){$('msg').textContent=T(bad[1]);if($('more').contains($(bad[0])))$('more').open=true;$(bad[0]).focus();return}
-  const old=editing&&all.find(p=>p.id===editing);if(old)Object.assign(d,{...strip(old),...d});
+  const old=editing&&ebase,mine=F.filter(k=>(d[k]??'')!==(old?.[k]??''));
   busy=true;$('save').disabled=true;$('msg').textContent='';
-  try{await db.doc('predios/'+(editing||crypto.randomUUID())).set(d);$('dlg').close();toast(old?'Alterações guardadas.':'Prédio adicionado.')}
-  catch(x){$('msg').textContent=T('Não foi possível guardar. Verifica a ligação e tenta de novo.')}
+  try{await(old?edit('predios/'+editing,cur=>{if(!cur)throw gone();for(const k of mine)cur[k]=d[k];return cur}):db.doc('predios/'+newId).set(d));$('dlg').close();toast(old?'Alterações guardadas.':'Prédio adicionado.')}
+  catch(x){$('msg').textContent=T(x?.code==='gone'?goneMsg:'Não foi possível guardar. Verifica a ligação e tenta de novo.')}
   busy=false;$('save').disabled=false;
 });
 async function removeAll(ps){
+  await db.refresh?.();ps=ps.map(p=>all.find(x=>x.id===p.id)).filter(Boolean); // para o Anular repor também o que outro dispositivo gravou
   const ts=ps.flatMap(p=>of(p.id));
   const pg=ts.filter(t=>pay[t.id]).map(t=>['pagamentos/'+t.id,pay[t.id]]);
   await pool([...pg.map(x=>[x[0]]),...ts.map(t=>['proprietarios/'+t.id]),...ps.map(p=>['predios/'+p.id])]);
@@ -857,10 +861,20 @@ $('del').onclick=async()=>{
   catch(x){$('msg').textContent=T('Não foi possível remover tudo. Tenta de novo.')}
   busy=false;
 };
-// Grava ou apaga vários documentos, quatro de cada vez. Tarefa: [caminho, dados]; sem dados, apaga.
+// Altera um documento a partir da versão mais recente, para não apagar o que outro dispositivo gravou.
+// fn recebe os dados atuais (ou undefined) e devolve os novos, null para apagar ou undefined para não mexer. Pode correr mais do que uma vez.
+async function edit(path,fn){
+  if(db.edit)return db.edit(path,fn);
+  const i=path.indexOf('/'),old=raw[path.slice(0,i)]?.[path.slice(i+1)],d=fn(old&&structuredClone(old));
+  if(d===undefined)return old;
+  if(d)await db.doc(path).set(d);else if(old)await db.doc(path).delete();
+  return d;
+}
+const gone=()=>({code:'gone'}),goneMsg='Isto foi removido noutro dispositivo, por isso não foi guardado.';
+// Grava ou apaga vários documentos, quatro de cada vez. Tarefa: [caminho, dados]; sem dados, apaga; com uma função, altera (ver edit).
 async function pool(jobs,tick){
   let i=0,done=0;
-  const one=async([path,d])=>{for(let k=0;;k++)try{return await(d?db.doc(path).set(d):db.doc(path).delete())}
+  const one=async([path,d])=>{for(let k=0;;k++)try{return await(typeof d==='function'?edit(path,d):d?db.doc(path).set(d):db.doc(path).delete())}
     catch(e){if(k>4||!['unavailable','resource_exhausted'].includes(e?.code))throw e;await new Promise(r=>setTimeout(r,600*2**k+Math.random()*400))}};
   const res=await Promise.allSettled(Array.from({length:4},async()=>{while(i<jobs.length){await one(jobs[i++]);tick?.(++done)}}));
   const bad=res.find(x=>x.status==='rejected');if(bad)throw bad.reason;
@@ -876,7 +890,7 @@ $('t_fr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('t_mais').onclick=()=>{tfr.push({fracao:'',piso:'',lado:'',permilagem:''});frows();$('tf'+(tfr.length-1)+'a').focus()};
 function topen(id,vals){
   const t=id?ten.find(x=>x.id===id):null;if(id&&!t)return;
-  tediting=id||null;const v=vals||t||{};TF.forEach(k=>$('t_'+k).value=v[k]??'');
+  tediting=id||null;tbase=t?strip(t):null;newId=crypto.randomUUID();const v=vals||t||{};TF.forEach(k=>$('t_'+k).value=v[k]??'');
   tfr=(v.fracoes?.length?v.fracoes:[{fracao:'',piso:'',lado:'',permilagem:''}]).map(f=>({...f}));frows();
   $('tdt').textContent=t?t.nome:T('Adicionar proprietário');$('tdel').hidden=!t;$('tmsg').textContent='';
   if(!$('tdlg').open)$('tdlg').showModal();$('tdlg').scrollTop=0;if(!t)$('t_nome').focus();
@@ -891,15 +905,15 @@ $('tf').addEventListener('submit',async e=>{
   if(!bad&&d.email&&!/^\S+@\S+\.\S+$/.test(d.email))bad=['t_email','Este email não é válido.'];
   if(bad){$('tmsg').textContent=T(bad[1]);$(bad[0]).focus();return}
   busy=true;$('tsave').disabled=true;
-  try{await db.doc('proprietarios/'+(tediting||crypto.randomUUID())).set(d);$('tdlg').close();toast(old?'Alterações guardadas.':'Proprietário adicionado.')}
-  catch(x){$('tmsg').textContent=T('Não foi possível guardar. Verifica a ligação e tenta de novo.')}
+  const fkey_=l=>JSON.stringify((l||[]).map(f=>[f.fracao||'',f.piso||'',f.lado||'',f.permilagem??null])),mine=[...TF.filter(k=>d[k]!==(tbase?.[k]??'')),...(fkey_(d.fracoes)!==fkey_(tbase?.fracoes)?['fracoes']:[])];
+  try{await(old?edit('proprietarios/'+tediting,cur=>{if(!cur)throw gone();cur=upg(cur);for(const k of mine)cur[k]=d[k];return cur}):db.doc('proprietarios/'+newId).set(d));$('tdlg').close();toast(old?'Alterações guardadas.':'Proprietário adicionado.')}
+  catch(x){$('tmsg').textContent=T(x?.code==='gone'?goneMsg:'Não foi possível guardar. Verifica a ligação e tenta de novo.')}
   busy=false;$('tsave').disabled=false;
 });
 $('tdel').onclick=async()=>{
-  const t=ten.find(x=>x.id===tediting);if(!t||busy)return;
+  let t=ten.find(x=>x.id===tediting);if(!t||busy)return;
   if(!await ask(L('Remover ','Remove ')+t.nome+'?',L('Saem também as frações e os pagamentos desta pessoa.','This also removes this person\'s units and payments.'),T('Remover'))||busy)return;busy=true;
-  const pg=pay[t.id];
-  try{if(pg)await db.doc('pagamentos/'+t.id).delete();await db.doc('proprietarios/'+t.id).delete();$('tdlg').close();if(view==='proprietario')location.hash='p-'+t.predioId;toast(t.nome+L(' foi removido.',' was removed.'),async()=>{await db.doc('proprietarios/'+t.id).set(strip(t));if(pg)await db.doc('pagamentos/'+t.id).set(pg)})}
+  try{await db.refresh?.();t=ten.find(x=>x.id===t.id)||t;const pg=pay[t.id];if(pg)await db.doc('pagamentos/'+t.id).delete();await db.doc('proprietarios/'+t.id).delete();$('tdlg').close();if(view==='proprietario')location.hash='p-'+t.predioId;toast(t.nome+L(' foi removido.',' was removed.'),async()=>{await db.doc('proprietarios/'+t.id).set(strip(t));if(pg)await db.doc('pagamentos/'+t.id).set(pg)})}
   catch(x){$('tmsg').textContent=T('Não foi possível remover. Tenta de novo.')}
   busy=false;
 };
@@ -962,32 +976,38 @@ function person(t,p){
   $('mt').hidden=!ms.length;$('mnone').hidden=!!ms.length;$('mall').hidden=ms.length<=10||allMov;$('mall').textContent=L('Ver todos os ','See all ')+ms.length;
   $('ifict').hidden=DEMO||!g?.d.ficticio;
 }
-// Grava o documento de pagamentos do proprietário aberto e devolve a função de anular.
-async function savePay(id,f){
-  if(!payOk)throw 0;const old=pay[id],d=structuredClone(old||{dia:8,planos:[],movimentos:[]});f(d);
-  await db.doc('pagamentos/'+id).set(d);return()=>old?db.doc('pagamentos/'+id).set(old):db.doc('pagamentos/'+id).delete();
+// Altera os pagamentos de um proprietário. Devolve a função de anular, que desfaz (undo) só esta alteração.
+async function savePay(id,f,undo){
+  if(!payOk)throw 0;const path='pagamentos/'+id,had=!!pay[id];
+  try{
+    if(!had&&!await edit('proprietarios/'+id,()=>{}))throw gone();
+    await edit(path,cur=>{if(!cur&&had)throw gone();const d=cur||{dia:8,planos:[],movimentos:[]};d.movimentos??=[];d.planos??=[];f(d);return d});
+  }catch(x){if(x?.code==='gone')db.refresh?.().catch(()=>{});throw x}
+  return()=>edit(path,cur=>{if(!cur)return;undo(cur);return had||cur.planos.length||cur.movimentos.length?cur:null});
 }
-let mtipo='pagamento';
+const samePl=(a,b)=>JSON.stringify((a||[]).map(x=>[x.desde,x.valor,x.dia]))===JSON.stringify((b||[]).map(x=>[x.desde,x.valor,x.dia]));
+let mtipo='pagamento',mid=''; // mid fica igual se carregar duas vezes em Guardar, para o pagamento não entrar repetido
 const plain=c=>(c/100).toFixed(2).replace('.',lang==='en'?'.':',');
 function mopen(k){
-  mtipo=k;const g=ledger(iid),pays=k==='pagamento';$('mf').reset();
+  mtipo=k;mid=crypto.randomUUID();const g=ledger(iid),pays=k==='pagamento';$('mf').reset();
   $('mdt').textContent=T(pays?'Registar pagamento':'Adicionar cobrança');$('m_ml').hidden=!pays;$('mmsg').textContent='';
   if(pays){const v=g?.debt||(g?.next?g.next.valor-g.next.pago:0);$('m_valor').value=v?plain(v):''}
   $('m_data').value=today();$('mdlg').showModal();$('m_valor').select();
 }
 $('b-pay').onclick=()=>mopen('pagamento');$('b-extra').onclick=()=>mopen('cobranca');$('mcancel').onclick=()=>$('mdlg').close();$('qcancel').onclick=()=>$('qdlg').close();
-const payErr='Os pagamentos ainda não carregaram. Tenta de novo daqui a pouco.',saveErr=()=>payOk?'Não foi possível guardar. Verifica a ligação e tenta de novo.':payErr;
+const payErr='Os pagamentos ainda não carregaram. Tenta de novo daqui a pouco.',saveErr=x=>x?.code==='gone'?goneMsg:payOk?'Não foi possível guardar. Verifica a ligação e tenta de novo.':payErr;
 $('mf').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;const v=cents($('m_valor').value),dt=$('m_data').value,ds=$('m_desc').value.trim(),pays=mtipo==='pagamento';
   const bad=!v?['Indica um valor maior do que zero, como 35,00.','m_valor']:!dt?['Indica a data.','m_data']:pays&&dt>today()?['A data do pagamento não pode ser no futuro.','m_data']:!pays&&!ds?['Indica a descrição da cobrança.','m_desc']:null;
   if(bad){$('mmsg').textContent=T(bad[0]);$(bad[1]).focus();return}
   busy=true;$('msave').disabled=true;
-  try{const back=await savePay(iid,d=>(d.movimentos??=[]).push({id:crypto.randomUUID(),tipo:mtipo,data:dt,valor:v,desc:ds,...(pays?{metodo:$('m_metodo').value}:{})}));$('mdlg').close();toast(pays?'Pagamento registado.':'Cobrança adicionada.',back)}
-  catch(x){$('mmsg').textContent=T(saveErr())}
+  const m={id:mid,tipo:mtipo,data:dt,valor:v,desc:ds,...(pays?{metodo:$('m_metodo').value}:{})},not=d=>{d.movimentos=d.movimentos.filter(x=>x.id!==m.id)};
+  try{const back=await savePay(iid,d=>{not(d);d.movimentos.push(m)},not);$('mdlg').close();toast(pays?'Pagamento registado.':'Cobrança adicionada.',back)}
+  catch(x){$('mmsg').textContent=T(saveErr(x))}
   busy=false;$('msave').disabled=false;
 });
 $('mrows').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b||busy)return;const mv=pay[iid]?.movimentos.find(m=>m.id===b.dataset.m);if(!mv)return;
-  if(!await ask(mv.tipo==='pagamento'?L('Remover este pagamento?','Remove this payment?'):L('Remover esta cobrança?','Remove this charge?'),`${eur(mv.valor)}, ${long(mv.data)}. ${L('O saldo é calculado de novo.','The balance is worked out again.')}`,T('Remover'))||busy)return;busy=true;try{toast('Movimento removido.',await savePay(iid,d=>{d.movimentos=d.movimentos.filter(m=>m.id!==b.dataset.m)}))}catch(x){toast('Não foi possível remover. Tenta de novo.')}busy=false});
+  if(!await ask(mv.tipo==='pagamento'?L('Remover este pagamento?','Remove this payment?'):L('Remover esta cobrança?','Remove this charge?'),`${eur(mv.valor)}, ${long(mv.data)}. ${L('O saldo é calculado de novo.','The balance is worked out again.')}`,T('Remover'))||busy)return;busy=true;let was=mv;try{toast('Movimento removido.',await savePay(iid,d=>{was=d.movimentos.find(m=>m.id===mv.id)||was;d.movimentos=d.movimentos.filter(m=>m.id!==mv.id)},d=>{if(!d.movimentos.some(m=>m.id===mv.id))d.movimentos.push(was)}))}catch(x){toast('Não foi possível remover. Tenta de novo.')}busy=false});
 $('mall').onclick=()=>{allMov=true;route()};$('iedit').onclick=()=>topen(iid);
 $('n-quota').onclick=()=>{
   const g=ledger(iid),m=today().slice(0,7);$('q_valor').value=g?.quota?plain(g.quota.valor):'';$('q_dia').value=g?.quota?.dia||g?.d.dia||8;$('qmsg').textContent='';
@@ -998,8 +1018,9 @@ $('qf').addEventListener('submit',async e=>{
   const bad=!v?['Indica um valor maior do que zero, como 35,00.','q_valor']:!Number.isInteger(dia)||dia<1||dia>28?['O dia de vencimento tem de estar entre 1 e 28.','q_dia']:null;
   if(bad){$('qmsg').textContent=T(bad[0]);$(bad[1]).focus();return}
   busy=true;$('qsave').disabled=true;
-  try{const back=await savePay(iid,d=>{d.planos=[...(d.planos||[]).filter(x=>x.desde<desde),{desde,valor:v,dia}]});$('qdlg').close();toast('Quota guardada.',back)}
-  catch(x){$('qmsg').textContent=T(saveErr())}
+  let was,now_;
+  try{const back=await savePay(iid,d=>{was=d.planos;d.planos=now_=[...was.filter(x=>x.desde<desde),{desde,valor:v,dia}]},d=>{if(!samePl(d.planos,now_))throw 0;d.planos=was});$('qdlg').close();toast('Quota guardada.',back)}
+  catch(x){$('qmsg').textContent=T(saveErr(x))}
   busy=false;$('qsave').disabled=false;
 });
 $('b-mail').onclick=()=>{
@@ -1027,10 +1048,15 @@ $('of').addEventListener('submit',async e=>{
   const none=ts.find(t=>!permil([t])),bad=!v?'Indica o orçamento anual do prédio.':res===null||Number.isNaN(res)||res>100?'O fundo de reserva tem de estar entre 0 e 100%. A lei prevê um mínimo de 10%.':none?L(`Falta a permilagem de ${none.nome}.`,`${none.nome} has no share yet.`):Math.abs(sum-1000)>.5?L(`A permilagem do prédio soma ${pm(sum)} e tem de somar 1000 ‰.`,`The building's shares add up to ${pm(sum)} and must add up to 1000 ‰.`):!payOk?payErr:null;
   if(bad){$('omsg2').textContent=T(bad);return}
   busy=true;$('osave').disabled=true;
-  const np={...strip(p),orcamento:v,reserva:res},was=ts.map(t=>pay[t.id]?['pagamentos/'+t.id,pay[t.id]]:['pagamentos/'+t.id]);
-  const jobs=ts.map(t=>{const d=structuredClone(pay[t.id]||{dia:8,planos:[],movimentos:[]});const prev=(d.planos||[]).filter(x=>x.desde<desde).sort((a,b)=>a.desde.localeCompare(b.desde)),dia=(prev.at(-1)||d.planos?.[0])?.dia||d.dia||8;d.planos=[...prev,{desde,valor:quotaOf(np,t),dia}];return['pagamentos/'+t.id,d]});
-  try{await pool([['predios/'+p.id,np],...jobs]);$('odlg').close();toast('Quotas atualizadas.',()=>pool([['predios/'+p.id,strip(p)],...was]))}
-  catch(x){$('omsg2').textContent=T('Não foi possível guardar. Verifica a ligação e tenta de novo.')}
+  const np={orcamento:v,reserva:res},was={},mine={};
+  const jobs=ts.map(t=>['pagamentos/'+t.id,cur=>{
+    const d=cur||{dia:8,planos:[],movimentos:[]},prev=(d.planos||[]).filter(x=>x.desde<desde).sort((a,b)=>a.desde.localeCompare(b.desde)),dia=(prev.at(-1)||d.planos?.[0])?.dia||d.dia||8;
+    if(!mine[t.id]||!samePl(d.planos,mine[t.id]))was[t.id]=d.planos||[];
+    d.planos=mine[t.id]=[...prev,{desde,valor:quotaOf(np,t),dia}];return d}]);
+  const back=()=>pool([['predios/'+p.id,cur=>cur&&{...cur,orcamento:p.orcamento??null,reserva:p.reserva??null}],...ts.map(t=>['pagamentos/'+t.id,cur=>{
+    if(!cur||!samePl(cur.planos,mine[t.id]))return;cur.planos=was[t.id];return cur.planos.length||cur.movimentos?.length?cur:null}])]);
+  try{await pool([['predios/'+p.id,cur=>{if(!cur)throw gone();return{...cur,...np}}],...jobs]);$('odlg').close();toast('Quotas atualizadas.',back)}
+  catch(x){$('omsg2').textContent=T(x?.code==='gone'?goneMsg:'Não foi possível guardar. Verifica a ligação e tenta de novo.')}
   busy=false;$('osave').disabled=false;
 });
 // ---- Recibos em PDF. O texto é sempre em português, porque é um documento para o proprietário.
@@ -1094,15 +1120,17 @@ async function deliver(blob,f){
 }
 // O número é atribuído na primeira vez, por prédio e por ano, e fica guardado com o pagamento.
 async function receipt(id){
-  if(busy)return;const t=ten.find(x=>x.id===iid),p=all.find(x=>x.id===t?.predioId);if(!t||!p)return;
+  if(busy)return;const find=k=>{const t=ten.find(x=>x.id===k);return[t,all.find(x=>x.id===t?.predioId)]};let[t,p]=find(iid);if(!t||!p)return;
   busy=true;toast('A preparar o recibo…');
   try{
-    let m=pay[t.id].movimentos.find(x=>x.id===id);
+    const mov=()=>pay[t.id]?.movimentos.find(x=>x.id===id);let m=mov();
+    if(!m.recibo&&db.refresh){await db.refresh();[t,p]=find(t.id);if(!t||!p||!(m=mov()))throw gone()} // outro dispositivo pode já ter emitido este recibo
     if(!m.recibo){
-      const g=ledger(t.id),y=today().slice(0,4),n=of(p.id).flatMap(x=>pay[x.id]?.movimentos||[]).map(x=>x.recibo?.num||'').filter(x=>x.startsWith(y+'/')).reduce((a,x)=>Math.max(a,+x.slice(5)),p.recibos?.[y]||0)+1;
-      await db.doc('predios/'+p.id).set({...strip(p),recibos:{...p.recibos,[y]:n}}); // fica gasto, mesmo que o pagamento seja removido
-      m={...m,recibo:{num:y+'/'+String(n).padStart(4,'0'),data:today(),linhas:covers(g,id).map(([nome,valor])=>({nome,valor})),debt:g.debt,credit:g.credit}};
-      await savePay(t.id,d=>{d.movimentos=d.movimentos.map(x=>x.id===id?m:x)});
+      const g=ledger(t.id),y=today().slice(0,4),used=of(p.id).flatMap(x=>pay[x.id]?.movimentos||[]).map(x=>x.recibo?.num||'').filter(x=>x.startsWith(y+'/')).reduce((a,x)=>Math.max(a,+x.slice(5)),0);let n;
+      await edit('predios/'+p.id,cur=>{if(!cur)throw gone();n=Math.max(used,cur.recibos?.[y]||0)+1;return{...cur,recibos:{...cur.recibos,[y]:n}}}); // fica gasto, mesmo que o pagamento seja removido
+      const rec={num:y+'/'+String(n).padStart(4,'0'),data:today(),linhas:covers(g,id).map(([nome,valor])=>({nome,valor})),debt:g.debt,credit:g.credit};
+      await savePay(t.id,d=>{d.movimentos=d.movimentos.map(x=>x.id===id&&!x.recibo?{...x,recibo:rec}:x)});
+      if(!(m=mov()))throw gone();
     }
     const blob=await receiptPdf(t,p,{...m,recibo:{...m.recibo,linhas:m.recibo.linhas.map(l=>[l.nome,l.valor])}});
     const f=`Recibo-${m.recibo.num.replace('/','-')}-${slug(t.nome)}.pdf`;
@@ -1206,10 +1234,16 @@ function invent(t,i,b,qv){
   if(hasEx){mv.push({id:'x1',tipo:'cobranca',data:ex,valor:6000,desc:'Quota extra: pintura das escadas'});if(h!==7)pays(addM(m,-3)+'-12',6000,'Quota extra')}
   return{ficticio:true,dia,planos:[{desde:start,valor:q}],movimentos:mv};
 }
+// Tira só o que foi inventado (ver invent): pagamentos e quotas acrescentados depois são reais e ficam.
+const uninvent=cur=>{
+  if(!cur?.ficticio)return;const{ficticio,...d}=cur;
+  d.movimentos=cur.movimentos.filter(x=>!/^(f\d+|x1)$/.test(x.id));d.planos=cur.planos.slice(1);
+  return d.movimentos.length||d.planos.length?d:null;
+};
 $('fgo').onclick=async()=>{
   if(busy||!payOk)return;busy=true;const b=$('fgo'),mk=b.dataset.a==='new';b.disabled=true;
-  const jobs=mk?all.flatMap((p,k)=>of(p.id).sort(byF).map((t,i)=>[t,i,k,quotaOf(p,t)])).filter(x=>!pay[x[0].id]).map(x=>['pagamentos/'+x[0].id,invent(...x)]):Object.entries(pay).filter(x=>x[1].ficticio).map(x=>['pagamentos/'+x[0]]);
-  const back=mk?jobs.map(j=>[j[0]]):jobs.map(j=>[j[0],pay[j[0].slice(11)]]);
+  const jobs=mk?all.flatMap((p,k)=>of(p.id).sort(byF).map((t,i)=>[t,i,k,quotaOf(p,t)])).filter(x=>!pay[x[0].id]).map(x=>['pagamentos/'+x[0].id,cur=>cur?undefined:invent(...x)]):Object.entries(pay).filter(x=>x[1].ficticio).map(x=>['pagamentos/'+x[0],uninvent]);
+  const back=jobs.map(([path])=>{const old=pay[path.slice(11)];return[path,mk?uninvent:cur=>cur?{...old,movimentos:[...old.movimentos,...cur.movimentos.filter(x=>!old.movimentos.some(y=>y.id===x.id))]}:old]});
   try{await pool(jobs,n=>b.textContent=n+' / '+jobs.length);toast(mk?'Pagamentos fictícios criados.':'Pagamentos fictícios removidos.',()=>pool(back))}catch(x){toast('Não foi possível concluir. Tenta de novo.')}
   busy=false;b.disabled=false;fictNote();
 };
@@ -1299,12 +1333,14 @@ $('go').onclick=async()=>{
   const ps=[],ts=[],full=d=>Object.fromEntries(Object.entries(d).filter(([,v])=>v!==''&&v!=null));
   for(const s of plan){if(s.error)continue;
     const old=all.find(p=>norm(p.nome)===norm(s.p.nome)),id=old?old.id:crypto.randomUUID(),free=old?of(id):[];
-    ps.push(['predios/'+id,old?{...strip(old),...full(s.p)}:s.p]);
+    ps.push(['predios/'+id,old?cur=>({...(cur||strip(old)),...full(s.p)}):s.p]);
     for(const t of s.ts){
       let i=t.nif?free.findIndex(x=>x.nif===t.nif):-1;if(i<0)i=free.findIndex(x=>norm(x.nome)===norm(t.nome)&&(!x.nif||!t.nif||x.nif===t.nif));
-      const o=i<0?null:free.splice(i,1)[0],fr=o?o.fracoes.map(f=>({...f})):[];
-      for(const f of t.fracoes){const y=fr.find(z=>norm(z.fracao)===norm(f.fracao));if(y)Object.assign(y,full(f));else fr.push(f)}
-      ts.push(['proprietarios/'+(o?o.id:crypto.randomUUID()),{...(o?strip(o):t),...full(t),fracoes:fr,predioId:id}])}
+      const o=i<0?null:free.splice(i,1)[0];
+      ts.push(o?['proprietarios/'+o.id,cur=>{
+        const b=upg(cur||strip(o)),fr=b.fracoes.map(f=>({...f}));
+        for(const f of t.fracoes){const y=fr.find(z=>norm(z.fracao)===norm(f.fracao));if(y)Object.assign(y,full(f));else fr.push(f)}
+        return{...b,...full(t),fracoes:fr,predioId:id}}]:['proprietarios/'+crypto.randomUUID(),{...t,predioId:id}])}
   }
   const n=ps.length+ts.length;
   try{await pool(ps);await pool(ts,d=>$('istat').textContent=L(`A gravar ${ps.length+d} de ${n}…`,`Saving ${ps.length+d} of ${n}…`));
@@ -1726,8 +1762,24 @@ async function cloudDb(){
   const emit=c=>cbs[c]?.({docs:Object.entries(mem[c]).map(([id,d])=>({id,data:()=>d}))});
   await read();
   // ao voltar à página, vai buscar o que mudou noutro dispositivo
-  document.addEventListener('visibilitychange',async()=>{if(document.hidden||busy||Date.now()-at<30000||document.querySelector('dialog[open]'))return;try{await read();C.forEach(emit)}catch(x){}});
-  return{async refresh(){await read();C.forEach(emit)},collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1);return{
+  const again=async()=>{if(document.hidden||busy||Date.now()-at<10000||document.querySelector('dialog[open]'))return;try{await read();C.forEach(emit)}catch(x){}};
+  document.addEventListener('visibilitychange',again);addEventListener('focus',again);
+  const one=(q,c,id)=>q.eq('utilizador',user.id).eq('colecao',c).eq('id',id);
+  return{async refresh(){await read();C.forEach(emit)},
+    // Só grava se o documento ainda for o que foi lido (mesma data em "atualizado"). Se outro dispositivo gravou entretanto, lê e tenta de novo.
+    async edit(path,fn){
+      const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1),here_=d=>{if(d)mem[c][id]=d;else delete mem[c][id];emit(c);return d};
+      for(let k=0;k<8;k++){
+        const{data,error}=await one(T1().select('dados,atualizado'),c,id);if(error)throw bad(error);
+        const old=data[0],d=fn(old&&structuredClone(old.dados));
+        if(d===undefined||!d&&!old)return here_(old?.dados);
+        const q=!old?T1().insert({utilizador:user.id,colecao:c,id,dados:d}):one(d?T1().update({dados:d}):T1().delete(),c,id).eq('atualizado',old.atualizado),w=await q.select('id');
+        if(w.error&&!(w.error.code==='23505'&&!old))throw bad(w.error);
+        if(w.data?.length)return here_(d);
+      }
+      throw bad({code:'conflito',message:'conflito'});
+    },
+    collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1);return{
     async set(d){const{error}=await T1().upsert({utilizador:user.id,colecao:c,id,dados:d},{onConflict:'utilizador,colecao,id'});if(error)throw bad(error);mem[c][id]=d;emit(c)},
     async delete(){const{error}=await T1().delete().eq('utilizador',user.id).eq('colecao',c).eq('id',id);if(error)throw bad(error);delete mem[c][id];emit(c)}}}};
 }

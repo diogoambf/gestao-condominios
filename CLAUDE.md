@@ -13,6 +13,7 @@ Web app for condominium administrators, used by people aged 30 to 70. Static sit
 - `DEMO` set to `true`: fictional data in memory. With login: Supabase, with the access rules in `supabase/esquema.sql`.
 - Money is always an integer, in cents. Dates are `YYYY-MM-DD` text.
 - `ledger()` works out debts, credits and the next payment. The owner page, lists, receipts and payment map depend on it.
+- To change saved data, use `edit(path, fn)` or `savePay()`: they start from the newest version, so nothing saved on another device is lost. Use `db.doc(path).set()` only for new records.
 - After changing the script, run `python3 ferramentas/atualizar-csp.py`. Without it, the public site stops working.
 
 ## How we work
