@@ -69,6 +69,13 @@ test.describe('debts and payments', () => {
     await expectBalance(page, 'Saldo', 'Em dia');
   });
 
+  test('the total paid in 12 months leaves out the same day last year', async ({ page }) => {
+    await pay(page, '10,00', '2025-12-23');
+    await pay(page, '20,00', '2025-12-24');
+    await pay(page, '40,00');
+    await expect(page.locator('#ifacts')).toContainText('Total pago em 12 meses60,00');
+  });
+
   test('wrong amounts and future payments are refused', async ({ page }) => {
     await page.click('#b-pay');
     for (const value of ['0', '-5', 'abc', '1,2,3']) {
