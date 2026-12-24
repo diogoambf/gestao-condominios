@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-guQbZ7cZ8flPNRHWL8VcznP1xMSDDygMffA0vqc8OeM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-cZrA1LXbkaBybMLp+Gz8ysOZzJai/VQItDkwQ5WHkQ0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -69,23 +69,13 @@ nav a[aria-current]{color:var(--act);font-weight:650;border-color:var(--act)}
 nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;flex-wrap:wrap;justify-content:space-around;background:var(--bg);border-top:1px solid var(--edge);padding:0 2px env(safe-area-inset-bottom,0px)}
 nav a{flex-direction:column;justify-content:center;gap:2px;margin:0;padding:6px 2px;min-height:64px;font-size:1rem;letter-spacing:-.02em;border:0;border-top:3px solid transparent}nav svg{width:26px;height:26px}
 main{padding-bottom:9rem!important}#toast{bottom:88px!important}}
-#v-inicio h1{padding-block:44px 28px}
-.home{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
-#resumo{display:grid;gap:26px}#resumo h2{font-size:1.25rem;margin-bottom:6px}
-#resumo .card{padding:22px 24px}#resumo .card[data-s=bad]{background:var(--badbg)}#resumo .card[data-s=bad]>h2,#resumo .card[data-s=bad]>strong{color:var(--bad)}#resumo .card[data-s=ok]{background:var(--okbg)}#resumo .card[data-s=ok]>strong{color:var(--ok);font-size:1.75rem}
-.lnk{display:flex;justify-content:space-between;align-items:center;gap:4px 16px;padding:12px 0;min-height:56px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
-.lnk:hover b{text-decoration:underline}.lnk b{font-weight:600}.lnk>span:last-child{flex:none;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bar{display:block;color:inherit;text-decoration:none;padding:8px 0}.bar span{display:flex;justify-content:space-between;gap:12px}.bar i{display:block;height:10px;margin-top:5px;border-radius:5px;background:var(--bad)}.bar:hover b{text-decoration:underline}.bar b{font-weight:550}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.tiles a{aspect-ratio:1;display:flex;flex-direction:column;padding:22px;border-radius:22px;background:var(--fill);color:inherit;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
-.tiles svg{width:30px;height:30px;margin-bottom:auto;color:var(--act)}
-.tiles b{font-size:1.375rem;font-weight:600;letter-spacing:-.02em;line-height:1.2}
-.tiles small{margin-top:3px;line-height:1.35}
-@media(hover:hover){.tiles a:hover{transform:scale(1.05);background:light-dark(#fff,#26262b);box-shadow:0 14px 36px light-dark(#18181b22,#0009)}}
-.tiles a:focus-visible{transform:scale(1.05)}.tiles a:active{transform:scale(.98)}
-@media(min-width:1200px){.tiles a{aspect-ratio:4/3}}
-@media(max-width:860px){.home{grid-template-columns:minmax(0,1fr)}.tiles a{aspect-ratio:auto;min-height:9.500rem}}
-@media(max-width:480px){.tiles{gap:12px}.tiles a{padding:16px;border-radius:18px}.tiles b{font-size:1.25rem}}
+#v-inicio{max-width:70rem}#home-n{color:var(--soft)}
+#resumo{display:grid;gap:14px}
+.todo{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;padding:20px 26px;border-radius:20px;background:var(--fill)}.todo>div{flex:1 1 20rem}.todo h2{font-size:1.375rem;margin-bottom:2px}
+.todo[data-s=bad]{background:var(--badbg)}.todo[data-s=bad] h2{color:var(--bad)}.todo[data-s=ok]{background:var(--okbg)}.todo[data-s=ok] h2{color:var(--ok)}
+.todo .go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:12px;border:1.5px solid var(--edge);background:var(--bg);color:var(--ink);font-weight:600;text-decoration:none}.todo .go.main{background:var(--act);border-color:transparent;color:var(--bg)}.todo[data-s=bad] .go{background:var(--bad);border-color:transparent;color:var(--bg)}.todo .go:hover{opacity:.85}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr));gap:14px}.cards a{display:grid;gap:2px;padding:18px 22px;border:1.5px solid var(--line);border-radius:16px;color:inherit;text-decoration:none}.cards a:hover{border-color:var(--act)}.cards b{font-weight:600}
+@media(max-width:700px){.todo{padding:18px 20px}.todo .go{width:100%}}
 .head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:44px 28px}
 .head p{color:var(--soft);margin-top:4px}
 main{padding-bottom:100px}
@@ -99,12 +89,11 @@ main{padding-bottom:100px}
 </div></header>
 <p id="nosave" hidden><span>As alterações ainda não ficam guardadas.</span> <a href="#definicoes">Guardar uma cópia</a></p>
 <main class="wrap">
-<div id="v-inicio" hidden><h1>Gestão de Condomínios</h1>
-<div class="home"><div class="tiles">
-<a href="#predios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 21V4h9v17M13 9h7v12M2.5 21h19M7.5 8h2M7.5 12h2M7.5 16h2M16.5 13v0M16.5 17v0"/></svg><b>Prédios</b><small id="home-n"></small></a>
-<a href="#emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7"/></svg><b>Emails</b><small>Avisos aos proprietários</small></a>
+<div id="v-inicio" hidden>
+<div class="head"><div><h1 id="hi">Bom dia</h1><p id="hi-s" role="status"></p></div></div>
+<div id="resumo"></div>
+<section id="hb" hidden><div class="sub"><h2>Os teus prédios</h2><span id="home-n"></span></div><div class="cards" id="h-cards"></div></section>
 </div>
-<div id="resumo"></div></div></div>
 <div id="v-lista" hidden>
 <div class="head"><div><h1>Prédios</h1><p id="sum" aria-live="polite">A carregar os teus prédios…</p></div><div class="hb"><a class="btn" href="#importar">Importar de um Excel</a><button class="main" id="add" disabled>Adicionar prédio</button></div></div>
 <style>
@@ -499,6 +488,19 @@ const EN={
 "Todos os pisos": "All floors",
 "Filtrar por piso": "Filter by floor",
 "Cópia de segurança": "Backup",
+"Bom dia": "Good morning",
+"A carregar os pagamentos…": "Loading the payments…",
+"Os valores em dívida aparecem assim que houver resposta.": "The amounts owed will appear as soon as they arrive.",
+"Boa tarde": "Good afternoon",
+"Boa noite": "Good evening",
+"Os teus prédios": "Your buildings",
+"proprietário em atraso": "owner with overdue payments",
+"proprietários em atraso": "owners with overdue payments",
+"Mandato terminado": "Term ended",
+"Escrever convocatória": "Write the meeting notice",
+"Abrir prédio": "Open building",
+"Não há nada por tratar.": "There is nothing to do.",
+"Adiciona o primeiro prédio, ou traz tudo de um Excel.": "Add your first building, or bring everything from an Excel file.",
 "Marca quem aparece no extrato do banco.": "Tick everyone who appears on the bank statement.",
 "Dia em que o dinheiro entrou": "Day the money arrived",
 "Quem deve": "Who owes",
@@ -549,7 +551,6 @@ const EN={
 "A reposição parou a meio. Escolhe o mesmo ficheiro outra vez para completar.": "The restore stopped halfway. Choose the same file again to finish it.",
 "Repor esta cópia?": "Restore this copy?",
 "Substituir tudo": "Replace everything",
-"Avisos aos proprietários": "Notices to owners",
 "Emails": "Emails",
 "Escreve um aviso e envia-o aos proprietários": "Write a notice and send it to your owners",
 "Para": "To",
@@ -653,14 +654,9 @@ const EN={
 "Em atraso": "Overdue",
 "Pago adiantado": "Paid in advance",
 "Começa por aqui": "Start here",
-"Adiciona o primeiro prédio em Prédios, ou traz tudo de um Excel.": "Add your first building in Buildings, or bring everything from an Excel file.",
 "Total em atraso": "Total overdue",
-"proprietário com pagamentos em atraso": "owner with overdue payments",
-"proprietários com pagamentos em atraso": "owners with overdue payments",
-"Quem deve há mais tempo": "Longest overdue",
 "Está tudo em dia": "Everything is up to date",
 "Não há pagamentos em atraso.": "There are no overdue payments.",
-"A tratar": "To do",
 "Mandato a terminar": "Term ending",
 "Permilagem por acertar": "Shares to correct",
 "Entrar": "Sign in",
@@ -845,15 +841,24 @@ function draw(){
   home();rows();route();mails();
 }
 function home(){
-  const L1=ten.map(t=>({t,p:all.find(p=>p.id===t.predioId),g:ledger(t.id)})).filter(x=>x.p&&x.g?.debt),tot=L1.reduce((a,x)=>a+x.g.debt,0);
-  const by=all.map(p=>({p,v:owed(of(p.id))})).filter(x=>x.v).sort((a,b)=>b.v-a.v),old=[...L1].sort((a,b)=>a.g.late[0].data.localeCompare(b.g.late[0].data)||b.g.debt-a.g.debt).slice(0,5);
+  const L1=ten.map(t=>({p:all.find(p=>p.id===t.predioId),g:ledger(t.id)})).filter(x=>x.p&&x.g),owe=L1.filter(x=>x.g.debt),h=new Date().getHours(),m=today().slice(0,7);
+  const fee=L1.map(x=>x.g.ch.find(c=>c.mes===m)).filter(Boolean),paid=fee.filter(c=>c.pago>=c.valor).length,days=fee.map(c=>c.data).sort();
   const end=all.filter(p=>/^\d{4}-\d\d-\d\d$/.test(p.fim||'')&&gap(p.fim)<=90).sort((a,b)=>a.fim.localeCompare(b.fim)),pm0=all.filter(p=>of(p.id).length&&Math.abs(permil(of(p.id))-1000)>.5);
-  $('resumo').innerHTML=!all.length?`<div class="card"><h2>${T('Começa por aqui')}</h2><p>${T('Adiciona o primeiro prédio em Prédios, ou traz tudo de um Excel.')}</p></div>`:
-   (tot?`<section class="card" data-s="bad"><h2>${warnI}${T('Total em atraso')}</h2><strong>${eur(tot)}</strong><p>${pl(L1.length,'proprietário com pagamentos em atraso','proprietários com pagamentos em atraso')}</p><div style="margin-top:10px">${by.slice(0,6).map(x=>`<a class="bar" href="#p-${esc(x.p.id)}"><span><b>${esc(x.p.nome)}</b>${eur(x.v)}</span><i style="width:${Math.max(3,x.v/by[0].v*100)}%"></i></a>`).join('')}</div></section>
-    <section><h2>${T('Quem deve há mais tempo')}</h2>${old.map(x=>`<a class="lnk" href="#i-${esc(x.t.id)}"><span><b>${esc(x.t.nome)}</b><small>${esc(x.p.nome)}, ${esc(fl(x.t))}</small></span><span class="bad">${eur(x.g.debt)}<small>${L('há ','')}${pl(-gap(x.g.late[0].data),'dia','dias')}${L('',' ago')}</small></span></a>`).join('')}</section>`
-    :`<section class="card" data-s="ok"><strong>${T('Está tudo em dia')}</strong><p>${T('Não há pagamentos em atraso.')}</p></section>`)
-   +(end.length||pm0.length?`<section><h2>${T('A tratar')}</h2>${end.map(p=>`<a class="lnk" href="#p-${esc(p.id)}"><span><b>${T('Mandato a terminar')}</b><small>${esc(p.nome)}</small></span><span>${fdate(p.fim)}<small>${gap(p.fim)<0?T('Terminado'):gap(p.fim)===0?T('Termina hoje'):L(gap(p.fim)===1?'falta ':'faltam ','in ')+pl(gap(p.fim),'dia','dias')}</small></span></a>`).join('')}${pm0.map(p=>`<a class="lnk" href="#p-${esc(p.id)}"><span><b>${T('Permilagem por acertar')}</b><small>${esc(p.nome)}</small></span><span>${pm(permil(of(p.id)))}</span></a>`).join('')}</section>`:'');
+  const card=(k,t,x,b)=>`<section class="todo"${k?` data-s="${k}"`:''}><div><h2>${t}</h2><p>${x}</p></div>${b}</section>`,go=(u,t,main)=>`<a class="go${main?' main':''}" href="#${esc(u)}">${t}</a>`,A=[];
+  if(owe.length)A.push(card('bad',pl(owe.length,'proprietário em atraso','proprietários em atraso'),`${L('Total: ','Total: ')}<b id="h-tot">${eur(owe.reduce((a,x)=>a+x.g.debt,0))}</b>. ${L('O mais antigo é há ','The oldest is from ')}${pl(-gap(owe.map(x=>x.g.late[0].data).sort()[0]),'dia','dias')}${L('',' ago')}.`,go('dividas',L('Ver quem deve','See who owes'))));
+  if(paid<fee.length){const g=gap(days[0]),one=days[0]===days.at(-1);A.push(card('',L('Quotas de ','Fees for ')+mname(m,{month:'long'}),`${L(`${paid} de ${fee.length} já ${fee.length===1?'está paga':'estão pagas'}.`,`${paid} of ${fee.length} already paid.`)}${one?' '+(g<0?L('Venceram a ','They were due on '):g?L('Vencem a ','They are due on '):L('Vencem hoje, ','They are due today, '))+new Date(days[0]+'T12:00').toLocaleDateString(lang==='en'?'en-GB':'pt-PT',{day:'numeric',month:'long'})+'.':''}`,go('pagamentos',T('Registar pagamentos'),1)))}
+  for(const p of end){const g=gap(p.fim);A.push(card('',T(g<0?'Mandato terminado':'Mandato a terminar'),`${esc(p.nome)}, ${L(g<0?'desde ':'a ',g<0?'since ':'on ')}${long(p.fim)}. ${L('Convém marcar a assembleia.','It is time to set the meeting.')}`,`<button class="go" data-conv="${esc(p.id)}">${T('Escrever convocatória')}</button>`))}
+  for(const p of pm0)A.push(card('',T('Permilagem por acertar'),`${esc(p.nome)}: ${L(`soma ${pm(permil(of(p.id)))} e tem de somar 1000.`,`adds up to ${pm(permil(of(p.id)))} and must add up to 1000.`)}`,go('p-'+p.id,T('Abrir prédio'))));
+  $('hi').textContent=T(h<6||h>=20?'Boa noite':h<12?'Bom dia':'Boa tarde');
+  $('hi-s').textContent=!all.length?'':A.length?L(A.length===1?'Há 1 coisa a tratar.':`Há ${A.length} coisas a tratar.`,A.length===1?'There is 1 thing to do.':`There are ${A.length} things to do.`):payOk?T('Não há nada por tratar.'):'';
+  $('resumo').innerHTML=!all.length?card('',T('Começa por aqui'),T('Adiciona o primeiro prédio, ou traz tudo de um Excel.'),go('predios',T('Adicionar prédio'),1)+go('importar',T('Importar de um Excel'))):A.join('')+(payOk?A.length?'':card('ok',T('Está tudo em dia'),T('Não há pagamentos em atraso.'),''):card('',T('A carregar os pagamentos…'),T('Os valores em dívida aparecem assim que houver resposta.'),''));
+  $('hb').hidden=!all.length;
+  $('h-cards').innerHTML=byName().map(p=>{const v=owed(of(p.id));return`<a href="#p-${esc(p.id)}"><b>${esc(p.nome)}</b>${v?`<span class="bad">${eur(v)} ${L('em dívida','owed')}</span>`:payOk?`<span class="good">${T('Em dia')}</span>`:''}</a>`}).join('');
 }
+$('resumo').addEventListener('click',e=>{
+  const id=e.target.closest('[data-conv]')?.dataset.conv;if(!id)return;
+  const x={t:'modelo',id:'assembleia'},b=build(x,lang),was=picked();$('e-para').value=id;off=new Set();listKey='';location.hash='emails';fill(b[0],b[1],lang,{src:x,was});mails();
+});
 function route(){
   const h=location.hash.slice(1),t=h.startsWith('i-')&&ten.find(x=>x.id===h.slice(2)),p=t?all.find(x=>x.id===t.predioId):h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
   const qm=/^(pagamentos|dividas)(?:-(.+))?$/.exec(h);qp=qm&&all.some(x=>x.id===qm[2])?qm[2]:'';
@@ -1785,7 +1790,7 @@ const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informaç
 ["Dados e definições", "Data and settings", [["Como entro na minha conta?", "How do I sign in?", "@LOGIN", "@LOGIN"],
 ["Os meus dados ficam guardados?", "Is my data saved?", "@DEMO", "@DEMO"],
 ["Como faço uma cópia de segurança?", "How do I make a backup?", "Em Definições, carrega em Guardar cópia. Recebes um ficheiro com tudo. Para voltar a esse ponto, escolhe o ficheiro em Repor uma cópia: vês o que vai mudar, confirmas e podes anular logo a seguir. Faz uma cópia por mês e antes de alterações grandes.", "In Settings, press Save copy. You get one file with everything. To go back to that point, choose the file under Restore a copy: you see what will change, confirm, and can undo right after. Make a copy every month and before big changes.", "definicoes", "Ir para Definições", "Go to Settings"],
-["O que mostra a página inicial?", "What does the home page show?", "O total em atraso, por prédio, quem deve há mais tempo e o que há a tratar, como mandatos que terminam nos próximos 90 dias. Carrega em qualquer linha para abrir a página respetiva.", "The total overdue, by building, who has owed the longest, and what needs doing, such as terms ending in the next 90 days. Press any row to open its page."],
+["O que mostra a página inicial?", "What does the home page show?", "O que há a tratar hoje: quem deve, as quotas do mês, mandatos que terminam nos próximos 90 dias e permilagens por acertar. Cada linha tem um botão que leva ao sítio certo. Em baixo estão os teus prédios.", "What needs doing today: who owes, this month's fees, terms ending in the next 90 days and shares that do not add up. Each row has a button that takes you to the right place. Your buildings are below."],
 ["Posso aumentar a letra?", "Can I make the text bigger?", "Sim, com o zoom do browser: Ctrl e + no Windows, ou Cmd e + no Mac. No telemóvel, usa o tamanho da letra das definições. A página adapta-se.", "Yes, with your browser's zoom: Ctrl and + on Windows, or Cmd and + on a Mac. On a phone, use the text size in its settings. The page adapts."],
 ["Posso usar em inglês ou com fundo escuro?", "Can I use it in English or with a dark background?", "Sim, em Definições. A escolha fica guardada no teu browser.", "Yes, in Settings. Your choice is saved in your browser."],
 ["Funciona no telemóvel?", "Does it work on a phone?", "Sim, no browser, com o menu em baixo. No site público também o podes pôr no ecrã inicial: abre o menu do browser e escolhe Adicionar ao ecrã principal. Fica com ícone, como uma aplicação.", "Yes, in the browser, with the menu at the bottom. On the public site you can also put it on your home screen: open the browser menu and choose Add to Home screen. It gets an icon, like an app."],
