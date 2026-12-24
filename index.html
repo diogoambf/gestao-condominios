@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-Gq+S0Xat8s/2w33Sxc5WqV3IY/btTxtmyoiqA5EfoZY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-JsHJZmQ6hGxiiXl52AoDzXQeZg7OY+g552N64z1mmI8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -385,9 +385,10 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 </form></dialog>
 <dialog id="qdlg" aria-labelledby="qdt"><h2 id="qdt">Quota mensal</h2>
 <form id="qf" novalidate>
-<label>Valor por mês (€)<input id="q_valor" inputmode="decimal" maxlength="12" autocomplete="off"></label>
+<label>Valor por mês (€)<input id="q_valor" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="q_zero"></label>
 <label>Dia de vencimento<input id="q_dia" type="number" min="1" max="28"></label>
 <label class="w">A partir de<select id="q_desde"></select></label>
+<small class="w" id="q_zero">Para deixar de cobrar a quota, escreve 0.</small>
 <div class="acts"><p id="qmsg" class="msg warn" role="alert"></p><button type="button" id="qcancel">Cancelar</button><button class="main" id="qsave">Guardar</button></div>
 </form></dialog>
 <dialog id="odlg" aria-labelledby="odt"><h2 id="odt">Orçamento e quotas</h2>
@@ -465,6 +466,9 @@ const EN={
 "Todos os pisos": "All floors",
 "Filtrar por piso": "Filter by floor",
 "Cópia de segurança": "Backup",
+"Para deixar de cobrar a quota, escreve 0.": "To stop charging the fee, enter 0.",
+"Sem quota": "No fee",
+"Confirma a data: o ano não parece certo.": "Check the date: the year does not look right.",
 "A tua sessão terminou. Entra outra vez para veres os teus prédios.": "Your session has ended. Sign in again to see your buildings.",
 "As alterações ainda não ficam guardadas.": "Changes are not saved yet.",
 "Guardar uma cópia": "Save a copy",
@@ -879,8 +883,14 @@ async function removeDocs(groups){
   try{for(const g of groups)await pool(g.map(x=>[x[0]]))}catch(x){await back().catch(()=>{});throw x}
   return back;
 }
+// Os números de recibo de um prédio removido ficam guardados, para não voltarem a sair se ele for reposto de uma cópia.
+const maxRec=(...a)=>{const n={};for(const r of a)for(const y in r||{})n[y]=Math.max(n[y]||0,r[y]);return n};
+async function keepRec(ps){
+  const old=ps.filter(p=>p.recibos);if(!old.length)return;
+  try{await edit('definicoes/recibos',cur=>{const d=cur||{};for(const p of old)d[p.id]=maxRec(d[p.id],p.recibos);return d})}catch(x){if(!DEMO)throw x}
+}
 async function removeAll(ps){
-  await db.refresh?.();ps=ps.map(p=>all.find(x=>x.id===p.id)).filter(Boolean); // para o Anular repor também o que outro dispositivo gravou
+  await db.refresh?.();ps=ps.map(p=>all.find(x=>x.id===p.id)).filter(Boolean);await keepRec(ps); // para o Anular repor também o que outro dispositivo gravou
   const ts=ps.flatMap(p=>of(p.id));
   return removeDocs([ps.map(p=>['predios/'+p.id,strip(p)]),ts.map(t=>['proprietarios/'+t.id,strip(t)]),ts.filter(t=>pay[t.id]).map(t=>['pagamentos/'+t.id,pay[t.id]])]);
 }
@@ -929,6 +939,7 @@ function topen(id,vals){
 }
 $('tf').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
+  if(tediting&&!ten.some(t=>t.id===tediting)){$('tmsg').textContent=T(goneMsg);return}
   const old=tediting&&ten.find(t=>t.id===tediting),d={predioId:old?old.predioId:pid};TF.forEach(k=>d[k]=$('t_'+k).value.trim());d.nif=d.nif.replace(/\s/g,'');
   d.fracoes=tfr.map(f=>({fracao:String(f.fracao).trim(),piso:String(f.piso).trim(),lado:f.lado||'',permilagem:num(f.permilagem)}));
   let bad=!d.nome?['t_nome','Indica o nome do proprietário.']:d.nif&&!nipcOk(d.nif)?['t_nif','Este NIF não é válido. Confirma os 9 dígitos.']:null;
@@ -1002,7 +1013,7 @@ function person(t,p){
   const y=g?g.ch.filter(c=>c.mes&&c.data<=now).slice(-12):[];$('iyear').hidden=!y.length;
   $('year').innerHTML=y.map(c=>{const s=c.pago>=c.valor?'paga':c.pago?'parcial':c.data<now?'em falta':'';return`<li data-s="${{'em falta':'no',parcial:'part'}[s]||''}" title="${esc(cname(c))}: ${eur(c.pago)} / ${eur(c.valor)}">${esc(mname(c.mes,{month:'short'}).replace('.',''))}<span>${s?T(s):L('hoje','today')}</span></li>`}).join('');
   const from=dstr(new Date(new Date().setFullYear(new Date().getFullYear()-1)));
-  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.quota.dia||g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>from).reduce((a,x)=>a+x.valor,0))],['Permilagem',permil([t])&&pm(permil([t]))],['NIF',t.nif],['Telefone',t.telefone],['Email',t.email],['Morada do proprietário',t.morada],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
+  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&(g.quota.valor?eur(g.quota.valor):T('Sem quota'))],['Dia de vencimento',g?.quota&&(g.quota.dia||g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>from).reduce((a,x)=>a+x.valor,0))],['Permilagem',permil([t])&&pm(permil([t]))],['NIF',t.nif],['Telefone',t.telefone],['Email',t.email],['Morada do proprietário',t.morada],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
   $('ifacts').insertAdjacentHTML('beforeend',t.fracoes.length>1?`<div class="w"><dt>${T('Frações')}</dt><dd>${t.fracoes.map(f=>esc([f.fracao,at(f),f.permilagem&&L('permilagem ','share ')+pm(f.permilagem)].filter(Boolean).join(', '))).join('<br>')}</dd></div>`:'');
   const ms=g?[...g.ch.filter(c=>c.data<=now||!c.mes),...g.mv.filter(x=>x.tipo==='pagamento')].sort((a,b)=>b.data.localeCompare(a.data)||(a.tipo==='pagamento'?-1:1)):[],show=allMov?ms:ms.slice(0,10);
   $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${c?'':`<button class="rec" data-r="${esc(x.id)}" aria-label="${L('Descarregar recibo de ','Download receipt for ')}${esc(fdate(x.data))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></svg><span>${T('Recibo')}</span></button>`}${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento de ','Remove transaction from ')}${esc(fdate(x.data))}">${T('Remover')}</button>`:''}</td></tr>`}).join('');
@@ -1036,7 +1047,7 @@ $('b-pay').onclick=()=>mopen('pagamento');$('b-extra').onclick=()=>mopen('cobran
 const payErr='Os pagamentos ainda não carregaram. Tenta de novo daqui a pouco.',saveErr=x=>x?.code==='gone'?goneMsg:payOk?'Não foi possível guardar. Verifica a ligação e tenta de novo.':payErr;
 $('mf').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;const v=cents($('m_valor').value),dt=$('m_data').value,ds=$('m_desc').value.trim(),pays=mtipo==='pagamento';
-  const bad=!v?['Indica um valor maior do que zero, como 35,00.','m_valor']:!dt?['Indica a data.','m_data']:pays&&dt>today()?['A data do pagamento não pode ser no futuro.','m_data']:!pays&&!ds?['Indica a descrição da cobrança.','m_desc']:null;
+  const bad=!v?['Indica um valor maior do que zero, como 35,00.','m_valor']:!dt?['Indica a data.','m_data']:!/^20\d\d-/.test(dt)?['Confirma a data: o ano não parece certo.','m_data']:pays&&dt>today()?['A data do pagamento não pode ser no futuro.','m_data']:!pays&&!ds?['Indica a descrição da cobrança.','m_desc']:null;
   if(bad){$('mmsg').textContent=T(bad[0]);$(bad[1]).focus();return}
   busy=true;$('msave').disabled=true;
   const m={id:mid,tipo:mtipo,data:dt,valor:v,desc:ds,...(pays?{metodo:$('m_metodo').value}:{})},not=d=>{d.movimentos=d.movimentos.filter(x=>x.id!==m.id)};
@@ -1049,12 +1060,16 @@ $('mrows').addEventListener('click',async e=>{const b=e.target.closest('[data-m]
 $('mall').onclick=()=>{allMov=true;route()};$('iedit').onclick=()=>topen(iid);
 $('n-quota').onclick=()=>{
   const g=ledger(iid),m=today().slice(0,7);$('q_valor').value=g?.quota?plain(g.quota.valor):'';$('q_dia').value=g?.quota?.dia||g?.d.dia||8;$('qmsg').textContent='';
-  $('q_desde').innerHTML=Array.from({length:g?.quota?13:25},(_,i)=>addM(m,i-(g?.quota?0:12))).map(x=>`<option value="${x}">${esc(mname(x))}</option>`).join('');$('q_desde').value=g?.quota?addM(m,1):m;$('qdlg').showModal();$('q_valor').select();
+  const first=(g?.d.planos||[]).map(x=>x.desde).sort()[0],ms=[];for(let x=first&&first<addM(m,-12)?first:addM(m,-12);x<=addM(m,12);x=addM(x,1))ms.push(x);
+  $('q_desde').innerHTML=ms.map(x=>`<option value="${x}">${esc(mname(x))}</option>`).join('');$('q_desde').value=g?.quota?addM(m,1):m;$('qdlg').showModal();$('q_valor').select();
 };
 $('qf').addEventListener('submit',async e=>{
-  e.preventDefault();if(busy)return;const v=cents($('q_valor').value),dia=+$('q_dia').value,desde=$('q_desde').value;
-  const bad=!v?['Indica um valor maior do que zero, como 35,00.','q_valor']:!Number.isInteger(dia)||dia<1||dia>28?['O dia de vencimento tem de estar entre 1 e 28.','q_dia']:null;
+  e.preventDefault();if(busy)return;const v=cents($('q_valor').value),dia=+$('q_dia').value,desde=$('q_desde').value,g=ledger(iid);
+  const bad=!v&&!(g?.quota&&/^\s*0+([.,]0{1,2})?\s*€?\s*$/.test($('q_valor').value))?['Indica um valor maior do que zero, como 35,00.','q_valor']:!Number.isInteger(dia)||dia<1||dia>28?['O dia de vencimento tem de estar entre 1 e 28.','q_dia']:null;
   if(bad){$('qmsg').textContent=T(bad[0]);$(bad[1]).focus();return}
+  // mexer em meses já passados muda a dívida, e uma quota nova substitui as que estavam marcadas para depois
+  const later=(g?.d.planos||[]).filter(x=>x.desde>desde),past=g?.quota&&desde<today().slice(0,7),why=[past&&L(`Vais mudar meses que já passaram. A dívida é calculada outra vez desde ${mname(desde)}.`,`You are changing months that have already passed. The debt is worked out again from ${mname(desde)}.`),later.length&&L('Substitui também as quotas marcadas para depois: ','It also replaces the fees set for later: ')+later.map(x=>`${mname(x.desde)}: ${eur(x.valor)}`).join('; ')+'.'].filter(Boolean);
+  if(why.length&&!await ask(L('Mudar a quota?','Change the fee?'),why.join(' '),L('Mudar quota','Change fee'))||busy)return;
   busy=true;$('qsave').disabled=true;
   let was,now_;
   try{const back=await savePay(iid,d=>{was=d.planos;d.planos=now_=[...was.filter(x=>x.desde<desde),{desde,valor:v,dia}]},d=>{if(!samePl(d.planos,now_))throw 0;d.planos=was});$('qdlg').close();toast('Quota guardada.',back)}
@@ -1093,9 +1108,11 @@ $('of').addEventListener('submit',async e=>{
     if(!mine[t.id]||!samePl(d.planos,mine[t.id]))was[t.id]=d.planos||[];
     d.planos=mine[t.id]=[...prev,{desde,valor:quotaOf(np,t),dia}];return d}]);
   const back=()=>pool([['predios/'+p.id,cur=>cur&&{...cur,orcamento:p.orcamento??null,reserva:p.reserva??null}],...ts.map(t=>['pagamentos/'+t.id,cur=>{
-    if(!cur||!samePl(cur.planos,mine[t.id]))return;cur.planos=was[t.id];return cur.planos.length||cur.movimentos?.length?cur:null}])]);
+    if(!cur||!mine[t.id]||!samePl(cur.planos,mine[t.id]))return;cur.planos=was[t.id];return cur.planos.length||cur.movimentos?.length?cur:null}])]);
   try{await pool([['predios/'+p.id,cur=>{if(!cur)throw gone();return{...cur,...np}}],...jobs]);$('odlg').close();toast('Quotas atualizadas.',back)}
-  catch(x){$('omsg2').textContent=T(x?.code==='gone'?goneMsg:'Não foi possível guardar. Verifica a ligação e tenta de novo.')}
+  catch(x){
+    const undone=await back().then(()=>true,()=>false); // todas as quotas mudam, ou nenhuma
+    $('omsg2').textContent=undone?T(x?.code==='gone'?goneMsg:'Não foi possível guardar. Verifica a ligação e tenta de novo.'):L('A ligação falhou a meio: algumas quotas mudaram e outras não. Carrega outra vez em Aplicar quotas.','The connection failed halfway: some fees changed and others did not. Press Apply fees again.')}
   busy=false;$('osave').disabled=false;
 });
 // ---- Recibos em PDF. O texto é sempre em português, porque é um documento para o proprietário.
@@ -1299,6 +1316,8 @@ $('fgo').onclick=async()=>{
 
 // ---- Importar Excel
 // 999999990 é o NIF genérico, usado por muitas pessoas: não serve para identificar ninguém.
+// O mesmo nome noutra localidade ou com outro código postal é outro prédio.
+const sameP=d=>all.find(p=>norm(p.nome)===norm(d.nome)&&['localidade','cp'].every(k=>!p[k]||!d[k]||norm(p[k])===norm(d[k])));
 const noNif=n=>!n||n==='999999990';
 let plan=null,lib=null;
 const loadLib=()=>lib||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/exceljs.min.js';s.onload=ok;s.onerror=()=>{lib=null;no(new Error('lib'))};document.head.append(s)});
@@ -1363,7 +1382,7 @@ async function read(f){
   try{
     const buf=await f.arrayBuffer();if(unzipped(buf)>6e7)throw new Error('big');await loadLib();const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf);
     const seen=new Set();
-    plan=wb.worksheets.filter(w=>!['instrucoes','instructions'].includes(key(w.name))).map(parse).filter(s=>!s.blank).map(s=>{if(s.error)return s;const k=norm(s.p.nome);if(seen.has(k))return{sheet:s.sheet,error:'repete o nome de um prédio de outra aba'};seen.add(k);s.old=all.find(p=>norm(p.nome)===k);return s});
+    plan=wb.worksheets.filter(w=>!['instrucoes','instructions'].includes(key(w.name))).map(parse).filter(s=>!s.blank).map(s=>{if(s.error)return s;const k=norm(s.p.nome);if(seen.has(k))return{sheet:s.sheet,error:'repete o nome de um prédio de outra aba'};seen.add(k);s.old=sameP(s.p),s.twin=!s.old&&all.some(p=>norm(p.nome)===k);return s});
   }catch(x){$('istat').textContent='';reset();return ierr(x.message==='big'?'Este ficheiro tem conteúdo a mais para ser aberto com segurança.':x.message==='lib'?'Não foi possível carregar o leitor de Excel. Recarrega a página.':'Não foi possível ler este ficheiro. Confirma que é um Excel válido e sem palavra-passe.')}
   $('istat').textContent='';
   if(!plan.length){reset();return ierr('O ficheiro ainda não tem prédios preenchidos.')}
@@ -1371,7 +1390,7 @@ async function read(f){
 }
 function showPlan(){
   const ok=plan.filter(s=>!s.error);
-  $('plist').innerHTML=plan.map(s=>s.error?`<li><div><b>${esc(s.sheet)}</b><small class="warn">${L('Aba ignorada: ','Sheet skipped: ')}${esc(T(s.error))}</small></div></li>`:`<li><div><b>${esc(s.p.nome)}</b><small>${esc([s.p.morada,s.p.localidade].filter(Boolean).join(', ')||T('Sem morada'))}</small></div><div>${pl(s.ts.length,'proprietário','proprietários')}<small>${T(s.old?'Já existe, será atualizado':'Novo prédio')}</small>${[[s.warn.none,L('sem fração','without a unit')],[s.warn.side,L('com lado não reconhecido, fica vazio','with an unknown side, left blank')],[s.warn.perm,L('com permilagem inválida, fica vazia','with an invalid share, left blank')],[s.warn.nif,L('com NIF inválido, fica vazio','with an invalid tax number, left blank')],[s.warn.dup,L('com fração repetida, ignorados','with a repeated unit, skipped')]].filter(x=>x[0]).map(x=>`<small class="warn">${x[0]} ${x[1]}</small>`).join('')}</div></li>`).join('');
+  $('plist').innerHTML=plan.map(s=>s.error?`<li><div><b>${esc(s.sheet)}</b><small class="warn">${L('Aba ignorada: ','Sheet skipped: ')}${esc(T(s.error))}</small></div></li>`:`<li><div><b>${esc(s.p.nome)}</b><small>${esc([s.p.morada,s.p.localidade].filter(Boolean).join(', ')||T('Sem morada'))}</small></div><div>${pl(s.ts.length,'proprietário','proprietários')}<small>${T(s.old?'Já existe, será atualizado':'Novo prédio')}${s.twin?L('. Já tens outro com o mesmo nome, noutra morada',". You already have another with the same name, at a different address"):''}</small>${[[s.warn.none,L('sem fração','without a unit')],[s.warn.side,L('com lado não reconhecido, fica vazio','with an unknown side, left blank')],[s.warn.perm,L('com permilagem inválida, fica vazia','with an invalid share, left blank')],[s.warn.nif,L('com NIF inválido, fica vazio','with an invalid tax number, left blank')],[s.warn.dup,L('com fração repetida, ignorados','with a repeated unit, skipped')]].filter(x=>x[0]).map(x=>`<small class="warn">${x[0]} ${x[1]}</small>`).join('')}</div></li>`).join('');
   $('go').hidden=!ok.length;$('go').textContent=`${T('Importar')} ${pl(ok.length,'prédio','prédios')} ${L('e','and')} ${pl(ok.reduce((a,s)=>a+s.ts.length,0),'proprietário','proprietários')}`;
   $('preview').hidden=false;$('drop').hidden=true;
 }
@@ -1382,7 +1401,7 @@ $('go').onclick=async()=>{
   if(!plan||busy)return;busy=true;$('go').disabled=$('icancel').disabled=true;ierr();
   const ps=[],ts=[],full=d=>Object.fromEntries(Object.entries(d).filter(([,v])=>v!==''&&v!=null));
   for(const s of plan){if(s.error)continue;
-    const old=all.find(p=>norm(p.nome)===norm(s.p.nome)),id=old?old.id:crypto.randomUUID(),free=old?of(id):[];
+    const old=sameP(s.p),id=old?old.id:crypto.randomUUID(),free=old?of(id):[];
     ps.push(['predios/'+id,old?cur=>({...(cur||strip(old)),...full(s.p)}):{...s.p,fracoes:s.p.fracoes??(s.ts.reduce((a,t)=>a+t.fracoes.length,0)||null)}]);
     for(const t of s.ts){
       let i=noNif(t.nif)?-1:free.findIndex(x=>x.nif===t.nif);if(i<0)i=free.findIndex(x=>norm(x.nome)===norm(t.nome)&&(noNif(x.nif)||noNif(t.nif)||x.nif===t.nif));
@@ -1691,7 +1710,7 @@ const BKOK={
   predios:d=>okName(d.nome)&&['morada','cp','localidade','nipc','notas','inicio','fim'].every(k=>okTxt(d[k]))&&['fracoes','pisos','elevadores','orcamento'].every(k=>okInt(d[k]))&&okUpTo(d.reserva,100)&&(d.recibos==null||okObj(d.recibos)&&Object.entries(d.recibos).every(([y,n])=>/^\d{4}$/.test(y)&&okVal(n))),
   proprietarios:d=>okName(d.nome)&&okName(d.predioId)&&TF.every(k=>okTxt(d[k]))&&okUpTo(d.permilagem,1000)&&okList(d.fracoes,f=>['fracao','piso','lado'].every(k=>okTxt(f[k]))&&okUpTo(f.permilagem,1000)),
   pagamentos:d=>okDue(d.dia)&&okList(d.planos,x=>/^(19[5-9]|2\d\d)\d-(0[1-9]|1[0-2])$/.test(x.desde)&&okVal(x.valor)&&okDue(x.dia))&&okList(d.movimentos,x=>okName(x.id)&&['pagamento','cobranca'].includes(x.tipo)&&okDay(x.data)&&okVal(x.valor)&&okTxt(x.desc)&&okTxt(x.metodo)&&(x.recibo==null||okRec(x.recibo))),
-  definicoes:d=>['meu','assinatura','teste'].every(k=>okTxt(d[k])),
+  definicoes:(d,id)=>id==='recibos'?Object.values(d).every(r=>okObj(r)&&Object.entries(r).every(([y,n])=>/^\d{4}$/.test(y)&&okVal(n))):['meu','assinatura','teste'].every(k=>okTxt(d[k])),
   emails:d=>['data','assunto','corpo','para'].every(k=>okTxt(d[k]))&&okInt(d.n)
 };
 const bkMsg=(t,bad)=>{$('bk-s').textContent=T(t);$('bk-s').classList.toggle('warn',!!bad)};
@@ -1713,7 +1732,7 @@ async function bkRead(f){
   if(!okObj(b)||b.app!==BK.app)throw'Este ficheiro não é uma cópia de segurança desta aplicação.';
   if(b.versao>BK.versao)throw'Esta cópia foi feita por uma versão mais recente da aplicação. Recarrega a página e tenta de novo.';
   const d=b.dados,must=['predios','proprietarios','pagamentos'];
-  if(b.versao!==1||isNaN(new Date(b.data))||!okObj(d)||!must.every(c=>okObj(d[c]))||!Object.entries(d).every(([c,o])=>Object.hasOwn(BKOK,c)&&okObj(o)&&Object.entries(o).every(([id,x])=>/^[A-Za-z0-9][\w-]{0,199}$/.test(id)&&okObj(x)&&BKOK[c](x))))throw'Este ficheiro está danificado. Não foi alterado nada.';
+  if(b.versao!==1||isNaN(new Date(b.data))||!okObj(d)||!must.every(c=>okObj(d[c]))||!Object.entries(d).every(([c,o])=>Object.hasOwn(BKOK,c)&&okObj(o)&&Object.entries(o).every(([id,x])=>/^[A-Za-z0-9][\w-]{0,199}$/.test(id)&&okObj(x)&&BKOK[c](x,id))))throw'Este ficheiro está danificado. Não foi alterado nada.';
   return b;
 }
 // Troca os dados atuais (was) pelos novos (to). Primeiro grava e só no fim apaga: se parar a meio, nada do ficheiro se perde e pode repetir-se.
@@ -1723,9 +1742,10 @@ async function swap(was,to,tick){
     for(const[id,d]of Object.entries(to[c])){
       let x=d;const old=was[c][id];
       // os números de recibo já usados não voltam a sair, mesmo que a cópia seja mais antiga
-      if(c==='predios'&&old?.recibos){const n={...d.recibos};for(const y in old.recibos)n[y]=Math.max(n[y]||0,old.recibos[y]);x={...d,recibos:n}}
+      const used=c==='predios'&&maxRec(d.recibos,old?.recibos,raw.definicoes?.recibos?.[id]);if(used&&Object.keys(used).length)x={...d,recibos:used};
+      if(c==='definicoes'&&id==='recibos'){x={...old,...d};for(const k in x)x[k]=maxRec(d[k],old?.[k])}
       if(JSON.stringify(x)!==JSON.stringify(old))set.push([c+'/'+id,x])}
-    for(const id in was[c])if(!Object.hasOwn(to[c],id))del.push([c+'/'+id])}
+    for(const id in was[c])if(!Object.hasOwn(to[c],id)&&c+'/'+id!=='definicoes/recibos')del.push([c+'/'+id])}
   const n=set.length+del.length;await pool(set,i=>tick?.(i,n));await pool(del,i=>tick?.(set.length+i,n));
 }
 $('bk-put').onclick=()=>{if(!busy)$('bk-file').click()};
