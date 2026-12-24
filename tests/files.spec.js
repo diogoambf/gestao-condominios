@@ -40,6 +40,7 @@ test('receipts have the right amounts and never repeat a number', async ({ page 
 
   // Even after the payment is removed, its number is not used again.
   await page.locator('#mrows tr', { hasText: 'Pagamento' }).locator('[data-m]').click();
+  await expect(page.locator('#cdx')).toContainText('tem o recibo 2026/0001');
   await page.click('#c-ok');
   await pay(page, '10,00');
   const next = await download(page, () => page.click('#b-rec'));

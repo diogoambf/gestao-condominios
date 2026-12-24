@@ -33,7 +33,7 @@ Cada aba é um prédio: dados do prédio no topo (etiqueta na coluna A, valor na
 
 **Dados de exemplo (ativos).** A aplicação abre sempre com os mesmos prédios, proprietários e pagamentos fictícios. Tudo pode ser editado, mas as alterações perdem-se ao recarregar a página. Só ficam guardados o idioma, o tema, a configuração de emails e o rascunho.
 
-Para guardar dados a sério, muda `const DEMO=true` para `false` em `index.html`. Nesse caso ficam no navegador usado (`localStorage`) ou, no Claude, na base de dados do artefacto. Nenhum dado registado vai para este repositório.
+Para guardar dados a sério, muda `let DEMO=true` para `let DEMO=false` em `index.html`. Nesse caso ficam no navegador usado (`localStorage`) ou, no Claude, na base de dados do artefacto. Nenhum dado registado vai para este repositório.
 
 ## Testes
 

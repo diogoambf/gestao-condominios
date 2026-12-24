@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-rbslMW1bX3PhvnWpkZjG2JFWP84cCorhu1gCebo4Cxw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-OyvgXAd+2Hb4xqKZp5v/aJHGT/+F6eOKiQKglVijo7U='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -66,9 +66,9 @@ nav a[aria-current]{color:var(--act);font-weight:650;border-color:var(--act)}
 #mode{display:flex;align-items:center;gap:8px;min-height:52px;font-size:1rem}
 #mode svg{width:20px;height:20px}#mode i{font-style:normal}#mode .sun,#mode[aria-pressed=true] .moon{display:none}#mode[aria-pressed=true] .sun{display:block}
 @media(max-width:700px){header .wrap{padding-bottom:12px}.brand{font-size:1.25rem}.brand{flex:1}#conta{order:0;min-height:46px;padding:0 14px}.prefs{margin:0;width:100%;gap:6px;justify-content:space-between}.lang button{min-width:36px;padding:0 5px}#mode{padding:0 10px;gap:6px}#mode-t i{display:none}#mode-t{text-transform:capitalize}
-nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;justify-content:space-around;background:var(--bg);border-top:1px solid var(--edge);padding:0 4px env(safe-area-inset-bottom,0px)}
-nav a,nav a:first-child{flex-direction:column;justify-content:center;gap:2px;margin:0;padding:6px 4px;min-height:64px;font-size:min(.95rem,4vw);letter-spacing:-.01em;border:0;border-top:3px solid transparent}nav svg{width:26px;height:26px}
-main{padding-bottom:120px!important}#toast{bottom:88px!important}}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;flex-wrap:wrap;justify-content:space-around;background:var(--bg);border-top:1px solid var(--edge);padding:0 2px env(safe-area-inset-bottom,0px)}
+nav a,nav a:first-child{flex-direction:column;justify-content:center;gap:2px;margin:0;padding:6px 2px;min-height:64px;font-size:1rem;letter-spacing:-.02em;border:0;border-top:3px solid transparent}nav svg{width:26px;height:26px}
+main{padding-bottom:9rem!important}#toast{bottom:88px!important}}
 #v-inicio h1{padding-block:44px 28px}
 .home{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
 #resumo{display:grid;gap:26px}#resumo h2{font-size:1.25rem;margin-bottom:6px}
@@ -766,9 +766,10 @@ const at=(f,short)=>[f.piso,T(short?{Esquerdo:'Esq.',Direito:'Dto.'}[f.lado]||f.
 const quotaOf=(p,t)=>Math.round((p.orcamento||0)*(1+(p.reserva??10)/100)/12*permil([t])/1000);
 const num=v=>{const x=String(v??'').trim().replace(/\s|‰|%/g,'').replace(',','.');return x===''?null:/^\d+(\.\d+)?$/.test(x)?+x:NaN};
 let iid=null,pay={},payOk=false,onlyDebt=false,allMov=false;
-let db=null,all=[],ten=[],loaded=0,view='lista',pid=null,tediting=null,undoFn=null,tm=0,busy=false;
+let db=null,all=[],ten=[],loaded=0,view='lista',pid=null,editing=null,tediting=null,undoFn=null,tm=0,busy=false;
 let raw={}; // cada coleção tal como está guardada: {id: dados}
 const of=id=>ten.filter(t=>t.predioId===id),fdate=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?(lang==='en'?`${+d.slice(8)} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.slice(5,7)-1]} ${d.slice(0,4)}`:d.split('-').reverse().join('/')):'';
+const addr=p=>[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 const pl=(n,a,b)=>n+' '+T(n===1?a:b);
 
 function mandate(d){
@@ -808,7 +809,7 @@ function route(){
 }
 {const w=matchMedia('(min-width:1000px)'),set=()=>$('pinfo').open=w.matches;set();w.addEventListener('change',set)} // em ecrãs pequenos começa fechado, para a lista ficar mais acima
 function detail(p){
-  $('pn').textContent=p.nome;$('pa').textContent=[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  $('pn').textContent=p.nome;$('pa').textContent=addr(p);
   const ob=of(p.id),ow=owed(ob),nd=ob.filter(t=>ledger(t.id)?.debt>0).length;$('b-owed').hidden=!ob.some(t=>ledger(t.id));$('b-owed').className=ow?'':'ok';
   $('b-owed').innerHTML=ow?`${T('Em dívida')}<strong>${eur(ow)}</strong>${pl(nd,'proprietário','proprietários')}`:`<strong>${T('Está tudo em dia')}</strong>`;
   $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Permilagem',of(p.id).length?pm(permil(of(p.id))):''],['Orçamento anual',p.orcamento&&eur(p.orcamento)],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${T(f[0])}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
@@ -833,7 +834,7 @@ function rows(){
   const q=norm($('q').value.trim()),l=$('loc').value,o=$('ord').value;
   const r=all.filter(p=>(!l||p.localidade===l)&&norm([p.nome,p.morada,p.cp,p.localidade,p.nipc].join(' ')).includes(q))
    .sort((a,b)=>(o==='fracoes'?b.fracoes-a.fracoes:o==='fim'?(a.fim||'9').localeCompare(b.fim||'9'):0)||String(a.nome).localeCompare(b.nome,'pt'));
-  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc([p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${p.exemplo?` (${T('exemplo')})`:''}</small></td><td class="n" data-u="${T(p.fracoes===1?'fração':'frações')}">${esc(p.fracoes)}</td><td class="n" data-u="${T(of(p.id).length===1?'proprietário':'proprietários')}">${of(p.id).length}</td><td>${mandate(p.fim)}</td></tr>`).join('');
+  $('rows').innerHTML=r.map(p=>`<tr data-id="${esc(p.id)}"><td><button class="name">${esc(p.nome)}</button><small>${esc(addr(p))}${p.exemplo?` (${T('exemplo')})`:''}</small></td><td class="n" data-u="${T(p.fracoes===1?'fração':'frações')}">${esc(p.fracoes)}</td><td class="n" data-u="${T(of(p.id).length===1?'proprietário':'proprietários')}">${of(p.id).length}</td><td>${mandate(p.fim)}</td></tr>`).join('');
   $('none').hidden=!!r.length;
 }
 // O que estava no formulário ao abrir: só se gravam os campos que a pessoa mudou. newId fica igual se carregar duas vezes em Guardar.
@@ -1037,7 +1038,7 @@ $('mf').addEventListener('submit',async e=>{
   busy=false;$('msave').disabled=false;
 });
 $('mrows').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b||busy)return;const mv=pay[iid]?.movimentos.find(m=>m.id===b.dataset.m);if(!mv)return;
-  if(!await ask(mv.tipo==='pagamento'?L('Remover este pagamento?','Remove this payment?'):L('Remover esta cobrança?','Remove this charge?'),`${eur(mv.valor)}, ${long(mv.data)}. ${L('O saldo é calculado de novo.','The balance is worked out again.')}`,T('Remover'))||busy)return;busy=true;let was=mv;try{toast('Movimento removido.',await savePay(iid,d=>{was=d.movimentos.find(m=>m.id===mv.id)||was;d.movimentos=d.movimentos.filter(m=>m.id!==mv.id)},d=>{if(!d.movimentos.some(m=>m.id===mv.id))d.movimentos.push(was)}))}catch(x){toast('Não foi possível remover. Tenta de novo.')}busy=false});
+  if(!await ask(mv.tipo==='pagamento'?L('Remover este pagamento?','Remove this payment?'):L('Remover esta cobrança?','Remove this charge?'),`${eur(mv.valor)}, ${long(mv.data)}. ${L('O saldo é calculado de novo.','The balance is worked out again.')}`+(mv.recibo?L(` Este pagamento tem o recibo ${mv.recibo.num}, que o proprietário já pode ter.`,` This payment has receipt ${mv.recibo.num}, which the owner may already have.`):''),T('Remover'))||busy)return;busy=true;let was=mv;try{toast('Movimento removido.',await savePay(iid,d=>{was=d.movimentos.find(m=>m.id===mv.id)||was;d.movimentos=d.movimentos.filter(m=>m.id!==mv.id)},d=>{if(!d.movimentos.some(m=>m.id===mv.id))d.movimentos.push(was)}))}catch(x){toast('Não foi possível remover. Tenta de novo.')}busy=false});
 $('mall').onclick=()=>{allMov=true;route()};$('iedit').onclick=()=>topen(iid);
 $('n-quota').onclick=()=>{
   const g=ledger(iid),m=today().slice(0,7);$('q_valor').value=g?.quota?plain(g.quota.valor):'';$('q_dia').value=g?.quota?.dia||g?.d.dia||8;$('qmsg').textContent='';
@@ -1122,7 +1123,7 @@ async function receiptPdf(t,p,m){
   doc.setTitle(`Recibo ${rec.num}`);doc.setLanguage('pt-PT');
   pg.drawRectangle({x:0,y:833,width:595.28,height:9,color:blue});
   let y=para(p.nome,X,776,300,17,B);y=para('Administração do condomínio',X,y+2,300,10,F,soft);
-  y=para([p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '),X,y,300,10,F,soft);if(p.nipc)y=para('NIPC '+p.nipc,X,y,300,10,F,soft);
+  y=para(addr(p),X,y,300,10,F,soft);if(p.nipc)y=para('NIPC '+p.nipc,X,y,300,10,F,soft);
   rt('Recibo',R,772,26,B);rt('N.º '+rec.num,R,752,11,B,blue);rt('Emitido em '+dPt(rec.data),R,736,10,F,soft);
   y=Math.min(y,730)-14;rule(y);
   y-=88;pg.drawRectangle({x:X,y,width:W,height:70,color:fill});tx('Valor recebido',X+18,y+46,10,F,soft);tx(ePt(m.valor),X+18,y+18,24,B);
@@ -1217,7 +1218,7 @@ async function mapPdf(p,y){
   const page=first=>{
     pg=doc.addPage([W,H]);pages.push(pg);pg.drawRectangle({x:0,y:H-7,width:W,height:7,color:hx('#1b46c4')});yy=H-36;
     tx(`${T('Mapa de pagamentos')} ${y}`,X,yy,first?18:12,B);yy-=first?18:14;tx(fit(p.nome,R-X,first?12:10,B),X,yy,first?12:10,B);
-    if(first){yy-=15;tx(fit([[p.morada,[p.cp,p.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '),L('Situação em ','As of ')+long(today())].filter(Boolean).join('. '),R-X,9.5,F),X,yy,9.5,F,soft);
+    if(first){yy-=15;tx(fit([addr(p),L('Situação em ','As of ')+long(today())].filter(Boolean).join('. '),R-X,9.5,F),X,yy,9.5,F,soft);
       yy-=17;tx(d.debt?L(`Total em atraso hoje: ${eur(d.debt)}, de ${pl(d.late,'proprietário','proprietários')}.`,`Total overdue today: ${eur(d.debt)}, from ${pl(d.late,'proprietário','proprietários')}.`):T('Não há pagamentos em atraso.'),X,yy,10.5,B,d.debt?hx('#9c1212'):hx('#0b5536'))}
     yy-=16;pg.drawRectangle({x:X,y:yy-22,width:R-X,height:28,color:hx('#1b46c4')});const wh=rgb(1,1,1);
     [...HD(),...MS(),L('Outras em atraso','Other overdue'),TL()[1]].forEach((h,i)=>{if(i>2&&i<15||i<2)return cell(h,i,yy-11,9,B,wh,i<2?'l':'c');const a=h.split(' '),k=Math.ceil(a.length/2);cell(a.slice(0,k).join(' '),i,yy-5.5,8.5,B,wh,'c');cell(a.slice(k).join(' '),i,yy-16,8.5,B,wh,'c')});yy-=22;
