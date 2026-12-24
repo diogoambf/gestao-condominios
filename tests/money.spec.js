@@ -153,6 +153,19 @@ test('the yearly budget is split by each owner’s share', async ({ page }) => {
   await expect(page.locator('#o_lista tr', { hasText: 'Diana Valente Duarte' })).toContainText('→ 31,70 €');
 });
 
+test('a reserve fund below the legal minimum has to be confirmed', async ({ page }) => {
+  await open(page, 'p-demo-1');
+  await page.click('#obtn');
+  await page.fill('#o_res', '0');
+  await page.click('#osave');
+  await expect(page.locator('#cdlg')).toContainText('mínimo de 10%');
+  await page.click('#c-no');
+  await expect(page.locator('#odlg')).toBeVisible();
+  await page.click('#osave');
+  await page.click('#c-ok');
+  await expect(page.locator('#tt')).toHaveText('Quotas atualizadas.');
+});
+
 for (const today of ['2027-01-01', '2027-01-31', '2028-02-29', '2027-12-31']) {
   test.describe('on ' + today, () => {
     test.use({ today });

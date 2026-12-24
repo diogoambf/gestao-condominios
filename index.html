@@ -19,7 +19,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
 h1,h2{line-height:1.15;margin:0;font-weight:600;letter-spacing:-.02em}
-h1{font-size:2.25rem}h2{font-size:1.5rem}p{margin:0}
+h1{font-size:2.25rem}h1:focus{outline:none}h2{font-size:1.5rem}p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--fill);cursor:pointer;font-weight:550;transition:opacity .15s}
 button:hover{opacity:.8}
@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-WG0iqJUxVMUj3cnPQ+dEt/Ja17UXGFDS0ptl3qzMZPI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-clMkBCiRk0Rlbx7CBgEyL+/sl1QkNhY9Vi57ReNXQN4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -465,6 +465,7 @@ const EN={
 "Todos os pisos": "All floors",
 "Filtrar por piso": "Filter by floor",
 "Cópia de segurança": "Backup",
+"A tua sessão terminou. Entra outra vez para veres os teus prédios.": "Your session has ended. Sign in again to see your buildings.",
 "As alterações ainda não ficam guardadas.": "Changes are not saved yet.",
 "Guardar uma cópia": "Save a copy",
 "Isto foi removido noutro dispositivo, por isso não foi guardado.": "This was removed on another device, so it was not saved.",
@@ -953,7 +954,8 @@ $('tdlg').addEventListener('close',()=>{tediting=null;$('tf').reset()});
 $('trows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)location.hash='i-'+b.dataset.id});
 $('tdebt').onclick=()=>{onlyDebt=!onlyDebt;trows()};
 $('edit').onclick=()=>open(pid);
-addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('tq').value=$('tfloor').value='';onlyDebt=allMov=false;route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('tq').value=$('tfloor').value='';onlyDebt=allMov=false;route();scrollTo(0,0);
+  const h=[...$('v-'+view).querySelectorAll('h1')].find(x=>x.checkVisibility());if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}); // para o leitor de ecrã dizer onde se está
 
 // ---- Pagamentos. Um documento por proprietário: planos (quota mensal, dia de vencimento e desde quando) e movimentos.
 // As quotas não se guardam: calculam-se do plano até hoje. Valores em cêntimos.
@@ -992,7 +994,7 @@ function person(t,p){
   const st=!g?'':g.debt?'bad':'ok';$('bal').dataset.s=st;
   $('b-t').innerHTML=(g?.debt?warnI:'')+T(!g?'Saldo':g.debt?'Em dívida':g.credit?'Crédito a favor':'Saldo');
   $('b-v').textContent=!g?'—':g.debt?'−'+eur(g.debt):g.credit?'+'+eur(g.credit):T('Em dia');
-  $('b-d').textContent=!g?T('Sem quota definida'):g.debt?pl(g.late.length,'pagamento em atraso','pagamentos em atraso')+L(', o mais antigo há ',', the oldest by ')+pl(-gap(g.late[0].data),'dia','dias'):g.credit?L('Pago adiantado, desconta nas próximas quotas','Paid in advance, goes towards the next fees'):L('Não há nada em atraso','Nothing is overdue');
+  $('b-d').textContent=!g?T('Sem quota definida'):g.debt?pl(g.late.length,'pagamento em atraso','pagamentos em atraso')+L(', o mais antigo há ',', the oldest ')+pl(-gap(g.late[0].data),'dia','dias')+L('',' ago'):g.credit?L('Pago adiantado, desconta nas próximas quotas','Paid in advance, goes towards the next fees'):L('Não há nada em atraso','Nothing is overdue');
   $('b-mail').hidden=!g?.debt;$('b-rec').hidden=!g?.mv.some(x=>x.tipo==='pagamento');
   const n=g?.next;$('n-v').textContent=n?long(n.data):T(g?'Sem pagamentos previstos':'Sem quota definida');
   if(n){const k=gap(n.data);$('n-d').textContent=`${eur(n.valor-n.pago)}, ${cname(n)}. ${k?L(k===1?'Falta ':'Faltam ','Due in ')+pl(k,'dia','dias'):L('Vence hoje','Due today')}.`}else $('n-d').textContent='';
@@ -1083,6 +1085,7 @@ $('of').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;const p=all.find(x=>x.id===pid),{v,res}=oread(),desde=$('o_desde').value,ts=of(pid),sum=permil(ts);if(!p)return;
   const none=ts.find(t=>!permil([t])),bad=!v?'Indica o orçamento anual do prédio.':res===null||Number.isNaN(res)||res>100?'O fundo de reserva tem de estar entre 0 e 100%. A lei prevê um mínimo de 10%.':none?L(`Falta a permilagem de ${none.nome}.`,`${none.nome} has no share yet.`):Math.abs(sum-1000)>.5?L(`A permilagem do prédio soma ${pm(sum)} e tem de somar 1000.`,`The building's shares add up to ${pm(sum)} and must add up to 1000.`):!payOk?payErr:null;
   if(bad){$('omsg2').textContent=T(bad);return}
+  if((res||0)<10&&!await ask(L('Fundo de reserva abaixo de 10%','Reserve fund below 10%'),L('A lei prevê um mínimo de 10%. Queres aplicar mesmo assim?','The law sets a minimum of 10%. Do you want to apply it anyway?'),L('Aplicar mesmo assim','Apply anyway'),false)||busy)return;
   busy=true;$('osave').disabled=true;
   const np={orcamento:v,reserva:res},was={},mine={};
   const jobs=ts.map(t=>['pagamentos/'+t.id,cur=>{
@@ -1128,7 +1131,7 @@ async function receiptPdf(t,p,m){
   await loadPdf();t=m.recibo.quem||t;p={...p,...m.recibo.predio}; // como eram no dia do recibo; os mais antigos não têm esta cópia
   const{PDFDocument,StandardFonts,rgb}=window.PDFLib,doc=await PDFDocument.create(),pg=doc.addPage([595.28,841.89]),F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold);
   const ink=rgb(.09,.09,.11),soft=rgb(.4,.4,.44),line=rgb(.87,.87,.89),blue=rgb(.14,.34,.9),fill=rgb(.955,.96,.975),X=56,R=539.28,W=R-X,ok=new Set(F.getCharacterSet());
-  const cl=x=>[...String(x??'').replace(/[\s\u202f]+/g,' ')].map(k=>ok.has(k.codePointAt(0))?k:(k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').split('').every(z=>ok.has(z.codePointAt(0)))?k.normalize('NFD').replace(/[\u0300-\u036f]/g,''):'?')).join('');
+  const cl=pdfSafe(ok);
   const tx=(v,x,y,z=10.5,f=F,c=ink)=>pg.drawText(cl(v),{x,y,size:z,font:f,color:c}),rt=(v,x,y,z=10.5,f=F,c=ink)=>tx(v,x-f.widthOfTextAtSize(cl(v),z),y,z,f,c);
   const wrap=(v,w,z,f=F)=>{const o=[];let l='';for(const k of cl(v).split(' ')){const n=l?l+' '+k:k;if(l&&f.widthOfTextAtSize(n,z)>w){o.push(l);l=k}else l=n}if(l)o.push(l);return o};
   const para=(v,x,y,w,z=10.5,f=F,c=ink)=>{for(const l of wrap(v,w,z,f)){tx(l,x,y,z,f,c);y-=z*1.4}return y};
@@ -1154,6 +1157,9 @@ async function receiptPdf(t,p,m){
   tx(`Recibo de pagamento ao condomínio ${p.nome}.`,X,48,8.5,F,soft);
   return new Blob([await doc.save()],{type:'application/pdf'});
 }
+// As letras que o tipo de letra do PDF não tem perdem o acento, em vez de saírem como "?".
+const pdfSafe=ok=>x=>[...String(x??'').replace(/[\s\u202f]+/g,' ')].map(k=>{
+  if(ok.has(k.codePointAt(0)))return k;const b=k.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return[...b].every(z=>ok.has(z.codePointAt(0)))?b:'?'}).join('');
 const slug=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').slice(0,80).replace(/^-|-$/g,'');
 // Entrega um ficheiro. Devolve false se a pessoa recusar.
 async function deliver(blob,f){
@@ -1225,7 +1231,7 @@ async function mapPdf(p,y){
   await loadPdf();const{PDFDocument,StandardFonts,rgb}=window.PDFLib,d=mapData(p,y),doc=await PDFDocument.create(),F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold),M=MT(),W=841.89,H=595.28,X=30;
   const hx=h=>rgb(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)),ink=hx('#18181b'),soft=hx('#45454d'),ln=hx('#dcdce1'),ok=new Set(F.getCharacterSet());
   const C={paga:['#dff2e7','#0b5536'],parte:['#ffe9d3','#7d3200'],falta:['#fbdad8','#9c1212'],vence:['#f1f1f4','#45454d'],nada:[null,'#82828d']};
-  const cl=x=>[...String(x??'').replace(/[\s\u202f]+/g,' ')].map(k=>ok.has(k.codePointAt(0))?k:'?').join(''),wd=(v,z,f)=>f.widthOfTextAtSize(cl(v),z),fit=(v,w,z,f)=>{let t=cl(v);if(wd(t,z,f)<=w)return t;while(t&&wd(t+'...',z,f)>w)t=t.slice(0,-1);return t+'...'};
+  const cl=pdfSafe(ok),wd=(v,z,f)=>f.widthOfTextAtSize(cl(v),z),fit=(v,w,z,f)=>{let t=cl(v);if(wd(t,z,f)<=w)return t;while(t&&wd(t+'...',z,f)>w)t=t.slice(0,-1);return t+'...'};
   const cw=[48,142,50,...Array(12).fill(36),56,54],xs=cw.reduce((a,w)=>[...a,a.at(-1)+w],[X]),R=xs.at(-1);let pg,yy;const pages=[];
   const tx=(v,x,y0,z=9,f=F,c=ink)=>pg.drawText(cl(v),{x,y:y0,size:z,font:f,color:c}),cell=(v,i,y0,z,f,c,al)=>{const t=fit(v,cw[i]-6,z,f),w=wd(t,z,f);tx(t,al==='l'?xs[i]+3:al==='r'?xs[i+1]-3-w:xs[i]+(cw[i]-w)/2,y0,z,f,c)};
   const page=first=>{
@@ -1764,11 +1770,13 @@ if(hot?.ready)hot.ready(start);else start(hot?.data);
 let user=null,sb=null,lmsg=null;
 const cloudOn=()=>!window.claude&&!!(CLOUD.url&&CLOUD.key),here=()=>location.origin+location.pathname;
 let sbLib=null;
+// O rascunho pode ter nomes e dívidas: sai com a sessão.
+const forget=()=>{load({});try{localStorage.removeItem(DK)}catch(e){}};
 async function client(){
   if(sb)return sb;
   await(sbLib||=new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/supabase.js';x.onload=ok;x.onerror=()=>{sbLib=null;no(new Error('lib'))};document.head.append(x)}));
   sb=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{flowType:'pkce',persistSession:true,detectSessionInUrl:true}});
-  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&user){user=null;setTimeout(()=>location.reload(),0)}});
+  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&user){user=null;forget();setTimeout(()=>location.reload(),0)}});
   return sb;
 }
 // Verifica se há sessão. Devolve true se a pessoa entrou e tem acesso.
@@ -1777,8 +1785,11 @@ async function session(){
   try{saved=Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){}
   if(!back&&!saved)return false; // quem só vê a demonstração não descarrega a biblioteca
   const failed=/[?&]error(_description)?=/.test(location.search+'&'+location.hash.slice(1)),c=await client(),{data,error}=await c.auth.getSession();
-  if(back)history.replaceState(null,'',location.pathname+(data?.session?'#inicio':'#entrar'));
-  if(!data?.session){if(back||error)lmsg=['O login foi cancelado ou o link já não é válido. Tenta de novo.'];return false}
+  if(!data?.session&&!back&&(!error?.status||error.status>=500)&&error)throw error; // sem ligação não se sabe se a sessão acabou
+  if(back||!data?.session)history.replaceState(null,'',location.pathname+(data?.session?'#inicio':'#entrar'));
+  if(!data?.session){
+    if(saved&&!back){forget();lmsg=['A tua sessão terminou. Entra outra vez para veres os teus prédios.']}else lmsg=['O login foi cancelado ou o link já não é válido. Tenta de novo.'];
+    return false}
   user=data.session.user;const a=await c.rpc('tenho_acesso');
   if(a.error)throw a.error;
   if(a.data!==true){lmsg=[L(`A conta ${user.email} ainda não tem acesso. Pede ao administrador do site para a autorizar.`,`The account ${user.email} does not have access yet. Ask the site's administrator to authorise it.`)];user=null;await c.auth.signOut({scope:'local'});history.replaceState(null,'',location.pathname+'#entrar');return false}
