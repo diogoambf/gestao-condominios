@@ -5,7 +5,7 @@ Aplicação web para gerir os prédios a cargo de um administrador de condomíni
 ## O que já faz
 
 - Página inicial com resumo de dívidas e mandatos e quadrados que levam a cada menu, ao clicar em **Gestão de Condomínios**
-- Português e inglês, modo escuro e três tamanhos de letra; a escolha fica guardada no navegador
+- Português e inglês, modo escuro; a escolha fica guardada no navegador
 - Pode ser instalada no telemóvel ou computador, com ícone próprio
 - Menu **Prédios** com a lista de todos os prédios a cargo
 - Adicionar, editar e remover prédios (com opção de anular)
@@ -31,7 +31,7 @@ Cada aba é um prédio: dados do prédio no topo (etiqueta na coluna A, valor na
 
 ## Dados
 
-**Modo de demonstração (ativo).** A aplicação abre sempre com os mesmos prédios, proprietários e pagamentos fictícios. Tudo pode ser editado, mas as alterações perdem-se ao recarregar a página. Só ficam guardados o idioma, o tema, a configuração de emails e o rascunho.
+**Dados de exemplo (ativos).** A aplicação abre sempre com os mesmos prédios, proprietários e pagamentos fictícios. Tudo pode ser editado, mas as alterações perdem-se ao recarregar a página. Só ficam guardados o idioma, o tema, a configuração de emails e o rascunho.
 
 Para guardar dados a sério, muda `const DEMO=true` para `false` em `index.html`. Nesse caso ficam no navegador usado (`localStorage`) ou, no Claude, na base de dados do artefacto. Nenhum dado registado vai para este repositório.
 
@@ -52,7 +52,7 @@ Para guardar dados a sério, muda `const DEMO=true` para `false` em `index.html`
 - Todo o texto vindo de formulários, ficheiros ou dados guardados é tratado como texto, nunca como código.
 - No site público há uma política de conteúdos (CSP) que só deixa correr o script publicado. **Depois de alterar o script em `index.html`, corre `python3 ferramentas/atualizar-csp.py`**, ou a página deixa de funcionar.
 - Os ficheiros Excel são lidos no navegador e não são enviados para lado nenhum.
-- Com login, cada pessoa só lê e altera os seus dados, e só entram os emails autorizados (`supabase/esquema.sql`). Sem login ativo, só há dados de demonstração.
+- Com login, cada pessoa só lê e altera os seus dados, e só entram os emails autorizados (`supabase/esquema.sql`). Sem login ativo, só há dados de exemplo.
 - Os sites em `diogoambf.github.io` partilham o mesmo armazenamento do navegador.
 
 ## Login (Supabase)
