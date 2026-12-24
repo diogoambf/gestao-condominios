@@ -55,6 +55,7 @@ test('a reminder never asks for money that has already been paid', async ({ page
   expect(mail.get('body')).not.toContain('150,00');
 
   // Text changed by hand is never overwritten, only stopped.
+  await page.click('#e-txt summary');
   await page.fill('#e-assunto', 'Olá Ana');
   await back('10,00');
   await expectBalance(page, 'Em dívida', '60,00 €');
@@ -87,6 +88,7 @@ test('after a reminder, the next notice goes to everyone again', async ({ page }
   await expect(page.locator('#e-corpo')).toHaveValue(/150,00/);
   await expect(page.locator('#e-info')).toContainText('1 destinatário');
   // Erasing the text also ends the reminder.
+  await page.click('#e-txt summary');
   await page.fill('#e-assunto', '');
   await page.fill('#e-corpo', '');
   await expect(page.locator('#e-info')).toContainText('2 destinatários');
