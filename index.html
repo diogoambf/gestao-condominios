@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-pe80RoomZbSDBVu9C0wRpa9Bhjq4EE9qH8Fr9E2Amgo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-2mds7lhSnOI5Yd6W/Q2ihwSoL9NFQC6VkE9LrLGTo8s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -49,6 +49,7 @@ try{const m=localStorage.getItem('condominios.modo');if(m==='dark'||m==='light')
 header{border-bottom:1px solid var(--line)}
 .wrap{max-width:1440px;margin:auto;padding-inline:clamp(16px,4vw,32px)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-top:12px}
+#nosave{background:var(--warnbg);color:var(--warn);font-size:1rem;text-align:center;padding:8px 16px}#nosave a{color:inherit;font-weight:600}
 .brand{display:flex;align-items:center;gap:12px;min-height:48px;color:inherit;text-decoration:none;font-size:1.375rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
 .brand svg{flex:none;width:42px;height:42px;padding:9px;border-radius:12px;background:var(--act);color:var(--bg)}
 #conta{order:2;display:inline-flex;align-items:center;min-height:52px;padding:0 20px;border-radius:12px;background:var(--act);color:var(--bg);font-weight:600;text-decoration:none}#conta:hover{opacity:.88}.prefs{order:1}
@@ -97,6 +98,7 @@ main{padding-bottom:100px}
 <div class="prefs"><div class="lang" role="group" aria-label="Idioma"><button id="l-pt" lang="pt" aria-label="Português">PT</button><button id="l-en" lang="en" aria-label="English">EN</button></div>
 <button id="mode" aria-pressed="false"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.8A7.2 7.2 0 0 1 8.2 3 7.2 7.2 0 1 0 17 11.8Z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></svg><span id="mode-t"><i>Modo </i>escuro</span></button></div>
 </div></header>
+<p id="nosave" hidden><span>As alterações ainda não ficam guardadas.</span> <a href="#documentos">Guardar uma cópia</a></p>
 <main class="wrap">
 <div id="v-inicio" hidden><h1>Gestão de Condomínios</h1>
 <div class="home"><div class="tiles">
@@ -463,6 +465,8 @@ const EN={
 "Todos os pisos": "All floors",
 "Filtrar por piso": "Filter by floor",
 "Cópia de segurança": "Backup",
+"As alterações ainda não ficam guardadas.": "Changes are not saved yet.",
+"Guardar uma cópia": "Save a copy",
 "Isto foi removido noutro dispositivo, por isso não foi guardado.": "This was removed on another device, so it was not saved.",
 "Guardar uma cópia de tudo": "Save a copy of everything",
 "Um ficheiro com os prédios, proprietários e pagamentos. Guarda-o num sítio seguro, porque tem dados pessoais.": "One file with the buildings, owners and payments. Keep it somewhere safe, because it has personal data.",
@@ -1891,7 +1895,7 @@ function localDb(){
   return{collection:c=>({onSnapshot(f){cbs[c]=f;emit(c)}}),doc(path){const[c,id]=path.split('/');return{
     async set(d){put(c,{...read(c),[id]:d})},async delete(){const o=read(c);delete o[id];put(c,o)}}}};
 }
-help();if(!window.claude){const m=document.createElement('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}const modeUI=()=>{$('e-tl').hidden=!DEMO;account();help()};modeUI();
+help();if(!window.claude){const m=document.createElement('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}const modeUI=()=>{$('nosave').hidden=!DEMO;$('e-tl').hidden=!DEMO;account();help()};modeUI();
 if(lang==='en')setLang('en');else $('l-pt').setAttribute('aria-pressed',true);
 route();
 (async()=>{

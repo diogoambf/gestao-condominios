@@ -34,6 +34,7 @@ test('payments recorded on two devices are both kept', async () => {
   await pay(computer, '30,00');
   expect(amounts('t1')).toEqual([3000, 5000]);
   await expectBalance(computer, 'Em dívida', '−70,00 €');
+  await expect(computer.locator('#nosave')).toBeHidden(); // signed in, so changes are saved
 });
 
 test('two payments saved at the same instant are both kept', async () => {

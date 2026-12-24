@@ -18,6 +18,17 @@ test('for now, changes disappear on reload', async ({ page }) => {
   await expect(page.locator('#b-v')).toHaveText(before);
 });
 
+test('while changes are not saved, every page says so', async ({ page }) => {
+  await open(page);
+  for (const hash of PAGES) {
+    await page.goto('/#' + hash);
+    await expect(page.locator('#nosave')).toBeVisible();
+  }
+  await expect(page.locator('#nosave')).toHaveText('As alterações ainda não ficam guardadas. Guardar uma cópia');
+  await page.click('#nosave a');
+  await expect(page.locator('#bk-get')).toBeVisible();
+});
+
 test('the menus change to English', async ({ page }) => {
   await open(page);
   await page.click('#l-en');
