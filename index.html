@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-cZrA1LXbkaBybMLp+Gz8ysOZzJai/VQItDkwQ5WHkQ0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-OXqolQWN6MsEvw8FIGk7+2AaB88WA+0pafoFnQtRRrY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -245,7 +245,11 @@ dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 </div>
 <div id="v-emails" hidden>
 <style>
-#ef{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:46rem}
+#ef{margin:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,4vw,56px);align-items:start;max-width:84rem}.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pv{position:sticky;top:20px;display:grid;gap:14px;padding:26px 28px;border-radius:20px;background:var(--fill)}.pv h2{font-size:1.25rem}#pv-0{color:var(--soft)}
+#pv-b{display:grid;gap:12px;max-height:60vh;overflow:auto;padding:18px 20px;border-radius:14px;background:var(--bg)}#pv-b[hidden]{display:none}#pv-p{font-size:1rem;color:var(--soft)}#pv-a{font-size:1.1875rem;line-height:1.3;overflow-wrap:anywhere}#pv-c{white-space:pre-wrap;overflow-wrap:anywhere}
+.pv mark{padding:1px 8px;border-radius:7px;background:var(--warnbg);color:var(--warn)}.pv a.btn:not(.main),.pv button:not(.main){background:var(--bg);border:1px solid var(--edge)}
+@media(max-width:999px){#ef{grid-template-columns:minmax(0,1fr)}.pv{position:static}#pv-b{max-height:none}}
 #e-corpo{min-height:260px;field-sizing:content;max-height:70vh;resize:vertical;line-height:1.55}
 .ai{grid-column:1/-1;background:var(--fill);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
 .ai button{background:var(--act);color:var(--bg);min-height:46px}
@@ -256,7 +260,7 @@ dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 #e-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;max-height:260px;overflow:auto;padding:4px 2px}
 #e-lista label{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:400;font-size:1rem}
 #e-lista input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--act)}
-#ef .acts{position:static;margin:0;padding:0;justify-content:flex-start}
+#ef .acts{position:static;margin:0;padding:0;justify-content:flex-start;background:none}
 a.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;background:var(--fill);color:inherit;text-decoration:none;font-weight:550}a.btn.main{background:var(--act);color:var(--bg)}a.btn:hover{opacity:.8}
 #e-msg{grid-column:1/-1}#e-msg:empty{display:none}#e-msg.ok{color:var(--act)}
 #hist{list-style:none;margin:0;padding:0}#hist li{border-top:1px solid var(--line);padding:6px 0}
@@ -265,19 +269,25 @@ a.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;bord
 #hist pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;padding:16px;background:var(--fill);border-radius:12px}
 @media(max-width:480px){.ai{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="head"><div><h1>Emails</h1><p>Escreve um aviso e envia-o aos proprietários</p></div></div>
+<div class="head"><div><h1>Enviar um aviso</h1><p>Escolhe para quem e sobre o quê, e vê logo como vai ficar.</p></div></div>
 <form id="ef" novalidate>
-<label>Para<select id="e-para"></select></label>
-<label>Modelo<select id="e-modelo"><option value="">Escolher modelo</option><option value="assembleia">Convocatória de assembleia</option><option value="obras">Obras no prédio</option><option value="corte">Corte de água ou luz</option><option value="quota">Lembrete de quota</option></select></label>
+<div class="fl">
+<label class="w">Para<select id="e-para"></select></label>
+<label class="w">Assunto do aviso<select id="e-modelo"><option value="">Escrever do zero</option><option value="assembleia">Convocatória de assembleia</option><option value="obras">Obras no prédio</option><option value="corte">Corte de água ou luz</option><option value="quota">Lembrete de quota</option></select></label>
 <div class="w"><small id="e-info"></small><details id="e-det" hidden><summary>Escolher proprietários</summary><div id="e-lista"></div></details></div>
 <div class="w" id="e-meus"></div>
 <div class="ai" id="e-ai" hidden><label>Escrever com o Claude<input id="e-pedido" maxlength="600" placeholder="Ex.: o elevador fica parado na terça de manhã" autocomplete="off"></label><button type="button" id="e-gerar">Gerar texto</button></div>
 <div id="e-campos" role="group" aria-labelledby="e-ct" hidden><p id="e-ct">Preenche os dados</p></div>
 <div class="w note" id="e-lang" style="border:0;padding:0" hidden><span id="e-lt"></span><button type="button" id="e-trad"></button></div>
-<label class="w">Assunto<input id="e-assunto" maxlength="200" autocomplete="off"></label>
-<label class="w">Mensagem<textarea id="e-corpo" maxlength="20000"></textarea></label>
+<details class="w" id="e-txt" open><summary>Texto do email</summary><div class="more"><label class="w">Assunto<input id="e-assunto" maxlength="200" autocomplete="off"></label>
+<label class="w">Mensagem<textarea id="e-corpo" maxlength="20000"></textarea></label></div></details>
+</div>
+<section class="pv" aria-labelledby="pv-t"><h2 id="pv-t">Como vai ficar</h2>
+<p id="pv-0">Escolhe o assunto do aviso, ou escreve o texto. O email aparece aqui.</p>
+<div id="pv-b"><p id="pv-p"></p><strong id="pv-a"></strong><div id="pv-c"></div></div>
 <p id="e-msg" class="warn" role="alert"></p>
 <div class="acts"><button class="main" id="e-enviar" hidden>Enviar</button><a class="btn" id="e-abrir" href="https://mail.google.com/mail/?view=cm" target="_blank" rel="noopener noreferrer">Abrir no Gmail</a><button type="button" id="e-copiar">Copiar texto</button></div>
+</section>
 </form>
 <div id="e-hist" hidden><div class="sub"><h2>Enviados</h2></div><ul id="hist"></ul></div>
 </div>
@@ -488,6 +498,14 @@ const EN={
 "Todos os pisos": "All floors",
 "Filtrar por piso": "Filter by floor",
 "Cópia de segurança": "Backup",
+"Enviar um aviso": "Send a notice",
+"Escolhe para quem e sobre o quê, e vê logo como vai ficar.": "Choose who it is for and what it is about, and see at once how it will look.",
+"Assunto do aviso": "What it is about",
+"Escrever do zero": "Write from scratch",
+"Texto do email": "Email text",
+"Como vai ficar": "How it will look",
+"Escolhe o assunto do aviso, ou escreve o texto. O email aparece aqui.": "Choose what the notice is about, or write the text. The email appears here.",
+"Enviar só para mim": "Send only to me",
 "Bom dia": "Good morning",
 "A carregar os pagamentos…": "Loading the payments…",
 "Os valores em dívida aparecem assim que houver resposta.": "The amounts owed will appear as soon as they arrive.",
@@ -552,10 +570,7 @@ const EN={
 "Repor esta cópia?": "Restore this copy?",
 "Substituir tudo": "Replace everything",
 "Emails": "Emails",
-"Escreve um aviso e envia-o aos proprietários": "Write a notice and send it to your owners",
 "Para": "To",
-"Modelo": "Template",
-"Escolher modelo": "Choose a template",
 "Convocatória de assembleia": "Meeting notice",
 "Obras no prédio": "Building works",
 "Corte de água ou luz": "Water or power cut",
@@ -1580,7 +1595,10 @@ function people(){
 function info(){
   const{p,to,none,ex}=people(),me=conf.meu||'';
   $('e-info').textContent=!p?(me?L('Vai para ','Goes to ')+me:T('Escreve o teu email para continuares.')):[pl(to.length,L('destinatário','recipient'),L('destinatários','recipients'))+L(', em BCC (não veem os emails uns dos outros)',', in BCC (they cannot see each other)'),none&&none+L(' sem email válido',' without a valid email'),ex&&ex+L(' com email fictício, ignorados',' with a fictional email, skipped')].filter(Boolean).join('. ');
-  $('e-enviar').textContent=T('Enviar');
+  $('e-enviar').textContent=p?L(`Enviar a ${pl(to.length,'proprietário','proprietários')}`,`Send to ${pl(to.length,'proprietário','proprietários')}`):T('Enviar só para mim');$('e-abrir').classList.toggle('main',$('e-enviar').hidden);
+  // pré-visualização: o que falta preencher aparece destacado
+  const a=box.a.value.trim(),c=box.c.value.trim(),show=x=>esc(x).replace(/\[([^\[\]\n]{1,60})\]/g,'<mark>$1</mark>');
+  $('pv-0').hidden=!!(a||c);$('pv-b').hidden=!(a||c);$('pv-p').textContent=L('Para: ','To: ')+(p?(dest?ten.find(t=>t.id===dest)?.nome+', ':'')+p.nome:me||L('o teu email','your email'));$('pv-a').innerHTML=show(a);$('pv-c').innerHTML=show(c);
 }
 function mails(){
   const cur=$('e-para').value;
@@ -1655,13 +1673,13 @@ function check2(all_){
 }
 const DK='condominios.rascunho',state=()=>({a:box.a.value,c:box.c.value,m:marks.map(m=>({...m})),v:{...vals},l:ml,s:src,d:dest,q:owes});
 const draft=()=>{try{localStorage.setItem(DK,JSON.stringify(state()))}catch(e){}};
-function load(d){box.a.value=prev.a=d.a||'';box.c.value=prev.c=d.c||'';marks=(d.m||[]).filter(m=>box[m.f]&&m.e<=box[m.f].value.length);vals=d.v||{};ml=d.l||'pt';src=d.s||null;dest=d.d||null;owes=d.q??null;scan();auto();fkey='';fields();tongue()}
+function load(d){box.a.value=prev.a=d.a||'';box.c.value=prev.c=d.c||'';marks=(d.m||[]).filter(m=>box[m.f]&&m.e<=box[m.f].value.length);vals=d.v||{};ml=d.l||'pt';src=d.s||null;dest=d.d||null;owes=d.q??null;scan();auto();fkey='';fields();tongue();$('e-txt').open=!src&&!dest}
 try{let d=JSON.parse(localStorage.getItem(DK)||'{}');if(Array.isArray(d))d={a:d[0],c:d[1]};load(d)}catch(e){}
 // Prédio e pessoas escolhidas, para o Anular as repor tal como estavam.
 const picked=()=>({para:$('e-para').value,off:new Set(off)});
 function fill(a,c,l,o={}){
   const was=o.was||picked();
-  const old=state(),d=o.d||(o.src?.t==='lembrete'?o.src.id:null);load({a,c,v:o.v||{},l,s:o.src,d,q:o.q??(d?debtKey(d):null)});for(const k of new Set(marks.map(m=>m.k)))put(k);
+  const old=state(),d=o.d||(o.src?.t==='lembrete'?o.src.id:null);load({a,c,v:o.v||{},l,s:o.src,d,q:o.q??(d?debtKey(d):null)});if(a||c)$('e-txt').open=false;for(const k of new Set(marks.map(m=>m.k)))put(k);
   if(old.d&&!dest)everyone();
   draft();emsg();info();if(!o.quiet&&(old.a||old.c))toast('Texto preenchido.',()=>{$('e-para').value=was.para;off=was.off;load(old);listKey='';mails();draft()});
 }
@@ -1678,8 +1696,9 @@ function build(x,l){
 function relang(){if(src&&ml!==lang){const b=build(src,lang);if(b)fill(b[0],b[1],lang,{src,v:{...vals},quiet:1})}tongue()}
 // Texto escrito à mão ou pelo Claude não muda sozinho: avisa e, no Claude, oferece a tradução.
 function tongue(){
+  $('e-modelo').value=src?.t==='modelo'?src.id:'';
   const on=ml!==lang&&!!(box.a.value.trim()||box.c.value.trim());$('e-lang').hidden=!on;if(!on)return;const ai=!!window.claude?.use;$('e-trad').hidden=!ai;
-  $('e-lt').textContent=L('Este texto está em inglês.','This text is in Portuguese.')+(ai?'':L(' Para o teres em português, escolhe outra vez o modelo.',' To get it in English, choose the template again.'));
+  $('e-lt').textContent=L('Este texto está em inglês.','This text is in Portuguese.')+(ai?'':L(' Para o teres em português, escolhe outra vez o assunto do aviso.',' To get it in English, choose what it is about again.'));
   if(!$('e-trad').disabled)$('e-trad').textContent=T('Traduzir para português');
 }
 $('e-trad').onclick=async()=>{
@@ -1693,7 +1712,7 @@ $('e-trad').onclick=async()=>{
   }catch(x){emsg('Não foi possível traduzir o texto. Tenta de novo.')}
   b.disabled=false;tongue();
 };
-$('e-modelo').onchange=()=>{const id=$('e-modelo').value;if(!id)return;const x={t:'modelo',id},b=build(x,lang);fill(b[0],b[1],lang,{src:x});$('e-modelo').value=''};
+$('e-modelo').onchange=()=>{const id=$('e-modelo').value;if(!id)return fill('','',lang);const x={t:'modelo',id},b=build(x,lang);fill(b[0],b[1],lang,{src:x})};
 const only=()=>{const t=ten.find(x=>x.id===dest),p=toB();if(t&&p?.id===t.predioId)off=new Set(of(p.id).filter(x=>x.id!==dest).map(x=>x.id))};
 $('e-para').onchange=()=>{off.clear();only();listKey='';emsg();mails();draft()};
 $('e-lista').onchange=e=>{const i=e.target.dataset.t;if(e.target.checked)off.delete(i);else off.add(i);info()};
@@ -1715,11 +1734,11 @@ function stale(t){
 function mail(){
   const{p,to}=people(),me=$('e-meu').value.trim(),a=$('e-assunto').value.trim(),c=$('e-corpo').value.trim();
   const bad=!okMail(me)?['Escreve o teu email para continuares.','e-meu']:p&&!to.length?['Escolhe pelo menos um proprietário com email.','e-para']:!a?['Escreve o assunto.','e-assunto']:!c?['Escreve a mensagem.','e-corpo']:null;
-  if(bad){emsg(bad[0]);$(bad[1]).focus();return null}
+  if(bad){emsg(bad[0]);if($('e-txt').contains($(bad[1])))$('e-txt').open=true;$(bad[1]).focus();return null}
   if(p&&dest){const t=ten.find(x=>x.id===dest),em=(t?.email||'').trim().toLowerCase();if(!t||to.length!==1||to[0].toLowerCase()!==em){emsg(L(`Este lembrete tem a dívida de ${t?.nome||'uma pessoa'} e só pode ser enviado a essa pessoa.`,`This reminder shows what ${t?.nome||'one person'} owes and can only be sent to that person.`));$('e-para').focus();return null}
     if(stale(t))return null}
   const f=check2(!!p);
-  if(f){emsg(f[0]);const i=[...$('e-campos').querySelectorAll('[data-k]')].find(x=>x.dataset.k===f[1]);if(i){$('e-ct').textContent=T(f[0]);$('e-ct').classList.add('warn');i.classList.add('bad');i.focus()}else $('e-corpo').focus();return null}
+  if(f){emsg(f[0]);const i=[...$('e-campos').querySelectorAll('[data-k]')].find(x=>x.dataset.k===f[1]);if(i){$('e-ct').textContent=T(f[0]);$('e-ct').classList.add('warn');i.classList.add('bad');i.focus()}else{$('e-txt').open=true;$('e-corpo').focus()}return null}
   return{me,bcc:p?to:[],a,c,para:p?(dest?ten.find(x=>x.id===dest).nome+', ':'')+p.nome:me,n:p?to.length:1};
 }
 $('s-form').onsubmit=e=>{e.preventDefault();document.activeElement?.blur()}; // Enter grava, como sair do campo
@@ -1765,7 +1784,7 @@ $('ef').addEventListener('submit',async e=>{
     const k=GERR[x?.code];
     emsg(x?.code==='nobcc'?'Esta ligação ao Gmail não permite enviar em BCC. Usa “Abrir no Gmail”.':k===1?'O Gmail ainda não está ligado ao Claude. Liga-o em claude.ai, em Definições, Conectores, ou usa “Abrir no Gmail”.':k===2?'O envio não foi autorizado, por isso nada foi enviado.':k===3?'O envio pelo Gmail não está disponível aqui. Usa “Abrir no Gmail”.':x?.code==='tool_error'||x?.code==='bad_request'?L('O Gmail recusou o envio: ','Gmail refused to send: ')+String(x.message||'').slice(0,200):'Não houve confirmação do Gmail. Vê na pasta Enviados se o email saiu antes de tentares de novo.');
   }
-  busy=false;b.disabled=false;b.textContent=T('Enviar');
+  busy=false;b.disabled=false;info();
 });
 if(window.claude?.use){$('e-enviar').hidden=false;$('e-ai').hidden=false}
 
@@ -1781,7 +1800,7 @@ const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informaç
 ["Posso cobrar uma despesa extra?", "Can I charge for something extra?", "Sim, com Adicionar cobrança, na página do proprietário. Por enquanto é feita pessoa a pessoa.", "Yes, with Add charge on the owner's page. For now it is done one person at a time."],
 ["Como vejo que meses estão pagos em todo o prédio?", "How do I see which months are paid across the building?", "Abre o prédio e carrega em Mapa de pagamentos. Escolhes o ano e se queres Excel ou PDF. O ficheiro tem uma linha por proprietário e mostra, mês a mês, o que está pago, em falta ou ainda por vencer.", "Open the building and press Payment map. Choose the year and whether you want Excel or PDF. The file has one row per owner and shows, month by month, what is paid, unpaid or not yet due."],
 ["Como descarrego um recibo?", "How do I download a receipt?", "Em Movimentos, cada pagamento tem um botão Recibo. O PDF traz os dados do prédio e do proprietário, o que foi pago e um número próprio. Sai sempre em português.", "Under Transactions, each payment has a Receipt button. The PDF has the building's and owner's details, what was paid and its own number. It is always in Portuguese."]]],
-["Emails", "Emails", [["Como envio um aviso aos proprietários?", "How do I send a notice to the owners?", "Em Emails, escolhe o prédio e, se quiseres, só alguns proprietários. Escolhe um modelo, preenche os campos e o texto completa-se sozinho. Vai em BCC, por isso ninguém vê os emails dos outros.", "In Emails, choose the building and, if you like, only some owners. Pick a template, fill in the fields and the text completes itself. It goes in BCC, so nobody sees the others' addresses.", "emails", "Abrir Emails", "Open Emails"],
+["Emails", "Emails", [["Como envio um aviso aos proprietários?", "How do I send a notice to the owners?", "Em Emails, escolhe o prédio e, se quiseres, só alguns proprietários. Escolhe o assunto do aviso, preenche os campos e vê ao lado como vai ficar. Vai em BCC, por isso ninguém vê os emails dos outros.", "In Emails, choose the building and, if you like, only some owners. Choose what it is about, fill in the fields and see beside it how it will look. It goes in BCC, so nobody sees the others' addresses.", "emails", "Abrir Emails", "Open Emails"],
 ["Porque só vejo o botão Abrir no Gmail?", "Why do I only see the Open in Gmail button?", "O envio direto e a escrita com o Claude só existem na versão aberta no Claude, com o Gmail ligado. No site público, Abrir no Gmail abre a mensagem já preenchida e és tu que a envias.", "Direct sending and writing with Claude only exist in the version opened in Claude, with Gmail connected. On the public site, Open in Gmail opens the message already filled in and you send it yourself."],
 ["Porque aparecem 0 destinatários?", "Why does it say 0 recipients?", "Os emails de exemplo (example.com) não existem e são ignorados. Em Definições podes escrever emails de teste que os substituem.", "The sample addresses (example.com) do not exist and are skipped. In Settings you can enter test addresses that replace them."],
 ["Os emails saem em português ou em inglês?","Are the emails in Portuguese or English?","No idioma que tiveres escolhido em Definições. Se mudares de idioma com um modelo ou lembrete aberto, o texto muda também e os dados preenchidos mantêm-se.","In the language chosen in Settings. If you switch language with a template or reminder open, the text switches too and the details you filled in stay."],["Como envio um lembrete a quem deve?", "How do I remind someone who owes money?", "Na página do proprietário, carrega em Enviar lembrete. O email abre com o valor e as quotas em atraso, para reveres antes de enviar.", "On the owner's page, press Send reminder. The email opens with the amount and the overdue fees, for you to check before sending."]]],
