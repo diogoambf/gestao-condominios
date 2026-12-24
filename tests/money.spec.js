@@ -172,7 +172,7 @@ for (const today of ['2027-01-01', '2027-01-31', '2028-02-29', '2027-12-31']) {
     test('the home page total matches the buildings', async ({ page }) => {
       const cents = text => Number(text.replace(/[^\d]/g, ''));
       await open(page);
-      const total = cents(await page.locator('#resumo .card[data-s=bad] strong').innerText());
+      const total = cents(await page.locator('#h-tot').innerText());
       let sum = 0;
       for (const id of [1, 2, 3]) {
         await page.goto('/#p-demo-' + id);
