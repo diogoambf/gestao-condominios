@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-2mds7lhSnOI5Yd6W/Q2ihwSoL9NFQC6VkE9LrLGTo8s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-rbslMW1bX3PhvnWpkZjG2JFWP84cCorhu1gCebo4Cxw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -780,7 +780,7 @@ function mandate(d){
 function draw(){
   const nf=all.reduce((a,p)=>a+(+p.fracoes||0),0);
   $('sum').textContent=all.length?pl(all.length,'prédio','prédios')+L(' a teu cargo, ',' under your management, ')+pl(nf,'fração','frações')+L(' no total',' in total'):T('Nenhum prédio a teu cargo');
-  $('home-n').textContent=all.length?pl(all.length,'prédio','prédios')+', '+pl(ten.length,'proprietário','proprietários'):T('Nenhum prédio a teu cargo');
+  $('home-n').textContent=all.length?pl(all.length,'prédio','prédios')+', '+pl(ten.filter(t=>all.some(p=>p.id===t.predioId)).length,'proprietário','proprietários'):T('Nenhum prédio a teu cargo');
   $('empty').hidden=!!all.length;$('listing').hidden=!all.length;
   $('demonote').hidden=!all.some(p=>p.exemplo);
   const cur=$('loc').value,ls=[...new Set(all.map(p=>p.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
@@ -870,12 +870,17 @@ $('f').addEventListener('submit',async e=>{
   catch(x){$('msg').textContent=T(x?.code==='gone'?goneMsg:'Não foi possível guardar. Verifica a ligação e tenta de novo.')}
   busy=false;$('save').disabled=false;
 });
+// Remove documentos por grupos, com os pagamentos sempre no fim. Se falhar a meio, repõe os que já tinham saído. Devolve a função de anular.
+// groups: [[[caminho, dados], …], …]
+async function removeDocs(groups){
+  const back=()=>pool(groups.flat().map(([path,d])=>[path,cur=>cur?undefined:d]));
+  try{for(const g of groups)await pool(g.map(x=>[x[0]]))}catch(x){await back().catch(()=>{});throw x}
+  return back;
+}
 async function removeAll(ps){
   await db.refresh?.();ps=ps.map(p=>all.find(x=>x.id===p.id)).filter(Boolean); // para o Anular repor também o que outro dispositivo gravou
   const ts=ps.flatMap(p=>of(p.id));
-  const pg=ts.filter(t=>pay[t.id]).map(t=>['pagamentos/'+t.id,pay[t.id]]);
-  await pool([...pg.map(x=>[x[0]]),...ts.map(t=>['proprietarios/'+t.id]),...ps.map(p=>['predios/'+p.id])]);
-  return()=>pool([...ps.map(p=>['predios/'+p.id,strip(p)]),...ts.map(t=>['proprietarios/'+t.id,strip(t)]),...pg]);
+  return removeDocs([ps.map(p=>['predios/'+p.id,strip(p)]),ts.map(t=>['proprietarios/'+t.id,strip(t)]),ts.filter(t=>pay[t.id]).map(t=>['pagamentos/'+t.id,pay[t.id]])]);
 }
 $('del').onclick=async()=>{
   const p=all.find(x=>x.id===editing);if(!p||busy)return;
@@ -938,7 +943,7 @@ $('tf').addEventListener('submit',async e=>{
 $('tdel').onclick=async()=>{
   let t=ten.find(x=>x.id===tediting);if(!t||busy)return;
   if(!await ask(L('Remover ','Remove ')+t.nome+'?',L('Saem também as frações e os pagamentos desta pessoa.','This also removes this person\'s units and payments.'),T('Remover'))||busy)return;busy=true;
-  try{await db.refresh?.();t=ten.find(x=>x.id===t.id)||t;const pg=pay[t.id];if(pg)await db.doc('pagamentos/'+t.id).delete();await db.doc('proprietarios/'+t.id).delete();$('tdlg').close();if(view==='proprietario')location.hash='p-'+t.predioId;toast(t.nome+L(' foi removido.',' was removed.'),async()=>{await db.doc('proprietarios/'+t.id).set(strip(t));if(pg)await db.doc('pagamentos/'+t.id).set(pg)})}
+  try{await db.refresh?.();t=ten.find(x=>x.id===t.id)||t;const back=await removeDocs([[['proprietarios/'+t.id,strip(t)]],pay[t.id]?[['pagamentos/'+t.id,pay[t.id]]]:[]]);$('tdlg').close();if(view==='proprietario')location.hash='p-'+t.predioId;toast(t.nome+L(' foi removido.',' was removed.'),back)}
   catch(x){$('tmsg').textContent=T('Não foi possível remover. Tenta de novo.')}
   busy=false;
 };
@@ -1273,6 +1278,8 @@ $('fgo').onclick=async()=>{
 };
 
 // ---- Importar Excel
+// 999999990 é o NIF genérico, usado por muitas pessoas: não serve para identificar ninguém.
+const noNif=n=>!n||n==='999999990';
 let plan=null,lib=null;
 const loadLib=()=>lib||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/exceljs.min.js';s.onload=ok;s.onerror=()=>{lib=null;no(new Error('lib'))};document.head.append(s)});
 const iso=d=>d instanceof Date&&!isNaN(d)?d.toISOString().slice(0,10):''; // o Excel guarda datas sem fuso, lidas em UTC
@@ -1323,7 +1330,6 @@ function parse(ws){
   d.nome=d.nome.slice(0,120);for(const k of['morada','cp','localidade','nipc','notas'])d[k]=str(p[k]).slice(0,k==='notas'?2000:200);
   for(const k of NUM)d[k]=int(p[k]);for(const k of['inicio','fim'])d[k]=day(p[k]);d.nipc=d.nipc.replace(/\s/g,'');if(/^\d{7}$/.test(d.cp))d.cp=d.cp.slice(0,4)+'-'+d.cp.slice(4);
   const oa=typeof p.orcamento==='number'?p.orcamento:cents(str(p.orcamento));if(oa)d.orcamento=oa;
-  d.fracoes??=ts.reduce((a,t)=>a+t.fracoes.length,0)||null;
   return{sheet:ws.name,p:d,ts,warn};
 }
 const ierr=t=>{$('ierr').textContent=T(t||'');$('ierr').hidden=!t};
@@ -1357,14 +1363,14 @@ $('go').onclick=async()=>{
   const ps=[],ts=[],full=d=>Object.fromEntries(Object.entries(d).filter(([,v])=>v!==''&&v!=null));
   for(const s of plan){if(s.error)continue;
     const old=all.find(p=>norm(p.nome)===norm(s.p.nome)),id=old?old.id:crypto.randomUUID(),free=old?of(id):[];
-    ps.push(['predios/'+id,old?cur=>({...(cur||strip(old)),...full(s.p)}):s.p]);
+    ps.push(['predios/'+id,old?cur=>({...(cur||strip(old)),...full(s.p)}):{...s.p,fracoes:s.p.fracoes??(s.ts.reduce((a,t)=>a+t.fracoes.length,0)||null)}]);
     for(const t of s.ts){
-      let i=t.nif?free.findIndex(x=>x.nif===t.nif):-1;if(i<0)i=free.findIndex(x=>norm(x.nome)===norm(t.nome)&&(!x.nif||!t.nif||x.nif===t.nif));
+      let i=noNif(t.nif)?-1:free.findIndex(x=>x.nif===t.nif);if(i<0)i=free.findIndex(x=>norm(x.nome)===norm(t.nome)&&(noNif(x.nif)||noNif(t.nif)||x.nif===t.nif));
       const o=i<0?null:free.splice(i,1)[0];
       ts.push(o?['proprietarios/'+o.id,cur=>{
         const b=upg(cur||strip(o)),fr=b.fracoes.map(f=>({...f}));
         for(const f of t.fracoes){const y=fr.find(z=>norm(z.fracao)===norm(f.fracao));if(y)Object.assign(y,full(f));else fr.push(f)}
-        return{...b,...full(t),fracoes:fr,predioId:id}}]:['proprietarios/'+crypto.randomUUID(),{...t,predioId:id}])}
+        return{...b,...full(t),nif:noNif(t.nif)?b.nif||t.nif:t.nif,fracoes:fr,predioId:id}}]:['proprietarios/'+crypto.randomUUID(),{...t,predioId:id}])}
   }
   const n=ps.length+ts.length;
   try{await pool(ps);await pool(ts,d=>$('istat').textContent=L(`A gravar ${ps.length+d} de ${n}…`,`Saving ${ps.length+d} of ${n}…`));
