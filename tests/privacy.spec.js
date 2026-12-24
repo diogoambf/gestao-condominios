@@ -1,6 +1,6 @@
 const fs = require('fs');
 const { PGlite } = require('@electric-sql/pglite');
-const { test, expect, open, newOwner, addOwner, setFee } = require('./helpers');
+const { test, expect, open, newOwner, addOwner, setFee, pay, expectBalance } = require('./helpers');
 
 /** The recipients and text that the site hands over to Gmail. Gmail itself is never opened. */
 async function gmailLink(page) {
@@ -27,6 +27,99 @@ test('a debt reminder can only go to the person who owes', async ({ page }) => {
   await page.locator('#e-lista label', { hasText: 'Rui Teste' }).click();
   await page.click('#e-abrir');
   await expect(page.locator('#e-msg')).toContainText('só pode ser enviado a essa pessoa');
+});
+
+test('a reminder never asks for money that has already been paid', async ({ page }) => {
+  await newOwner(page);
+  await setFee(page, '50,00', '2026-10');
+  await expectBalance(page, 'Em dívida', '−150,00 €');
+  await page.click('#b-mail');
+  await page.fill('#e-meu', 'eu@teste.pt');
+  const back = async amount => {
+    await page.goto('/#predios');
+    await page.locator('#rows .name', { hasText: 'Prédio Teste' }).click();
+    await page.locator('#trows .name').click();
+    await pay(page, amount);
+  };
+  await page.evaluate(() => addEventListener('click', e => e.target.closest('#e-abrir') && e.preventDefault()));
+
+  // Part of it was paid: the text is updated, and has to be confirmed.
+  await back('80,00');
+  await expectBalance(page, 'Em dívida', '−70,00 €');
+  await page.goto('/#emails');
+  await page.click('#e-abrir');
+  await expect(page.locator('#e-msg')).toContainText('A dívida mudou');
+  await expect(page.locator('#e-corpo')).toHaveValue(/70,00/);
+  const mail = await gmailLink(page);
+  expect(mail.get('body')).toContain('70,00');
+  expect(mail.get('body')).not.toContain('150,00');
+
+  // Text changed by hand is never overwritten, only stopped.
+  await page.fill('#e-assunto', 'Olá Ana');
+  await back('10,00');
+  await expectBalance(page, 'Em dívida', '−60,00 €');
+  await page.goto('/#emails');
+  await page.click('#e-abrir');
+  await expect(page.locator('#e-msg')).toContainText('A dívida mudou desde que');
+  await expect(page.locator('#e-assunto')).toHaveValue('Olá Ana');
+
+  // All of it was paid, also after closing the page.
+  await back('60,00');
+  await expectBalance(page, 'Saldo', 'Em dia');
+  await page.goto('/#emails');
+  await page.click('#e-abrir');
+  await expect(page.locator('#e-msg')).toContainText('já não tem valores em atraso');
+});
+
+test('after a reminder, the next notice goes to everyone again', async ({ page }) => {
+  await newOwner(page);
+  await page.click('#iback');
+  await addOwner(page, { name: 'Rui Teste', email: 'rui@teste.pt', unit: 'B' });
+  await page.locator('#trows .name', { hasText: 'Ana Teste' }).click();
+  await setFee(page, '50,00', '2026-10');
+  await expectBalance(page, 'Em dívida', '−150,00 €');
+  await page.click('#b-mail');
+  await expect(page.locator('#e-info')).toContainText('1 destinatário');
+  await page.selectOption('#e-modelo', 'obras');
+  await expect(page.locator('#e-info')).toContainText('2 destinatários');
+  // Undo brings the reminder back, for that person only.
+  await page.click('#undo');
+  await expect(page.locator('#e-corpo')).toHaveValue(/150,00/);
+  await expect(page.locator('#e-info')).toContainText('1 destinatário');
+  // Erasing the text also ends the reminder.
+  await page.fill('#e-assunto', '');
+  await page.fill('#e-corpo', '');
+  await expect(page.locator('#e-info')).toContainText('2 destinatários');
+});
+
+test('undoing a reminder brings back the notice, with the same building and people', async ({ page }) => {
+  await newOwner(page);
+  await setFee(page, '50,00', '2026-10');
+  await expectBalance(page, 'Em dívida', '−150,00 €');
+  await page.click('#iback');
+  for (const [unit, name] of [['B', 'Rui Teste'], ['C', 'Eva Teste']]) await addOwner(page, { name, email: unit + '@teste.pt', unit });
+  await newOwner(page, { building: 'Outro Prédio', name: 'Zé Teste', email: 'ze@teste.pt' });
+  await setFee(page, '50,00', '2026-12');
+
+  // A notice to everyone in the first building except Eva.
+  await page.goto('/#emails');
+  await page.selectOption('#e-para', { label: 'Prédio Teste (3)' });
+  await page.selectOption('#e-modelo', 'obras');
+  await page.evaluate(() => (document.querySelector('#e-det').open = true));
+  await page.locator('#e-lista label', { hasText: 'Eva Teste' }).click();
+  await expect(page.locator('#e-info')).toContainText('2 destinatários');
+
+  // A reminder to someone in another building, undone.
+  await page.goto('/#predios');
+  await page.locator('#rows .name', { hasText: 'Outro Prédio' }).click();
+  await page.locator('#trows .name').click();
+  await page.click('#b-mail');
+  await expect(page.locator('#e-info')).toContainText('1 destinatário');
+  await page.click('#undo');
+  await expect(page.locator('#e-assunto')).toHaveValue(/Obras/);
+  await expect(page.locator('#e-para option:checked')).toHaveText('Prédio Teste (3)');
+  await expect(page.locator('#e-info')).toContainText('2 destinatários');
+  await expect(page.locator('#e-lista label', { hasText: 'Eva Teste' }).locator('input')).not.toBeChecked();
 });
 
 test('a notice to a building hides the addresses from each other', async ({ page }) => {
