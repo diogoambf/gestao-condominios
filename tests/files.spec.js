@@ -118,6 +118,16 @@ test('the Excel payment map matches the owner page', async ({ page }) => {
   expect(row[16]).toBe(70);
 });
 
+test('names with rare letters stay readable in both PDFs', async ({ page }) => {
+  await newOwner(page, { name: 'Marko Perić' });
+  await setFee(page, '50,00', '2026-12');
+  await pay(page, '50,00');
+  expect(await pdfText((await download(page, () => page.click('#b-rec'))).data)).toContain('Marko Peric');
+  await page.click('#iback');
+  await page.click('#map');
+  expect(await pdfText((await download(page, () => page.click('#k-f'))).data)).toContain('Marko Peric');
+});
+
 test('the PDF payment map lists every owner', async ({ page }) => {
   await open(page, 'p-demo-1');
   const names = await page.locator('#trows .name').allInnerTexts();

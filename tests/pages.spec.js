@@ -29,6 +29,14 @@ test('while changes are not saved, every page says so', async ({ page }) => {
   await expect(page.locator('#bk-get')).toBeVisible();
 });
 
+test('opening a page moves the keyboard and screen reader to its title', async ({ page }) => {
+  await open(page, 'predios');
+  await page.locator('#rows .name').first().press('Enter');
+  await expect(page.locator('#pn')).toBeFocused();
+  await page.locator('#trows .name').first().press('Enter');
+  await expect(page.locator('#in')).toBeFocused();
+});
+
 test('the menus change to English', async ({ page }) => {
   await open(page);
   await page.click('#l-en');
