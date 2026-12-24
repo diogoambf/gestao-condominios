@@ -1,7 +1,7 @@
 const { AxeBuilder } = require('@axe-core/playwright');
-const { test, expect, open } = require('./helpers');
+const { test, expect, open, setLanguage } = require('./helpers');
 
-const PAGES = ['inicio', 'predios', 'p-demo-1', 'i-demo-1-2', 'importar', 'emails', 'documentos', 'ajuda', 'entrar'];
+const PAGES = ['inicio', 'predios', 'p-demo-1', 'i-demo-1-2', 'importar', 'emails', 'definicoes', 'ajuda', 'entrar'];
 
 test('the site starts with the sample data', async ({ page }) => {
   await open(page);
@@ -39,8 +39,8 @@ test('opening a page moves the keyboard and screen reader to its title', async (
 
 test('the menus change to English', async ({ page }) => {
   await open(page);
-  await page.click('#l-en');
-  await expect(page.locator('nav a')).toHaveText(['Buildings', 'Import', 'Emails', 'Documents', 'Q&A']);
+  await setLanguage(page, 'en');
+  await expect(page.locator('nav a')).toHaveText(['Home', 'Buildings', 'Emails', 'Help']);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
@@ -61,7 +61,7 @@ for (const hash of PAGES) {
   test(`${hash}: readable, in both themes and languages`, async ({ page }) => {
     await open(page, hash);
     for (const language of ['pt', 'en']) {
-      await page.click('#l-' + language);
+      await setLanguage(page, language);
       expect(await smallText(page), 'text below 16 px').toEqual([]);
     }
     await page.mouse.move(0, 0); // so that no button is measured in its hover colour
@@ -80,7 +80,7 @@ for (const hash of PAGES) {
     await open(page, hash);
     // Someone who sets a larger text size in the browser or phone.
     for (const language of ['en', 'pt']) {
-      await page.click('#l-' + language);
+      await setLanguage(page, language);
       expect(await smallText(page), 'text below 16 px on a phone').toEqual([]);
     }
     // The menu stays on one row on ordinary phones.

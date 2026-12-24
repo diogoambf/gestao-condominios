@@ -18,7 +18,7 @@ test.beforeEach(async ({ browser }) => {
   // Both are open at the same time, so neither has seen what the other is about to do.
   for (const page of [phone, computer]) {
     await page.goto('/#i-t1');
-    await expectBalance(page, 'Em dívida', '−150,00 €');
+    await expectBalance(page, 'Em dívida', '150,00 €');
   }
 });
 test.afterEach(async () => {
@@ -33,7 +33,7 @@ test('payments recorded on two devices are both kept', async () => {
   await pay(phone, '50,00');
   await pay(computer, '30,00');
   expect(amounts('t1')).toEqual([3000, 5000]);
-  await expectBalance(computer, 'Em dívida', '−70,00 €');
+  await expectBalance(computer, 'Em dívida', '70,00 €');
   await expect(computer.locator('#nosave')).toBeHidden(); // signed in, so changes are saved
 });
 
@@ -108,7 +108,7 @@ test('receipts issued at the same instant get different numbers', async () => {
 test('the same payment has only one receipt number', async () => {
   await pay(phone, '50,00');
   await computer.reload();
-  await expectBalance(computer, 'Em dívida', '−100,00 €');
+  await expectBalance(computer, 'Em dívida', '100,00 €');
   const first = await download(phone, () => phone.click('#b-rec'));
   const second = await download(computer, () => computer.click('#b-rec'));
   expect(second.name).toBe(first.name);
@@ -136,6 +136,7 @@ test('editing a building or an owner keeps what the other device changed', async
   await phone.fill('#t_telefone', '900 000 000');
   await phone.click('#tsave');
   await expect(phone.locator('#tdlg')).toBeHidden();
+  await computer.click('#tmore summary');
   await computer.fill('#t_morada', 'Rua Três');
   await computer.click('#tsave');
   await expect(computer.locator('#tdlg')).toBeHidden();

@@ -90,4 +90,7 @@ async function pdfText(data) {
   return pages.join(' ').replace(/\s+/g, ' ');
 }
 
-module.exports = { test, expect, open, newOwner, addOwner, setFee, pay, expectBalance, download, pdfText };
+/** The language buttons are in Definições; this presses them from any page. */
+const setLanguage = (page, language) => page.evaluate(l => document.getElementById('l-' + l).click(), language);
+
+module.exports = { test, expect, open, setLanguage, newOwner, addOwner, setFee, pay, expectBalance, download, pdfText };
