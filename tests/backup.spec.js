@@ -183,10 +183,10 @@ test.describe('with saved data, outside the demonstration', () => {
     await expect(page.locator('#bk-s')).toContainText('ainda não carregaram todos');
   });
 
-  test('a copy from the demonstration comes with a warning', async ({ page }) => {
+  test('a copy with the sample data comes with a warning', async ({ page }) => {
     await page.goto('/#documentos');
     const empty = { app: 'gestao-condominios', versao: 1, data: '2026-12-01T10:00:00Z', demonstracao: true, dados: { predios: {}, proprietarios: {}, pagamentos: {} } };
     await choose(page, JSON.stringify(empty));
-    await expect(page.locator('#cdx')).toContainText('dados fictícios');
+    await expect(page.locator('#cdx')).toContainText('dados de exemplo');
   });
 });

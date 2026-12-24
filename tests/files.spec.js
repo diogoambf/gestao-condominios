@@ -82,7 +82,7 @@ test('the template can be filled in and imported, without duplicates', async ({ 
   await page.locator('#rows .name', { hasText: 'Prédio Importado' }).click();
   await expect(page.locator('#trows tr')).toHaveCount(2);
   await expect(page.locator('#trows')).toContainText('Eva <b>Teste</b>');
-  await expect(page.locator('#facts')).toContainText('1000 ‰');
+  await expect(page.locator('#facts')).toContainText('Permilagem1000');
   await expect(page.locator('#facts')).toContainText('1200,50 €');
 });
 

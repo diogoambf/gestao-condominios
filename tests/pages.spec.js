@@ -3,13 +3,12 @@ const { test, expect, open } = require('./helpers');
 
 const PAGES = ['inicio', 'predios', 'p-demo-1', 'i-demo-1-2', 'importar', 'emails', 'documentos', 'ajuda', 'entrar'];
 
-test('the site starts with the demonstration data', async ({ page }) => {
+test('the site starts with the sample data', async ({ page }) => {
   await open(page);
   await expect(page.locator('#home-n')).toHaveText('3 prédios, 53 proprietários');
-  await expect(page.locator('#demo-n')).toBeVisible();
 });
 
-test('changes in the demonstration disappear on reload', async ({ page }) => {
+test('for now, changes disappear on reload', async ({ page }) => {
   await open(page, 'i-demo-1-2');
   const before = await page.locator('#b-v').innerText();
   await page.click('#b-pay');
@@ -57,8 +56,9 @@ for (const hash of PAGES) {
   test(`${hash}: fits a small phone, even with the largest text`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await open(page, hash);
-    for (const size of ['#z-1', '#z-3']) {
-      await page.click(size);
+    // Someone who sets a larger text size in the browser or phone.
+    for (const size of ['100%', '128%']) {
+      await page.evaluate(s => (document.documentElement.style.fontSize = s), size);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     }
   });
