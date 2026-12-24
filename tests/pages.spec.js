@@ -1,7 +1,7 @@
 const { AxeBuilder } = require('@axe-core/playwright');
 const { test, expect, open, setLanguage } = require('./helpers');
 
-const PAGES = ['inicio', 'predios', 'p-demo-1', 'i-demo-1-2', 'importar', 'emails', 'definicoes', 'ajuda', 'entrar'];
+const PAGES = ['inicio', 'predios', 'p-demo-1', 'i-demo-1-2', 'pagamentos-demo-1', 'dividas', 'importar', 'emails', 'definicoes', 'ajuda', 'entrar'];
 
 test('the site starts with the sample data', async ({ page }) => {
   await open(page);

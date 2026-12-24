@@ -139,7 +139,7 @@ test('a notice to a building hides the addresses from each other', async ({ page
 test('text typed by people is never run as code', async ({ page }) => {
   const evil = '<img src=x onerror=window.hacked=1>';
   await newOwner(page, { building: evil, name: evil });
-  for (const hash of ['predios', 'inicio', 'emails']) {
+  for (const hash of ['predios', 'inicio', 'emails', 'pagamentos', 'dividas']) {
     await page.goto('/#' + hash);
     await expect(page.locator('img[src=x]')).toHaveCount(0);
   }

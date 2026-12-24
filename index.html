@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-6ZZce2Eedph7etOgQWg10mHFtBAMiGXfTPN6NRWt37o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-zWku0604uUiEHsM1pvS6ZnmwYW6TPoWqQccr0FhAufw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -122,7 +122,7 @@ tbody tr{cursor:pointer}
 th:last-child{width:15rem;padding-left:40px}td:last-child{padding-left:40px;font-variant-numeric:tabular-nums}
 .name{border:0;border-radius:4px;padding:0;min-height:0;background:none;font-weight:600;text-align:left}
 .name:hover{opacity:1}
-small{display:block;font-size:1rem;color:var(--soft)}
+small{display:block;font-size:1rem;color:var(--soft)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 small.warn{width:max-content;margin-top:4px;padding:1px 9px;border-radius:99px;background:var(--warnbg)}
 .warn{color:var(--warn)}
 .note{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-size:1rem;color:var(--soft);padding-top:20px;border-top:1px solid var(--line)}
@@ -147,8 +147,8 @@ dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 #kdlg button.op{display:block;width:100%;text-align:left;padding:14px 18px;margin-bottom:10px;background:var(--bg);border:1.5px solid var(--edge)}#kdlg button.op:hover{border-color:var(--act)}#kdlg .op small{font-weight:400}
 #tq{margin-bottom:10px}
 .bp{display:grid;grid-template-columns:18.5rem minmax(0,1fr);gap:clamp(28px,3vw,48px);align-items:start}
-.bp aside{display:grid;gap:16px}.bp .do{display:grid;gap:10px}.bp .do button{width:100%}
-#b-owed{padding:18px 20px;border-radius:16px;background:var(--badbg);color:var(--bad)}#b-owed strong{display:block;font-size:1.75rem;line-height:1.2;letter-spacing:-.02em}#b-owed.ok{background:var(--okbg);color:var(--ok)}
+.bp aside{display:grid;gap:16px}.bp .do{display:grid;gap:10px}.bp .do>*{width:100%;justify-content:center;text-align:center}
+#b-owed{display:block;text-decoration:none;padding:18px 20px;border-radius:16px;background:var(--badbg);color:var(--bad)}#b-owed strong{display:block;font-size:1.75rem;line-height:1.2;letter-spacing:-.02em}#b-owed[hidden]{display:none}#b-owed.ok{background:var(--okbg);color:var(--ok)}
 .bp p.warn{padding:12px 16px;border-radius:12px;background:var(--warnbg);font-size:1rem}
 #pinfo{background:var(--fill);border-radius:16px;padding:6px 20px}#pinfo summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}#pinfo summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}#pinfo[open] summary::after{transform:rotate(-135deg)}
 #pinfo dl{padding:0 0 14px;background:none;display:block}#pinfo dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;padding:8px 0;border-top:1px solid var(--line)}#pinfo dd{text-align:right}#pinfo .w dd{text-align:left}
@@ -157,7 +157,7 @@ dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 #tt-t th:last-child,#trows td:last-child{padding-right:0;text-align:right;white-space:nowrap}#trows .m{display:none}
 @media(min-width:1000px) and (max-width:1379px){.bp{grid-template-columns:16rem minmax(0,1fr)}#trows .c small{display:none}.bp .tbar #tq{flex-basis:8rem}.bp .tbar h2{font-size:1.25rem}#trows td,#tt-t th{padding-inline:8px}}
 @media(max-width:999px){.bp{grid-template-columns:minmax(0,1fr)}.bp .do{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.bp .do button{padding:8px 10px;line-height:1.25}#trows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:start}#trows td{padding:0;width:auto}#trows td.o{grid-column:1;grid-row:1;font-size:1.125rem;color:var(--ink)}#trows td:last-child{grid-column:2;grid-row:1}#trows .x{display:none}#trows .m{display:block}#trows td.c{grid-column:1/-1;grid-row:2}#trows td.c:empty{display:none}}
+@media(max-width:700px){.bp .do>*{padding:8px 10px;line-height:1.25}.bp .do>a{grid-column:1/-1}#trows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:start}#trows td{padding:0;width:auto}#trows td.o{grid-column:1;grid-row:1;font-size:1.125rem;color:var(--ink)}#trows td:last-child{grid-column:2;grid-row:1}#trows .x{display:none}#trows .m{display:block}#trows td.c{grid-column:1/-1;grid-row:2}#trows td.c:empty{display:none}}
 .wi{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:6px}small.bad,small.good{font-weight:500}
 .bad{color:var(--bad);font-weight:600}.good{color:var(--ok)}
 .tbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}.tbar h2{margin-right:auto}.tbar #tq{margin:0;flex:0 1 15rem}.tbar select{width:auto;max-width:100%}#tdebt{flex:none}@media(max-width:700px){.tbar h2{width:100%}.tbar #tq{flex:1 0 100%}.tbar select{flex:1}}#tdebt[aria-pressed=true]{background:var(--badbg);color:var(--bad)}
@@ -175,8 +175,8 @@ dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 <div class="head"><div><h1 id="pn"></h1><p id="pa"></p></div></div>
 <div class="bp">
 <aside aria-label="Resumo do prédio">
-<div id="b-owed" hidden></div>
-<div class="do"><button class="main" id="tadd">Adicionar proprietário</button><button id="map">Mapa de pagamentos</button><button id="obtn">Orçamento e quotas</button><button id="edit">Editar prédio</button></div>
+<a id="b-owed" hidden></a>
+<div class="do"><a class="btn main" id="b-pg">Registar pagamentos</a><button id="tadd">Adicionar proprietário</button><button id="map">Mapa de pagamentos</button><button id="obtn">Orçamento e quotas</button><button id="edit">Editar prédio</button></div>
 <p id="omsg" class="warn" hidden></p>
 <details id="pinfo"><summary>Dados do prédio</summary><dl id="facts"></dl></details>
 </aside>
@@ -188,6 +188,39 @@ dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 </div>
 <div class="note" id="fnote" hidden><span id="fmsg"></span><button id="fgo"></button></div>
 </div>
+<div id="v-pagamentos" hidden>
+<style>
+.pf{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px}.pf label{display:grid;gap:6px;font-size:1rem;font-weight:500;flex:0 1 20rem}
+.narrow{max-width:62rem}.back+.narrow .head{padding-block:4px 20px}
+.pay{list-style:none;margin:0;padding:0;border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.pay li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:72px;padding:8px 20px;border-top:1px solid var(--line)}.pay li:first-child{border-top:0}
+.pay li.on{background:var(--okbg)}
+.pay label{flex:1 1 14rem;display:flex;align-items:center;gap:16px;min-height:52px;cursor:pointer}.pay label b,.pay div b{font-weight:600}
+.pay input[type=checkbox]{flex:none;width:28px;height:28px;min-height:0;margin:0;accent-color:var(--ok)}
+.pay .v{width:9.5rem;text-align:right;font-variant-numeric:tabular-nums}.pay div.v,.pay span.v{padding-right:15px}.pay li>div:first-child{flex:1 1 14rem;padding-left:44px}
+.sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;position:sticky;bottom:0;padding:16px 0;background:var(--bg)}.sum strong{font-size:1.25rem}
+.debts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.debts li{border:1.5px solid var(--line);border-radius:18px;padding:16px 20px}.debts li.on{border-color:var(--act)}
+.debts .r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}.debts .r>div{flex:1 1 15rem}.debts a{color:inherit;font-weight:600}.debts .r strong{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.debts form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}.debts form label{flex:1 1 10rem}
+@media(max-width:700px){.sum{bottom:calc(68px + env(safe-area-inset-bottom,0px))}.pay li{padding:8px 14px}.pay label{gap:12px}.pay label,.pay li>div:first-child{flex-basis:100%}.pay li>div:first-child,.pay .good{padding-left:40px}.pay .v{margin-left:auto}.sum button{width:100%}}
+</style>
+<a class="back" id="pg-b" href="#inicio"></a>
+<div class="narrow">
+<div class="head"><div><h1 id="pg-t"></h1><p>Marca quem aparece no extrato do banco.</p></div></div>
+<div class="pf"><label>Prédio<select id="pg-p"></select></label><label>Dia em que o dinheiro entrou<input id="pg-d" type="date"></label></div>
+<ul class="pay" id="pg-l"></ul>
+<p id="pg-n" style="padding:24px 0;color:var(--soft)" hidden>Este prédio ainda não tem proprietários.</p>
+<p id="pg-m" class="msg warn" role="alert" style="margin-top:14px"></p>
+<div class="sum" id="pg-f"><strong id="pg-s" role="status"></strong><button class="main" id="pg-go"></button></div>
+</div></div>
+<div id="v-dividas" hidden>
+<a class="back" id="dv-b" href="#inicio"></a>
+<div class="narrow">
+<div class="head"><div><h1>Quem deve</h1><p id="dv-s" role="status"></p></div></div>
+<div class="pf"><label>Prédio<select id="dv-p"></select></label></div>
+<ul class="debts" id="dv-l"></ul>
+</div></div>
 <div id="v-proprietario" hidden>
 <style>
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
@@ -235,7 +268,7 @@ dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 #e-lista label{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:400;font-size:1rem}
 #e-lista input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--act)}
 #ef .acts{position:static;margin:0;padding:0;justify-content:flex-start}
-a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--fill);color:inherit;text-decoration:none;font-weight:500}
+a.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;background:var(--fill);color:inherit;text-decoration:none;font-weight:550}a.btn.main{background:var(--act);color:var(--bg)}a.btn:hover{opacity:.8}
 #e-msg{grid-column:1/-1}#e-msg:empty{display:none}#e-msg.ok{color:var(--act)}
 #hist{list-style:none;margin:0;padding:0}#hist li{border-top:1px solid var(--line);padding:6px 0}
 #hist summary{color:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:8px 0}#hist summary::after{display:none}
@@ -381,7 +414,7 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 </form></dialog>
 <dialog id="mdlg" aria-labelledby="mdt"><h2 id="mdt"></h2>
 <form id="mf" novalidate>
-<label>Valor (€)<input id="m_valor" inputmode="decimal" maxlength="12" autocomplete="off"></label>
+<label>Valor (€)<input id="m_valor" data-eur inputmode="decimal" maxlength="12" autocomplete="off"></label>
 <label>Data<input id="m_data" type="date"></label>
 <label class="w" id="m_ml">Forma de pagamento<select id="m_metodo"><option value="Transferência">Transferência</option><option value="MB WAY">MB WAY</option><option value="Débito direto">Débito direto</option><option value="Numerário">Numerário</option><option value="Cheque">Cheque</option></select></label>
 <label class="w" id="m_dl">Descrição<input id="m_desc" maxlength="120" autocomplete="off"></label>
@@ -389,7 +422,7 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 </form></dialog>
 <dialog id="qdlg" aria-labelledby="qdt"><h2 id="qdt">Quota mensal</h2>
 <form id="qf" novalidate>
-<label>Valor por mês (€)<input id="q_valor" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="q_zero"></label>
+<label>Valor por mês (€)<input id="q_valor" data-eur inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="q_zero"></label>
 <label>Dia de vencimento<input id="q_dia" type="number" min="1" max="28"></label>
 <label class="w">A partir de<select id="q_desde"></select></label>
 <small class="w" id="q_zero">Para deixar de cobrar a quota, escreve 0.</small>
@@ -397,7 +430,7 @@ form .acts{grid-column:1/-1;justify-content:flex-end;margin:0;position:sticky;bo
 </form></dialog>
 <dialog id="odlg" aria-labelledby="odt"><h2 id="odt">Orçamento e quotas</h2>
 <form id="of" novalidate>
-<label>Orçamento anual (€)<input id="o_valor" inputmode="decimal" maxlength="14" autocomplete="off"></label>
+<label>Orçamento anual (€)<input id="o_valor" data-eur inputmode="decimal" maxlength="14" autocomplete="off"></label>
 <label>Fundo de reserva (%)<input id="o_res" inputmode="decimal" maxlength="5" autocomplete="off"></label>
 <label class="w">Novas quotas a partir de<select id="o_desde"></select></label>
 <p class="w" id="o_tot" style="font-weight:600"></p>
@@ -466,6 +499,18 @@ const EN={
 "Todos os pisos": "All floors",
 "Filtrar por piso": "Filter by floor",
 "Cópia de segurança": "Backup",
+"Marca quem aparece no extrato do banco.": "Tick everyone who appears on the bank statement.",
+"Dia em que o dinheiro entrou": "Day the money arrived",
+"Quem deve": "Who owes",
+"Todos os prédios": "All buildings",
+"Já registado": "Already recorded",
+"Pagou": "Paid",
+"Quanto pagou?": "How much was paid?",
+"Quando?": "When?",
+"Guardar pagamento": "Save payment",
+"Registar pagamentos": "Record payments",
+"pagamento registado": "payment recorded",
+"pagamentos registados": "payments recorded",
 "Início": "Home",
 "Ajuda": "Help",
 "Definições": "Settings",
@@ -811,20 +856,21 @@ function home(){
 }
 function route(){
   const h=location.hash.slice(1),t=h.startsWith('i-')&&ten.find(x=>x.id===h.slice(2)),p=t?all.find(x=>x.id===t.predioId):h.startsWith('p-')&&all.find(x=>x.id===h.slice(2));
+  const qm=/^(pagamentos|dividas)(?:-(.+))?$/.exec(h);qp=qm&&all.some(x=>x.id===qm[2])?qm[2]:'';
   iid=t&&p?t.id:null;
-  view=h==='documentos'?'definicoes':['importar','definicoes','emails','ajuda','entrar'].includes(h)?h:iid?'proprietario':p?'predio':h==='predios'||/^[pi]-/.test(h)?'lista':'inicio';pid=p?p.id:null;
-  for(const v of['inicio','lista','predio','proprietario','importar','definicoes','emails','ajuda','entrar'])$('v-'+v).hidden=v!==view;
-  document.querySelectorAll('nav a').forEach(a=>a.hash===({definicoes:'',emails:'#emails',ajuda:'#ajuda',entrar:'',inicio:'#inicio'}[view]??'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  view=h==='documentos'?'definicoes':['importar','definicoes','emails','ajuda','entrar'].includes(h)?h:iid?'proprietario':p?'predio':qm?qm[1]:h==='predios'||/^[pi]-/.test(h)?'lista':'inicio';pid=p?p.id:null;
+  for(const v of['inicio','lista','predio','pagamentos','dividas','proprietario','importar','definicoes','emails','ajuda','entrar'])$('v-'+v).hidden=v!==view;
+  document.querySelectorAll('nav a').forEach(a=>a.hash===({definicoes:'',emails:'#emails',ajuda:'#ajuda',entrar:'',inicio:'#inicio',...(qp?{}:{pagamentos:'#inicio',dividas:'#inicio'})}[view]??'#predios')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   view==='definicoes'?$('defs').setAttribute('aria-current','page'):$('defs').removeAttribute('aria-current');
   // o email pede-se em Emails só enquanto faltar; depois muda-se em Definições
   const to=conf.meu||view==='definicoes'?$('s-meu'):$('e-meus'),me=$('e-meu').parentNode;if(me.parentNode!==to&&document.activeElement!==$('e-meu'))to.append(me);
-  if(view==='predio')detail(p);if(view==='proprietario')person(t,p);
+  if(view==='predio')detail(p);if(view==='proprietario')person(t,p);if(view==='pagamentos')whoPaid();if(view==='dividas')whoOwes();
 }
 {const w=matchMedia('(min-width:1000px)'),set=()=>$('pinfo').open=w.matches;set();w.addEventListener('change',set)} // em ecrãs pequenos começa fechado, para a lista ficar mais acima
 function detail(p){
   $('pn').textContent=p.nome;$('pa').textContent=addr(p);
-  const ob=of(p.id),ow=owed(ob),nd=ob.filter(t=>ledger(t.id)?.debt>0).length;$('b-owed').hidden=!ob.some(t=>ledger(t.id));$('b-owed').className=ow?'':'ok';
-  $('b-owed').innerHTML=ow?`${T('Em dívida')}<strong>${eur(ow)}</strong>${pl(nd,'proprietário','proprietários')}`:`<strong>${T('Está tudo em dia')}</strong>`;
+  const ob=of(p.id),ow=owed(ob),nd=ob.filter(t=>ledger(t.id)?.debt>0).length;$('b-owed').hidden=!ob.some(t=>ledger(t.id));$('b-owed').className=ow?'':'ok';ow?$('b-owed').href='#dividas-'+p.id:$('b-owed').removeAttribute('href');$('b-pg').href='#pagamentos-'+p.id;$('b-pg').hidden=!ob.length;
+  $('b-owed').innerHTML=ow?`${T('Em dívida')}<strong>${eur(ow)}</strong>${pl(nd,'proprietário','proprietários')}. <u>${L('Ver quem deve','See who owes')}</u>`:`<strong>${T('Está tudo em dia')}</strong>`;
   $('facts').innerHTML=[['Frações',p.fracoes],['Pisos',p.pisos],['Elevadores',p.elevadores],['NIPC',p.nipc],['Início do mandato',fdate(p.inicio)],['Fim do mandato',fdate(p.fim)&&mandate(p.fim),1],['Permilagem',of(p.id).length?pm(permil(of(p.id))):''],['Orçamento anual',p.orcamento&&eur(p.orcamento)],['Notas',p.notas]].filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div${f[0]==='Notas'?' class="w"':''}><dt>${T(f[0])}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('');
   const s0=permil(of(p.id)),s=Math.abs(s0-1000)<=.5?1000:s0,n=of(p.id).length;$('obtn').hidden=$('map').hidden=!n;$('omsg').hidden=!n||s===1000;
   $('omsg').textContent=s<1000?L(`Faltam ${pm(Math.round((1000-s)*100)/100)} para a permilagem chegar a 1000.`,`The shares are ${pm(Math.round((1000-s)*100)/100)} short of 1000.`):L(`A permilagem passa ${pm(Math.round((s-1000)*100)/100)} dos 1000.`,`The shares are ${pm(Math.round((s-1000)*100)/100)} over 1000.`);
@@ -1041,10 +1087,8 @@ const samePl=(a,b)=>JSON.stringify((a||[]).map(x=>[x.desde,x.valor,x.dia]))===JS
 let mtipo='pagamento',mid=''; // mid fica igual se carregar duas vezes em Guardar, para o pagamento não entrar repetido
 const plain=c=>(c/100).toFixed(2).replace('.',lang==='en'?'.':',');
 // Campos em euros: ao sair, 500 passa a 500,00 €; ao voltar, fica só o número, para ser fácil corrigir. O que não se percebe fica como foi escrito.
-for(const i of['m_valor','q_valor','o_valor']){
-  $(i).addEventListener('blur',()=>{const c=cents($(i).value);if(c)$(i).value=eur(c)});
-  $(i).addEventListener('focus',()=>{const c=cents($(i).value);if(c){$(i).value=plain(c);$(i).select()}});
-}
+document.addEventListener('focusout',e=>{const i=e.target;if(i.matches?.('[data-eur]')){const c=cents(i.value);if(c)i.value=eur(c)}});
+document.addEventListener('focusin',e=>{const i=e.target;if(i.matches?.('[data-eur]')){const c=cents(i.value);if(c){i.value=plain(c);i.select()}}});
 function mopen(k){
   mtipo=k;mid=crypto.randomUUID();const g=ledger(iid),pays=k==='pagamento';$('mf').reset();
   $('mdt').textContent=T(pays?'Registar pagamento':'Adicionar cobrança');$('m_ml').hidden=!pays;$('mmsg').textContent='';
@@ -1090,6 +1134,81 @@ $('b-mail').onclick=()=>{
   const x={t:'lembrete',id:t.id},b=build(x,lang);fill(b[0],b[1],lang,{src:x,was});
   mails();
 };
+// ---- Quem pagou e quem deve: registar pagamentos sem abrir cada proprietário.
+// O que está marcado ou a meio vive aqui, e não na página, para sobreviver quando ela é redesenhada com dados novos.
+let qp='',ticks=new Map(),tickP='',owing=null; // ticks: proprietário → {v: texto do valor, mid: id do pagamento}
+const byName=()=>[...all].sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt'));
+const backTo=(a)=>{const p=all.find(x=>x.id===qp);a.textContent='← '+(p?p.nome:T('Início'));a.href=p?'#p-'+p.id:'#inicio'};
+// Redesenha uma lista só se mudou, e devolve o cursor ao campo onde estava.
+function redraw(el,html){
+  if(el._h===html)return;const f=document.activeElement,id=el.contains(f)&&f.id;el._h=html;el.innerHTML=html;if(id)$(id)?.focus({preventScroll:true});
+}
+const okDate=d=>!d?'Indica a data.':d>today()?'A data do pagamento não pode ser no futuro.':!/^20\d\d-/.test(d)?'Confirma a data: o ano não parece certo.':'';
+const newPay=(id,data,valor)=>{const m={id,tipo:'pagamento',data,valor,desc:'',metodo:''},not=d=>{d.movimentos=d.movimentos.filter(x=>x.id!==id)};return[d=>{not(d);d.movimentos.push(m)},not]};
+function whoPaid(){
+  backTo($('pg-b'));if(!$('pg-d').value)$('pg-d').value=today();
+  const p=all.find(x=>x.id===(qp||tickP))||byName()[0],d=$('pg-d').value,m=/^20\d\d-\d\d/.test(d)?d.slice(0,7):today().slice(0,7);
+  if(p&&p.id!==tickP){tickP=p.id;ticks.clear();$('pg-m').textContent=''}
+  $('pg-p').innerHTML=byName().map(x=>`<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');$('pg-p').value=p?.id||'';
+  $('pg-t').textContent=L('Quem pagou em ','Who paid in ')+mname(m,m.slice(0,4)===today().slice(0,4)?{month:'long'}:undefined)+'?';
+  const ts=p?of(p.id).sort(byF):[];$('pg-n').hidden=!!ts.length;$('pg-l').hidden=$('pg-f').hidden=!ts.length;
+  for(const id of ticks.keys())if(!ts.some(t=>t.id===id))ticks.delete(id);
+  redraw($('pg-l'),ts.map((t,i)=>{
+    const g=ledger(t.id),got=(g?.mv||[]).filter(x=>x.tipo==='pagamento'&&x.data.slice(0,7)===m),k=ticks.get(t.id),who=`<b>${esc(t.nome)}</b><small>${T('Fração')} ${esc(fl(t))}${g?.debt?`. <span class="bad">${L('Deve ','Owes ')}${eur(g.debt)}</span>`:''}</small>`;
+    if(got.length&&!k)return`<li><div>${who}</div><span class="good">${T('Já registado')}</span><span class="v">${eur(got.reduce((a,x)=>a+x.valor,0))}</span></li>`;
+    return`<li${k?' class="on"':''} data-t="${esc(t.id)}"><label for="pg-c${i}"><input type="checkbox" id="pg-c${i}"${k?' checked':''}><span>${who}</span></label>${k?`<input class="v" id="pg-v${i}" data-eur inputmode="decimal" maxlength="12" autocomplete="off" value="${esc(k.v)}" aria-label="${L('Valor pago por ','Amount paid by ')}${esc(t.nome)}">`:`<span class="v">${g?.quota?.valor?eur(g.quota.valor):'—'}</span>`}</li>`}).join(''));
+  paidSum();
+}
+function paidSum(){
+  const n=ticks.size,tot=[...ticks.values()].reduce((a,x)=>a+cents(x.v),0);
+  $('pg-s').textContent=n?L(`${pl(n,'marcado','marcados')}, ${eur(tot)}`,`${n} ticked, ${eur(tot)}`):L('Ninguém marcado','Nobody ticked');
+  $('pg-go').textContent=n?L(`Guardar ${pl(n,'pagamento','pagamentos')}`,`Save ${n} ${n===1?'payment':'payments'}`):L('Guardar pagamentos','Save payments');$('pg-go').disabled=!n||busy;
+}
+$('pg-l').addEventListener('change',e=>{
+  if(e.target.type!=='checkbox')return;const id=e.target.closest('[data-t]').dataset.t,g=ledger(id);
+  if(busy){e.target.checked=ticks.has(id);return}
+  if(e.target.checked){const v=g?.quota?.valor||g?.debt||0;ticks.set(id,{v:v?eur(v):'',mid:crypto.randomUUID()})}else ticks.delete(id);
+  $('pg-m').textContent='';whoPaid();
+});
+$('pg-l').addEventListener('input',e=>{const k=e.target.matches('.v')&&ticks.get(e.target.closest('[data-t]').dataset.t);if(k){k.v=e.target.value;$('pg-m').textContent='';paidSum()}});
+$('pg-d').onchange=()=>{$('pg-m').textContent='';whoPaid()};
+$('pg-p').onchange=()=>location.hash='pagamentos-'+$('pg-p').value;
+$('pg-go').onclick=async()=>{
+  if(busy||!ticks.size)return;if(!payOk){$('pg-m').textContent=T(payErr);return}
+  const d=$('pg-d').value,bad=okDate(d);if(bad){$('pg-m').textContent=T(bad);return $('pg-d').focus()}
+  const no=[...ticks].find(x=>!cents(x[1].v));
+  if(no){$('pg-m').textContent=L('Indica quanto pagou ','Enter how much was paid by ')+(ten.find(t=>t.id===no[0])?.nome||'')+'.';return $('pg-l').querySelector(`[data-t="${CSS.escape(no[0])}"] .v`)?.focus()}
+  busy=true;$('pg-go').disabled=true;$('pg-m').textContent='';const backs=[],n=ticks.size;let err='';
+  for(const[id,k]of[...ticks]){
+    try{backs.push(await savePay(id,...newPay(k.mid,d,cents(k.v))));ticks.delete(id)}
+    catch(x){err=`${backs.length?L(`Ficaram guardados ${backs.length} de ${n}. `,`${backs.length} of ${n} were saved. `):''}${ten.find(t=>t.id===id)?.nome||''}: ${T(saveErr(x))}`;break}
+  }
+  busy=false;whoPaid();$('pg-m').textContent=err;
+  if(backs.length)toast(pl(backs.length,'pagamento registado','pagamentos registados')+'.',async()=>{for(const f of backs)await f()});
+};
+function whoOwes(){
+  backTo($('dv-b'));
+  $('dv-p').innerHTML=`<option value="">${T('Todos os prédios')}</option>`+byName().map(x=>`<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');$('dv-p').value=qp;
+  const a=ten.filter(t=>!qp||t.predioId===qp).map(t=>({t,p:all.find(p=>p.id===t.predioId),g:ledger(t.id)})).filter(x=>x.p&&x.g?.debt).sort((x,y)=>x.g.late[0].data.localeCompare(y.g.late[0].data)||y.g.debt-x.g.debt);
+  if(!a.some(x=>x.t.id===owing?.id))owing=null;
+  $('dv-s').textContent=a.length?`${pl(a.length,'proprietário','proprietários')}, ${eur(a.reduce((n,x)=>n+x.g.debt,0))}. ${L('Primeiro, quem deve há mais tempo.','Longest overdue first.')}`:T('Está tudo em dia');
+  redraw($('dv-l'),a.map(({t,p,g})=>{const o=owing?.id===t.id,n=-gap(g.late[0].data);
+    return`<li${o?' class="on"':''} data-t="${esc(t.id)}"><div class="r"><div><a href="#i-${esc(t.id)}">${esc(t.nome)}</a><small>${esc(p.nome)}, ${T('Fração').toLowerCase()} ${esc(fl(t))}. ${L('Há ','')}${pl(n,'dia','dias')}${L('',' ago')}</small></div><strong class="bad">${eur(g.debt)}</strong>${o?'':`<button data-pay>${T('Pagou')}<span class="vh"> ${esc(t.nome)}</span></button>`}</div>${o?`<form novalidate><label>${T('Quanto pagou?')}<input id="dv-v" data-eur inputmode="decimal" maxlength="12" autocomplete="off" value="${esc(owing.v)}"></label><label>${T('Quando?')}<input id="dv-d" type="date" value="${esc(owing.d)}"></label><button class="main">${T('Guardar pagamento')}</button><button type="button" data-no>${T('Cancelar')}</button><p id="dv-m" class="msg warn" role="alert"></p></form>`:''}</li>`}).join(''));
+}
+$('dv-p').onchange=()=>location.hash='dividas'+($('dv-p').value?'-'+$('dv-p').value:'');
+$('dv-l').addEventListener('click',e=>{
+  if(busy)return;if(e.target.closest('[data-no]')){const id=owing?.id;owing=null;whoOwes();$('dv-l').querySelector(`[data-t="${CSS.escape(id||'')}"] [data-pay]`)?.focus();return}
+  if(!e.target.closest('[data-pay]'))return;const id=e.target.closest('[data-t]').dataset.t;owing={id,v:eur(ledger(id).debt),d:today(),mid:crypto.randomUUID()};whoOwes();$('dv-v').focus();
+});
+$('dv-l').addEventListener('input',e=>{if(!owing)return;if(e.target.id==='dv-v')owing.v=e.target.value;if(e.target.id==='dv-d')owing.d=e.target.value;$('dv-m').textContent=''});
+$('dv-l').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy||!owing)return;const o=owing,say=(t,i)=>{if($('dv-m'))$('dv-m').textContent=T(t);if(i)$(i)?.focus()},v=cents(o.v),bad=okDate(o.d);
+  if(!v)return say('Indica um valor maior do que zero, como 35,00.','dv-v');if(bad)return say(bad,'dv-d');
+  busy=true;
+  try{const back=await savePay(o.id,...newPay(o.mid,o.d,v));owing=null;whoOwes();toast(L(`Pagamento de ${eur(v)} registado.`,`Payment of ${eur(v)} recorded.`),back)}
+  catch(x){say(saveErr(x))}
+  busy=false;
+});
 // ---- Orçamento: quota de cada um = (orçamento + fundo de reserva) / 12 x permilagem / 1000
 function oread(){return{v:cents($('o_valor').value),res:num($('o_res').value)}}
 function odraw(){
@@ -1648,7 +1767,7 @@ const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informaç
 ["Quotas e pagamentos", "Fees and payments", [["Como calculo as quotas a partir do orçamento?", "How do I work out the fees from the budget?", "Abre o prédio e carrega em Orçamento e quotas. Escreves o orçamento anual e a percentagem do fundo de reserva, e vês a quota atual e a nova de cada proprietário antes de aplicar.", "Open the building and press Budget and fees. Enter the annual budget and the reserve fund percentage, and you see each owner's current and new fee before applying them."],
 ["Posso definir uma quota diferente só para um proprietário?", "Can I set a different fee for one owner?", "Sim. Na página do proprietário, carrega em Alterar quota e escolhe o valor, o dia de vencimento e o mês em que começa.", "Yes. On the owner's page, press Change fee and choose the amount, the due day and the starting month."],
 ["Como sei quem tem dívidas?", "How do I see who owes money?", "Na página do prédio, os saldos em dívida aparecem a vermelho e o botão Em dívida mostra só essas pessoas. Na página do proprietário vês o total, há quantos dias está em atraso, as últimas 12 quotas e o próximo pagamento.", "On the building page, debts are shown in red and the Owed button lists only those people. The owner's page shows the total, how many days it is overdue, the last 12 fees and the next payment."],
-["Como registo um pagamento?", "How do I record a payment?", "Na página do proprietário, carrega em Registar pagamento. O valor em dívida já vem preenchido e podes alterá-lo. O dinheiro abate primeiro à dívida mais antiga, e o que sobrar fica como crédito.", "On the owner's page, press Record payment. The amount owed is already filled in and you can change it. The money goes to the oldest debt first, and anything left stays as credit."],
+["Como registo um pagamento?", "How do I record a payment?", "Na página do prédio, carrega em Registar pagamentos e marca quem pagou: ficam todos registados de uma vez. Para uma só pessoa, usa o botão Pagou em Quem deve, ou Registar pagamento na página dela. O dinheiro abate primeiro à dívida mais antiga, e o que sobrar fica como crédito.", "On the building page, press Record payments and tick who paid: they are all recorded at once. For one person, use the Paid button in Who owes, or Record payment on their page. The money goes to the oldest debt first, and anything left stays as credit."],
 ["Posso cobrar uma despesa extra?", "Can I charge for something extra?", "Sim, com Adicionar cobrança, na página do proprietário. Por enquanto é feita pessoa a pessoa.", "Yes, with Add charge on the owner's page. For now it is done one person at a time."],
 ["Como vejo que meses estão pagos em todo o prédio?", "How do I see which months are paid across the building?", "Abre o prédio e carrega em Mapa de pagamentos. Escolhes o ano e se queres Excel ou PDF. O ficheiro tem uma linha por proprietário e mostra, mês a mês, o que está pago, em falta ou ainda por vencer.", "Open the building and press Payment map. Choose the year and whether you want Excel or PDF. The file has one row per owner and shows, month by month, what is paid, unpaid or not yet due."],
 ["Como descarrego um recibo?", "How do I download a receipt?", "Em Movimentos, cada pagamento tem um botão Recibo. O PDF traz os dados do prédio e do proprietário, o que foi pago e um número próprio. Sai sempre em português.", "Under Transactions, each payment has a Receipt button. The PDF has the building's and owner's details, what was paid and its own number. It is always in Portuguese."]]],
