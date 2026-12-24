@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-6ZZce2Eedph7etOgQWg10mHFtBAMiGXfTPN6NRWt37o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-Ny1hutQIGioi/mYoE5k0AKEWaL/Lxea8Wwd994bq+n8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -1594,6 +1594,7 @@ function mail(){
   if(f){emsg(f[0]);const i=[...$('e-campos').querySelectorAll('[data-k]')].find(x=>x.dataset.k===f[1]);if(i){$('e-ct').textContent=T(f[0]);$('e-ct').classList.add('warn');i.classList.add('bad');i.focus()}else $('e-corpo').focus();return null}
   return{me,bcc:p?to:[],a,c,para:p?(dest?ten.find(x=>x.id===dest).nome+', ':'')+p.nome:me,n:p?to.length:1};
 }
+$('s-form').onsubmit=e=>{e.preventDefault();document.activeElement?.blur()}; // Enter grava, como sair do campo
 $('e-abrir').onclick=e=>{
   const m=mail();if(!m){e.preventDefault();return}
   const q=Object.entries({to:m.me,bcc:m.bcc.join(','),su:m.a,body:m.c}).filter(x=>x[1]).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
@@ -1656,7 +1657,7 @@ const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informaç
 ["Porque só vejo o botão Abrir no Gmail?", "Why do I only see the Open in Gmail button?", "O envio direto e a escrita com o Claude só existem na versão aberta no Claude, com o Gmail ligado. No site público, Abrir no Gmail abre a mensagem já preenchida e és tu que a envias.", "Direct sending and writing with Claude only exist in the version opened in Claude, with Gmail connected. On the public site, Open in Gmail opens the message already filled in and you send it yourself."],
 ["Porque aparecem 0 destinatários?", "Why does it say 0 recipients?", "Os emails de exemplo (example.com) não existem e são ignorados. Em Definições podes escrever emails de teste que os substituem.", "The sample addresses (example.com) do not exist and are skipped. In Settings you can enter test addresses that replace them."],
 ["Os emails saem em português ou em inglês?","Are the emails in Portuguese or English?","No idioma que tiveres escolhido em Definições. Se mudares de idioma com um modelo ou lembrete aberto, o texto muda também e os dados preenchidos mantêm-se.","In the language chosen in Settings. If you switch language with a template or reminder open, the text switches too and the details you filled in stay."],["Como envio um lembrete a quem deve?", "How do I remind someone who owes money?", "Na página do proprietário, carrega em Enviar lembrete. O email abre com o valor e as quotas em atraso, para reveres antes de enviar.", "On the owner's page, press Send reminder. The email opens with the amount and the overdue fees, for you to check before sending."]]],
-["Excel", "Excel", [["Como importo prédios de um Excel?", "How do I import buildings from Excel?", "Em Prédios, carrega em Importar de um Excel. Descarrega o modelo, preenche uma aba por prédio e uma linha por fração, e escolhe o ficheiro. Vês o que vai entrar antes de gravar.", "In Buildings, press Import from Excel. Download the template, fill in one sheet per building and one row per unit, and choose the file. You see what will be added before saving.", "documentos", "Abrir Documentos", "Open Documents"],
+["Excel", "Excel", [["Como importo prédios de um Excel?", "How do I import buildings from Excel?", "Em Prédios, carrega em Importar de um Excel. Descarrega o modelo, preenche uma aba por prédio e uma linha por fração, e escolhe o ficheiro. Vês o que vai entrar antes de gravar.", "In Buildings, press Import from Excel. Download the template, fill in one sheet per building and one row per unit, and choose the file. You see what will be added before saving.", "importar", "Importar de um Excel", "Import from Excel"],
 ["Se importar o mesmo ficheiro duas vezes, fica tudo repetido?", "If I import the same file twice, is everything duplicated?", "Não. Os prédios e proprietários que já existem são atualizados. A importação nunca apaga ninguém: se uma fração mudou de dono, corrige-a à mão.", "No. Buildings and owners that already exist are updated. Importing never deletes anyone: if a unit changed hands, correct it by hand."]]],
 ["Dados e definições", "Data and settings", [["Como entro na minha conta?", "How do I sign in?", "@LOGIN", "@LOGIN"],
 ["Os meus dados ficam guardados?", "Is my data saved?", "@DEMO", "@DEMO"],
