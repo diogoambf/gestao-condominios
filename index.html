@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-sJJvis7RHzUQzyko4eiR+lRgXt8S12pB2h0agl+vOOY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-/rORrBQHCmgqRvfc57CQW467iOJ21jYlz47HrG1Fauc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -1429,7 +1429,10 @@ function mails(){
 // ---- Campos do email: cada [campo] do texto tem um input por cima, e o texto acompanha o que lá se escreve.
 // marks guarda onde está cada campo (f: a = assunto, c = corpo), para continuar certo mesmo que o texto seja editado à mão.
 const box={a:$('e-assunto'),c:$('e-corpo')},prev={a:'',c:''};
-let marks=[],vals={},ml='pt',fkey='',src=null,dest=null; // dest: proprietário a quem o lembrete se refere
+let marks=[],vals={},ml='pt',fkey='',src=null,dest=null,owes=null; // dest: proprietário a quem o lembrete se refere; owes: a dívida que o texto diz
+const debtKey=id=>JSON.stringify(ledger(id)?.late.map(c=>[c.mes||c.id,c.valor-c.pago])||[]);
+// O texto deixou de ser um lembrete: volta a ser para todos.
+const everyone=()=>{off.clear();listKey='';mails()};
 const kind=k=>{const n=norm(k),d=/\b(data|date)\b/.test(n),h=/\b(horas?|time)\b/.test(n);return n==='predio'?'predio':n==='ordem de trabalhos'?'lista':n==='agua ou luz'?'corte':/^mes\b|\bmonth$/.test(n)?'mes':d&&!h?'date':h&&!d?'time':'text'};
 function say(k){
   const v=String(Object.hasOwn(vals,k)&&vals[k]||'').replace(/[\[\]]/g,'').trim();if(!v)return hold(k);
@@ -1453,7 +1456,7 @@ function typed(f){
   while(p<n&&a[p]===b[p])p++;while(q<n-p&&a[a.length-1-q]===b[b.length-1-q])q++;
   const end=a.length-q,d=b.length-a.length;
   marks=marks.filter(m=>m.f!==f||m.e<=p||m.s>=end);for(const m of marks)if(m.f===f&&m.s>=end&&m.e>p){m.s+=d;m.e+=d}
-  prev[f]=b;if(!box.a.value.trim()&&!box.c.value.trim())dest=null;scan();fields();tongue();
+  prev[f]=b;if(dest&&!box.a.value.trim()&&!box.c.value.trim()){dest=owes=null;everyone()}scan();fields();tongue();
 }
 const months=()=>Array.from({length:15},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+i-2);return[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),d.toLocaleDateString(lang==='en'?'en-GB':'pt-PT',{month:'long',year:'numeric'})]});
 function fields(){
@@ -1482,13 +1485,14 @@ function check2(all_){
   if(hi&&hf&&hf<=hi)return['A hora de fim tem de ser depois da hora de início.','hora de fim'];
   if(d1&&d2&&(d2<d1||d2===d1&&h1&&h2&&h2<=h1))return['A 2.ª convocatória tem de ser depois da primeira.',d2<d1?'data da 2.ª convocatória':'hora da 2.ª convocatória'];
 }
-const DK='condominios.rascunho',state=()=>({a:box.a.value,c:box.c.value,m:marks.map(m=>({...m})),v:{...vals},l:ml,s:src,d:dest});
+const DK='condominios.rascunho',state=()=>({a:box.a.value,c:box.c.value,m:marks.map(m=>({...m})),v:{...vals},l:ml,s:src,d:dest,q:owes});
 const draft=()=>{try{localStorage.setItem(DK,JSON.stringify(state()))}catch(e){}};
-function load(d){box.a.value=prev.a=d.a||'';box.c.value=prev.c=d.c||'';marks=(d.m||[]).filter(m=>box[m.f]&&m.e<=box[m.f].value.length);vals=d.v||{};ml=d.l||'pt';src=d.s||null;dest=d.d||null;scan();auto();fkey='';fields();tongue()}
+function load(d){box.a.value=prev.a=d.a||'';box.c.value=prev.c=d.c||'';marks=(d.m||[]).filter(m=>box[m.f]&&m.e<=box[m.f].value.length);vals=d.v||{};ml=d.l||'pt';src=d.s||null;dest=d.d||null;owes=d.q??null;scan();auto();fkey='';fields();tongue()}
 try{let d=JSON.parse(localStorage.getItem(DK)||'{}');if(Array.isArray(d))d={a:d[0],c:d[1]};load(d)}catch(e){}
 function fill(a,c,l,o={}){
-  const old=state();load({a,c,v:o.v||{},l,s:o.src,d:o.d||(o.src?.t==='lembrete'?o.src.id:null)});for(const k of new Set(marks.map(m=>m.k)))put(k);
-  draft();emsg();info();if(!o.quiet&&(old.a||old.c))toast('Texto preenchido.',()=>{load(old);draft();info()});
+  const old=state(),d=o.d||(o.src?.t==='lembrete'?o.src.id:null);load({a,c,v:o.v||{},l,s:o.src,d,q:o.q??(d?debtKey(d):null)});for(const k of new Set(marks.map(m=>m.k)))put(k);
+  if(old.d&&!dest)everyone();
+  draft();emsg();info();if(!o.quiet&&(old.a||old.c))toast('Texto preenchido.',()=>{load(old);only();listKey='';mails();draft()});
 }
 const bye=l=>(l==='en'?'\n\nKind regards,\n':'\n\nCom os melhores cumprimentos,\n')+(conf.assinatura||(l==='en'?'The management':'A Administração'));
 // Constrói o texto de um modelo ou de um lembrete no idioma pedido: [assunto, corpo], ou null se já não for possível.
@@ -1514,7 +1518,7 @@ $('e-trad').onclick=async()=>{
     const ai=await window.claude.use('sample');if(!ai)throw 0;
     const o=await ai.json(`Traduz este email para ${to==='en'?'inglês britânico':'português de Portugal'}. Mantém o sentido, o tom, os parágrafos, os nomes e os valores. O que estiver entre parênteses retos fica exatamente igual, sem traduzir. Responde só com JSON: {"assunto":"...","mensagem":"..."}\n${JSON.stringify({assunto:raw('a'),mensagem:raw('c')})}`);
     if(typeof o?.assunto!=='string'||typeof o?.mensagem!=='string')throw 0;
-    fill(o.assunto,o.mensagem,to,{v,d:dest});
+    fill(o.assunto,o.mensagem,to,{v,d:dest,q:owes});
   }catch(x){emsg('Não foi possível traduzir o texto. Tenta de novo.')}
   b.disabled=false;tongue();
 };
@@ -1533,7 +1537,13 @@ function mail(){
   const{p,to}=people(),me=$('e-meu').value.trim(),a=$('e-assunto').value.trim(),c=$('e-corpo').value.trim();
   const bad=!okMail(me)?['Indica o teu email em “O meu email e assinatura”.','e-meu']:p&&!to.length?['Escolhe pelo menos um proprietário com email.','e-para']:!a?['Escreve o assunto.','e-assunto']:!c?['Escreve a mensagem.','e-corpo']:null;
   if(bad){emsg(bad[0]);if(bad[1]==='e-meu')$('e-def').open=true;$(bad[1]).focus();return null}
-  if(p&&dest){const t=ten.find(x=>x.id===dest),em=(t?.email||'').trim().toLowerCase();if(!t||to.length!==1||to[0].toLowerCase()!==em){emsg(L(`Este lembrete tem a dívida de ${t?.nome||'uma pessoa'} e só pode ser enviado a essa pessoa.`,`This reminder shows what ${t?.nome||'one person'} owes and can only be sent to that person.`));$('e-para').focus();return null}}
+  if(p&&dest){const t=ten.find(x=>x.id===dest),em=(t?.email||'').trim().toLowerCase();if(!t||to.length!==1||to[0].toLowerCase()!==em){emsg(L(`Este lembrete tem a dívida de ${t?.nome||'uma pessoa'} e só pode ser enviado a essa pessoa.`,`This reminder shows what ${t?.nome||'one person'} owes and can only be sent to that person.`));$('e-para').focus();return null}
+    // a pessoa pode ter pago, ou ter vencido outra quota, depois de o lembrete ser escrito
+    if(owes!==debtKey(dest)){
+      const b=build({t:'lembrete',id:dest},lang),mine=src?.t==='lembrete';if(b&&mine)fill(b[0],b[1],lang,{src,quiet:1});
+      emsg(!b?L(`${t.nome} já não tem valores em atraso. Este lembrete não foi enviado.`,`${t.nome} no longer owes anything. This reminder was not sent.`):mine?L('A dívida mudou, por isso atualizámos o texto. Confirma-o e carrega outra vez.','The debt changed, so we updated the text. Check it and press again.'):L('A dívida mudou desde que este lembrete foi escrito. Volta à página do proprietário e carrega em Enviar lembrete.','The debt has changed since this reminder was written. Go back to the owner’s page and press Send reminder.'));
+      return null}
+  }
   const f=check2(!!p);
   if(f){emsg(f[0]);const i=[...$('e-campos').querySelectorAll('[data-k]')].find(x=>x.dataset.k===f[1]);if(i){$('e-ct').textContent=T(f[0]);$('e-ct').classList.add('warn');i.classList.add('bad');i.focus()}else $('e-corpo').focus();return null}
   return{me,bcc:p?to:[],a,c,para:p?(dest?ten.find(x=>x.id===dest).nome+', ':'')+p.nome:me,n:p?to.length:1};
