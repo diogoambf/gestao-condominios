@@ -93,6 +93,48 @@ test.describe('on the due date', () => {
   });
 });
 
+for (const [language, cases] of Object.entries({
+  pt: { 500: '500,00 €', '35,5': '35,50 €', '1.234': '1234,00 €', '12345,6': '12 345,60 €', '0,05': '0,05 €' },
+  en: { 500: '€500.00', 35.5: '€35.50', '1,234': '€1,234.00', '12345.6': '€12,345.60' },
+})) {
+  test(`euro fields show the full amount after leaving them (${language})`, async ({ page }) => {
+    await newOwner(page);
+    await page.click('#l-' + language);
+    await page.click('#n-quota');
+    for (const [typed, shown] of Object.entries(cases)) {
+      await page.fill('#q_valor', typed);
+      await page.locator('#q_dia').focus();
+      await expect(page.locator('#q_valor')).toHaveValue(shown.replace(/ /g, '\u00a0'));
+      // Coming back shows only the number, and leaving again never changes the amount.
+      await page.locator('#q_valor').focus();
+      await expect(page.locator('#q_valor')).toHaveValue(/^[\d.,]+$/);
+      await page.locator('#q_dia').focus();
+      await expect(page.locator('#q_valor')).toHaveValue(shown.replace(/ /g, '\u00a0'));
+    }
+    // Coming back with the Tab key and typing replaces the old amount.
+    await page.fill('#q_valor', '20');
+    await page.locator('#q_dia').focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.type('70');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#q_valor')).toHaveValue(language === 'pt' ? '70,00\u00a0€' : '€70.00');
+    // What cannot be understood stays as it was typed.
+    await page.fill('#q_valor', 'abc');
+    await page.locator('#q_dia').focus();
+    await expect(page.locator('#q_valor')).toHaveValue('abc');
+  });
+}
+
+test('the amount shown after leaving the field is the amount saved', async ({ page }) => {
+  await newOwner(page);
+  await page.click('#b-extra');
+  await page.fill('#m_valor', '12345,6');
+  await page.fill('#m_desc', 'Obras');
+  await expect(page.locator('#m_valor')).toHaveValue('12\u00a0345,60\u00a0€');
+  await page.click('#msave');
+  await expect(page.locator('#mrows')).toContainText('12 345,60 €');
+});
+
 test('the yearly budget is split by each owner’s share', async ({ page }) => {
   await open(page, 'p-demo-1');
   await page.click('#obtn');

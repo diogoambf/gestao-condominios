@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-OyvgXAd+2Hb4xqKZp5v/aJHGT/+F6eOKiQKglVijo7U='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-sJJvis7RHzUQzyko4eiR+lRgXt8S12pB2h0agl+vOOY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -1019,6 +1019,11 @@ async function savePay(id,f,undo){
 const samePl=(a,b)=>JSON.stringify((a||[]).map(x=>[x.desde,x.valor,x.dia]))===JSON.stringify((b||[]).map(x=>[x.desde,x.valor,x.dia]));
 let mtipo='pagamento',mid=''; // mid fica igual se carregar duas vezes em Guardar, para o pagamento não entrar repetido
 const plain=c=>(c/100).toFixed(2).replace('.',lang==='en'?'.':',');
+// Campos em euros: ao sair, 500 passa a 500,00 €; ao voltar, fica só o número, para ser fácil corrigir. O que não se percebe fica como foi escrito.
+for(const i of['m_valor','q_valor','o_valor']){
+  $(i).addEventListener('blur',()=>{const c=cents($(i).value);if(c)$(i).value=eur(c)});
+  $(i).addEventListener('focus',()=>{const c=cents($(i).value);if(c){$(i).value=plain(c);$(i).select()}});
+}
 function mopen(k){
   mtipo=k;mid=crypto.randomUUID();const g=ledger(iid),pays=k==='pagamento';$('mf').reset();
   $('mdt').textContent=T(pays?'Registar pagamento':'Adicionar cobrança');$('m_ml').hidden=!pays;$('mmsg').textContent='';
