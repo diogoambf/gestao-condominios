@@ -1158,6 +1158,10 @@ function whoPaid(){
   $('pg-t').textContent=L('Quem pagou em ','Who paid in ')+mname(m,m.slice(0,4)===today().slice(0,4)?{month:'long'}:undefined)+'?';
   const ts=p?of(p.id).sort(byF):[];$('pg-n').hidden=!!ts.length;$('pg-l').hidden=$('pg-f').hidden=!ts.length;
   for(const id of ticks.keys())if(!ts.some(t=>t.id===id))ticks.delete(id);
+  // mudou a data, ou outro dispositivo registou: quem já tem pagamento nesse mês é desmarcado, para não entrar duas vezes
+  const twice=busy?[]:ts.filter(t=>ticks.has(t.id)&&ledger(t.id)?.mv.some(x=>x.tipo==='pagamento'&&x.data.slice(0,7)===m));
+  for(const t of twice)ticks.delete(t.id);
+  if(twice.length)$('pg-m').textContent=L('Já têm pagamento nesse mês e foram desmarcados: ','Already have a payment that month and were unticked: ')+twice.map(t=>t.nome).join(', ')+'.';
   redraw($('pg-l'),ts.map((t,i)=>{
     const g=ledger(t.id),got=(g?.mv||[]).filter(x=>x.tipo==='pagamento'&&x.data.slice(0,7)===m),k=ticks.get(t.id),who=`<b>${esc(t.nome)}</b><small>${T('Fração')} ${esc(fl(t))}${g?.debt?`. <span class="bad">${L('Deve ','Owes ')}${eur(g.debt)}</span>`:''}</small>`;
     if(got.length&&!k)return`<li><div>${who}</div><span class="good">${T('Já registado')}</span><span class="v">${eur(got.reduce((a,x)=>a+x.valor,0))}</span></li>`;
