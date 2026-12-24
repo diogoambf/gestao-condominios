@@ -34,11 +34,11 @@ input::placeholder{color:var(--soft)}
 </style>
 <script>
 // Ligação ao Supabase (login e dados). Vazio: sem login, só demonstração. A chave é a pública ("publishable" ou "anon"); nunca pôr aqui a "secret".
-const CLOUD={url:'',key:''};
+const CLOUD={url:'https://uzprrvpfcagnovkafafp.supabase.co',key:'sb_publishable_N5WYgeKPdQa1k0afSS5jWA_iHw2vuSO',google:false};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-OXqolQWN6MsEvw8FIGk7+2AaB88WA+0pafoFnQtRRrY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-qfEe8cKJF6vf8NgcA5c84NIH82X8p3zStDhRrUt82XM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -1980,6 +1980,7 @@ function account(){
   const on=cloudOn();$('conta').hidden=!!window.claude;$('conta').textContent=T(user?'A minha conta':'Entrar');
   $('l-fora').hidden=!!user;$('l-dentro').hidden=!user;$('l-quem').textContent=user?.email||'';$('l-op').hidden=!!user;$('l-sair').hidden=!user;$('l-demo').hidden=!!user;
   for(const i of['l-google','l-link','l-email'])$(i).disabled=!on;
+  $('l-google').hidden=$('l-google').nextElementSibling.hidden=!CLOUD.google; // sem Google configurado, só o link por email
   const m=lmsg||(!on?['O login ainda não está ativo. Por agora, podes usar a aplicação sem entrar.']:null);$('l-msg').hidden=!m;$('l-msg').textContent=m?T(m[0]):'';$('l-msg').className=m?.[1]?'good':'warn';
 }
 $('l-google').onclick=async()=>{

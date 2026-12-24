@@ -62,7 +62,7 @@ Para guardar dados a sério, muda `let DEMO=true` para `let DEMO=false` em `inde
 3. Em **Authentication → URL Configuration**, põe `https://diogoambf.github.io/gestao-condominios/` em **Site URL** e em **Redirect URLs**.
 4. No Google Cloud, em **Google Auth Platform → Clients**, cria um cliente **Web application**. Em **Authorized JavaScript origins** põe `https://diogoambf.github.io`; em **Authorized redirect URIs** põe o endereço de retorno que o Supabase mostra na página do Google.
 5. No Supabase, em **Authentication → Providers → Google**, cola o Client ID e o Client Secret.
-6. Em `index.html`, preenche `CLOUD` com o endereço do projeto e a chave pública. A chave secreta e o Client Secret nunca vão para este repositório.
+6. Em `index.html`, preenche `CLOUD` com o endereço do projeto e a chave pública. Põe `google:true` só depois de o login com o Google estar configurado; até lá, o botão fica escondido. A chave secreta e o Client Secret nunca vão para este repositório.
 
 Para dar acesso a mais alguém: `insert into public.autorizados values ('email@exemplo.pt');`. Mantém ligada a confirmação de email no Supabase.
 
