@@ -92,6 +92,36 @@ test('after a reminder, the next notice goes to everyone again', async ({ page }
   await expect(page.locator('#e-info')).toContainText('2 destinatários');
 });
 
+test('undoing a reminder brings back the notice, with the same building and people', async ({ page }) => {
+  await newOwner(page);
+  await setFee(page, '50,00', '2026-10');
+  await expectBalance(page, 'Em dívida', '−150,00 €');
+  await page.click('#iback');
+  for (const [unit, name] of [['B', 'Rui Teste'], ['C', 'Eva Teste']]) await addOwner(page, { name, email: unit + '@teste.pt', unit });
+  await newOwner(page, { building: 'Outro Prédio', name: 'Zé Teste', email: 'ze@teste.pt' });
+  await setFee(page, '50,00', '2026-12');
+
+  // A notice to everyone in the first building except Eva.
+  await page.goto('/#emails');
+  await page.selectOption('#e-para', { label: 'Prédio Teste (3)' });
+  await page.selectOption('#e-modelo', 'obras');
+  await page.evaluate(() => (document.querySelector('#e-det').open = true));
+  await page.locator('#e-lista label', { hasText: 'Eva Teste' }).click();
+  await expect(page.locator('#e-info')).toContainText('2 destinatários');
+
+  // A reminder to someone in another building, undone.
+  await page.goto('/#predios');
+  await page.locator('#rows .name', { hasText: 'Outro Prédio' }).click();
+  await page.locator('#trows .name').click();
+  await page.click('#b-mail');
+  await expect(page.locator('#e-info')).toContainText('1 destinatário');
+  await page.click('#undo');
+  await expect(page.locator('#e-assunto')).toHaveValue(/Obras/);
+  await expect(page.locator('#e-para option:checked')).toHaveText('Prédio Teste (3)');
+  await expect(page.locator('#e-info')).toContainText('2 destinatários');
+  await expect(page.locator('#e-lista label', { hasText: 'Eva Teste' }).locator('input')).not.toBeChecked();
+});
+
 test('a notice to a building hides the addresses from each other', async ({ page }) => {
   await newOwner(page);
   await page.click('#iback');

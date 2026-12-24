@@ -1061,8 +1061,8 @@ $('qf').addEventListener('submit',async e=>{
 });
 $('b-mail').onclick=()=>{
   const t=ten.find(x=>x.id===iid),p=all.find(x=>x.id===t?.predioId),g=t&&ledger(t.id);if(!p||!g?.debt)return;
-  $('e-para').value=p.id;off=new Set(of(p.id).filter(x=>x.id!==t.id).map(x=>x.id));listKey='';location.hash='emails';
-  const x={t:'lembrete',id:t.id},b=build(x,lang);fill(b[0],b[1],lang,{src:x});
+  const was=picked();$('e-para').value=p.id;off=new Set(of(p.id).filter(x=>x.id!==t.id).map(x=>x.id));listKey='';location.hash='emails';
+  const x={t:'lembrete',id:t.id},b=build(x,lang);fill(b[0],b[1],lang,{src:x,was});
   mails();
 };
 // ---- Orçamento: quota de cada um = (orçamento + fundo de reserva) / 12 x permilagem / 1000
@@ -1497,10 +1497,13 @@ const DK='condominios.rascunho',state=()=>({a:box.a.value,c:box.c.value,m:marks.
 const draft=()=>{try{localStorage.setItem(DK,JSON.stringify(state()))}catch(e){}};
 function load(d){box.a.value=prev.a=d.a||'';box.c.value=prev.c=d.c||'';marks=(d.m||[]).filter(m=>box[m.f]&&m.e<=box[m.f].value.length);vals=d.v||{};ml=d.l||'pt';src=d.s||null;dest=d.d||null;owes=d.q??null;scan();auto();fkey='';fields();tongue()}
 try{let d=JSON.parse(localStorage.getItem(DK)||'{}');if(Array.isArray(d))d={a:d[0],c:d[1]};load(d)}catch(e){}
+// Prédio e pessoas escolhidas, para o Anular as repor tal como estavam.
+const picked=()=>({para:$('e-para').value,off:new Set(off)});
 function fill(a,c,l,o={}){
+  const was=o.was||picked();
   const old=state(),d=o.d||(o.src?.t==='lembrete'?o.src.id:null);load({a,c,v:o.v||{},l,s:o.src,d,q:o.q??(d?debtKey(d):null)});for(const k of new Set(marks.map(m=>m.k)))put(k);
   if(old.d&&!dest)everyone();
-  draft();emsg();info();if(!o.quiet&&(old.a||old.c))toast('Texto preenchido.',()=>{load(old);only();listKey='';mails();draft()});
+  draft();emsg();info();if(!o.quiet&&(old.a||old.c))toast('Texto preenchido.',()=>{$('e-para').value=was.para;off=was.off;load(old);listKey='';mails();draft()});
 }
 const bye=l=>(l==='en'?'\n\nKind regards,\n':'\n\nCom os melhores cumprimentos,\n')+(conf.assinatura||(l==='en'?'The management':'A Administração'));
 // Constrói o texto de um modelo ou de um lembrete no idioma pedido: [assunto, corpo], ou null se já não for possível.
