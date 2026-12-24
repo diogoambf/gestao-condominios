@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-rCkzvM1Giw6oHH8x/5NXAPIr8TAzjgUMkkX8W+zKTqU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-guQbZ7cZ8flPNRHWL8VcznP1xMSDDygMffA0vqc8OeM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -1153,6 +1153,10 @@ function whoPaid(){
   $('pg-t').textContent=L('Quem pagou em ','Who paid in ')+mname(m,m.slice(0,4)===today().slice(0,4)?{month:'long'}:undefined)+'?';
   const ts=p?of(p.id).sort(byF):[];$('pg-n').hidden=!!ts.length;$('pg-l').hidden=$('pg-f').hidden=!ts.length;
   for(const id of ticks.keys())if(!ts.some(t=>t.id===id))ticks.delete(id);
+  // mudou a data, ou outro dispositivo registou: quem já tem pagamento nesse mês é desmarcado, para não entrar duas vezes
+  const twice=busy?[]:ts.filter(t=>ticks.has(t.id)&&ledger(t.id)?.mv.some(x=>x.tipo==='pagamento'&&x.data.slice(0,7)===m));
+  for(const t of twice)ticks.delete(t.id);
+  if(twice.length)$('pg-m').textContent=L('Já têm pagamento nesse mês e foram desmarcados: ','Already have a payment that month and were unticked: ')+twice.map(t=>t.nome).join(', ')+'.';
   redraw($('pg-l'),ts.map((t,i)=>{
     const g=ledger(t.id),got=(g?.mv||[]).filter(x=>x.tipo==='pagamento'&&x.data.slice(0,7)===m),k=ticks.get(t.id),who=`<b>${esc(t.nome)}</b><small>${T('Fração')} ${esc(fl(t))}${g?.debt?`. <span class="bad">${L('Deve ','Owes ')}${eur(g.debt)}</span>`:''}</small>`;
     if(got.length&&!k)return`<li><div>${who}</div><span class="good">${T('Já registado')}</span><span class="v">${eur(got.reduce((a,x)=>a+x.valor,0))}</span></li>`;

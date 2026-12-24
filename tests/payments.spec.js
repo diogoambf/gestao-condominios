@@ -56,6 +56,23 @@ test.describe('ticking who paid', () => {
     await expect(box(page, 'Rui Teste')).toBeVisible();
   });
 
+  test('changing the date never leads to recording someone twice', async ({ page }) => {
+    await box(page, 'Rui Teste').check();
+    await page.fill('#pg-d', '2026-11-20');
+    await page.locator('#pg-d').blur();
+    await page.click('#pg-go');
+    await expect(row(page, 'Rui Teste')).toContainText('Já registado');
+    await page.fill('#pg-d', '2026-12-23');
+    await page.locator('#pg-d').blur();
+    await box(page, 'Rui Teste').check();
+    await box(page, 'Ana Teste').check();
+    await page.fill('#pg-d', '2026-11-21');
+    await page.locator('#pg-d').blur();
+    await expect(page.locator('#pg-m')).toContainText('foram desmarcados: Rui Teste.');
+    await expect(row(page, 'Rui Teste')).toContainText('Já registado');
+    await expect(page.locator('#pg-s')).toHaveText('1 marcado, 50,00 €');
+  });
+
   test('an amount that makes no sense is not saved', async ({ page }) => {
     await box(page, 'Ana Teste').check();
     await row(page, 'Ana Teste').locator('input.v').fill('abc');
