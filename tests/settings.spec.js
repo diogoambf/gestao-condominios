@@ -39,7 +39,7 @@ test('the email is asked for in Emails only while it is missing', async ({ page 
   await page.locator('#e-ass').focus();
   await expect(page.locator('#s-msg')).toContainText('não é válido');
   await page.fill('#e-meu', 'novo@teste.pt');
-  await page.locator('#e-ass').focus();
+  await page.press('#e-meu', 'Enter');
   await expect(page.locator('#s-msg')).toHaveText('Guardado.');
 });
 
