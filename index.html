@@ -38,7 +38,7 @@ const CLOUD={url:'',key:''};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-/rORrBQHCmgqRvfc57CQW467iOJ21jYlz47HrG1Fauc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-WG0iqJUxVMUj3cnPQ+dEt/Ja17UXGFDS0ptl3qzMZPI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -1000,7 +1000,7 @@ function person(t,p){
   const y=g?g.ch.filter(c=>c.mes&&c.data<=now).slice(-12):[];$('iyear').hidden=!y.length;
   $('year').innerHTML=y.map(c=>{const s=c.pago>=c.valor?'paga':c.pago?'parcial':c.data<now?'em falta':'';return`<li data-s="${{'em falta':'no',parcial:'part'}[s]||''}" title="${esc(cname(c))}: ${eur(c.pago)} / ${eur(c.valor)}">${esc(mname(c.mes,{month:'short'}).replace('.',''))}<span>${s?T(s):L('hoje','today')}</span></li>`}).join('');
   const from=dstr(new Date(new Date().setFullYear(new Date().getFullYear()-1)));
-  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.quota.dia||g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>=from).reduce((a,x)=>a+x.valor,0))],['Permilagem',permil([t])&&pm(permil([t]))],['NIF',t.nif],['Telefone',t.telefone],['Email',t.email],['Morada do proprietário',t.morada],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
+  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&eur(g.quota.valor)],['Dia de vencimento',g?.quota&&(g.quota.dia||g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>from).reduce((a,x)=>a+x.valor,0))],['Permilagem',permil([t])&&pm(permil([t]))],['NIF',t.nif],['Telefone',t.telefone],['Email',t.email],['Morada do proprietário',t.morada],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
   $('ifacts').insertAdjacentHTML('beforeend',t.fracoes.length>1?`<div class="w"><dt>${T('Frações')}</dt><dd>${t.fracoes.map(f=>esc([f.fracao,at(f),f.permilagem&&L('permilagem ','share ')+pm(f.permilagem)].filter(Boolean).join(', '))).join('<br>')}</dd></div>`:'');
   const ms=g?[...g.ch.filter(c=>c.data<=now||!c.mes),...g.mv.filter(x=>x.tipo==='pagamento')].sort((a,b)=>b.data.localeCompare(a.data)||(a.tipo==='pagamento'?-1:1)):[],show=allMov?ms:ms.slice(0,10);
   $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${c?'':`<button class="rec" data-r="${esc(x.id)}" aria-label="${L('Descarregar recibo de ','Download receipt for ')}${esc(fdate(x.data))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></svg><span>${T('Recibo')}</span></button>`}${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento de ','Remove transaction from ')}${esc(fdate(x.data))}">${T('Remover')}</button>`:''}</td></tr>`}).join('');
@@ -1106,18 +1106,26 @@ function extenso(c){
   const e=Math.floor(c/100),q=c%100;if(e>999999)return ePt(c);
   return[e?num(e)+(e===1?' euro':' euros'):'',q?num(q)+(q===1?' cêntimo':' cêntimos'):''].filter(Boolean).join(' e ');
 }
-// O que cada pagamento cobriu: os pagamentos, por ordem de data, abatem às cobranças mais antigas.
+// O que cada pagamento cobriu. Primeiro desconta o que os recibos já emitidos dizem, para dois recibos nunca dizerem o mesmo mês;
+// os outros pagamentos, por ordem de data, abatem às cobranças mais antigas.
 function covers(g,id){
-  const ch=g.ch.map(c=>({c,left:c.valor}));let i=0;
-  for(const p of g.mv.filter(x=>x.tipo==='pagamento').sort((a,b)=>a.data.localeCompare(b.data))){
-    let v=p.valor;const out=[];
-    while(v>0&&i<ch.length){const u=Math.min(v,ch[i].left);out.push([cname(ch[i].c,'pt')+(u<ch[i].c.valor?' (parte)':''),u]);v-=u;ch[i].left-=u;if(!ch[i].left)i++}
-    if(p.id===id){if(v)out.push(['Crédito a favor',v]);return out}
-  }
+  const ch=g.ch.map(c=>({c,left:c.valor})),ps=g.mv.filter(x=>x.tipo==='pagamento').sort((a,b)=>a.data.localeCompare(b.data)),CR='Crédito a favor';
+  const take=(v,name)=>{
+    const out=[];
+    for(const h of ch){
+      if(!v)break;const n=cname(h.c,'pt');if(!h.left||name&&name!==n&&name!==n+' (parte)')continue;
+      const u=Math.min(v,h.left);out.push([n+(u<h.c.valor?' (parte)':''),u]);v-=u;h.left-=u;
+    }
+    return[out,v];
+  };
+  const done=ps.filter(p=>p.recibo).flatMap(p=>p.recibo.linhas);
+  for(const l of done)if(l.nome!==CR)take(l.valor,l.nome);
+  for(const l of done)if(l.nome===CR)take(l.valor);
+  for(const p of ps.filter(p=>!p.recibo)){const[out,v]=take(p.valor);if(p.id===id){if(v)out.push([CR,v]);return out}}
   return[];
 }
 async function receiptPdf(t,p,m){
-  await loadPdf();
+  await loadPdf();t=m.recibo.quem||t;p={...p,...m.recibo.predio}; // como eram no dia do recibo; os mais antigos não têm esta cópia
   const{PDFDocument,StandardFonts,rgb}=window.PDFLib,doc=await PDFDocument.create(),pg=doc.addPage([595.28,841.89]),F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold);
   const ink=rgb(.09,.09,.11),soft=rgb(.4,.4,.44),line=rgb(.87,.87,.89),blue=rgb(.14,.34,.9),fill=rgb(.955,.96,.975),X=56,R=539.28,W=R-X,ok=new Set(F.getCharacterSet());
   const cl=x=>[...String(x??'').replace(/[\s\u202f]+/g,' ')].map(k=>ok.has(k.codePointAt(0))?k:(k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').split('').every(z=>ok.has(z.codePointAt(0)))?k.normalize('NFD').replace(/[\u0300-\u036f]/g,''):'?')).join('');
@@ -1163,12 +1171,12 @@ async function receipt(id){
     if(!m.recibo){
       const g=ledger(t.id),y=today().slice(0,4),used=of(p.id).flatMap(x=>pay[x.id]?.movimentos||[]).map(x=>x.recibo?.num||'').filter(x=>x.startsWith(y+'/')).reduce((a,x)=>Math.max(a,+x.slice(5)),0);let n;
       await edit('predios/'+p.id,cur=>{if(!cur)throw gone();n=Math.max(used,cur.recibos?.[y]||0)+1;return{...cur,recibos:{...cur.recibos,[y]:n}}}); // fica gasto, mesmo que o pagamento seja removido
-      const rec={num:y+'/'+String(n).padStart(4,'0'),data:today(),linhas:covers(g,id).map(([nome,valor])=>({nome,valor})),debt:g.debt,credit:g.credit};
+      const rec={num:y+'/'+String(n).padStart(4,'0'),data:today(),linhas:covers(g,id).map(([nome,valor])=>({nome,valor})),debt:g.debt,credit:g.credit,quem:{nome:t.nome,nif:t.nif||'',morada:t.morada||'',fracoes:t.fracoes},predio:Object.fromEntries(['nome','morada','cp','localidade','nipc'].map(k=>[k,p[k]||'']))};
       await savePay(t.id,d=>{d.movimentos=d.movimentos.map(x=>x.id===id&&!x.recibo?{...x,recibo:rec}:x)});
       if(!(m=mov()))throw gone();
     }
     const blob=await receiptPdf(t,p,{...m,recibo:{...m.recibo,linhas:m.recibo.linhas.map(l=>[l.nome,l.valor])}});
-    const f=`Recibo-${m.recibo.num.replace('/','-')}-${slug(t.nome)}.pdf`;
+    const f=`Recibo-${m.recibo.num.replace('/','-')}-${slug((m.recibo.quem||t).nome)}.pdf`;
     if(!await deliver(blob,f)){$('toast').hidden=true;busy=false;return}
     toast('Recibo pronto.');
   }catch(x){toast('Não foi possível gerar o recibo. Tenta de novo.')}
@@ -1183,8 +1191,8 @@ function mapData(p,y){
   const now=today(),st=c=>c.pago>=c.valor?'paga':c.data<now?(c.pago?'parte':'falta'):'vence';
   const rows=of(p.id).sort(byF).map(t=>{
     const g=ledger(t.id),ch=g?g.ch.filter(c=>c.data.slice(0,4)===y&&(c.mes||c.data<=now||c.tipo)):[],m=Array.from({length:12},(_,i)=>{const c=ch.find(c=>c.mes===y+'-'+p2(i+1));return c?{s:st(c),v:c.valor,pg:c.pago}:{s:'nada',v:0,pg:0}});
-    const ex=ch.filter(c=>!c.mes);
-    return{t,m,ch:ch.map(c=>({c,s:st(c)})),extra:ex.length?ex.filter(c=>c.data<now).reduce((a,c)=>a+c.valor-c.pago,0):null,debt:g?.debt||0,credit:g?.credit||0,quota:g?.quota?.valor||0};
+    const ex=ch.filter(c=>!c.mes),until=y<now.slice(0,4)?y+'-12':now.slice(0,7),fee=(g?.d.planos||[]).filter(x=>x.desde<=until).sort((a,b)=>a.desde.localeCompare(b.desde)).pop()||(y<now.slice(0,4)?null:g?.quota); // a quota em vigor no fim desse ano
+    return{t,m,ch:ch.map(c=>({c,s:st(c)})),extra:ex.length?ex.filter(c=>c.data<now).reduce((a,c)=>a+c.valor-c.pago,0):null,debt:g?.debt||0,credit:g?.credit||0,quota:fee?.valor||0};
   });
   return{rows,open:Array.from({length:12},(_,i)=>rows.filter(r=>['falta','parte'].includes(r.m[i].s)).length),debt:rows.reduce((a,r)=>a+r.debt,0),late:rows.filter(r=>r.debt).length};
 }
@@ -1667,7 +1675,9 @@ const BK={app:'gestao-condominios',versao:1},bkCols=()=>['predios','proprietario
 // O ficheiro pode vir danificado ou alterado: um valor do tipo errado estragaria contas ou impediria a página de abrir.
 const okTxt=v=>v==null||typeof v==='string'&&v.length<=1e5,okName=v=>typeof v==='string'&&!!v.trim()&&okTxt(v),okInt=v=>v==null||v===''||Number.isSafeInteger(v)&&v>=0,okVal=v=>Number.isSafeInteger(v)&&v>=0;
 const okObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),okList=(v,f)=>v==null||Array.isArray(v)&&v.every(x=>okObj(x)&&f(x)),okDay=v=>typeof v==='string'&&/^\d{4,6}-\d\d-\d\d$/.test(v),okDue=v=>v==null||Number.isInteger(v)&&v>0&&v<29,okUpTo=(v,n)=>v==null||typeof v==='number'&&v>=0&&v<=n;
-const okRec=r=>okObj(r)&&/^\d{4}\/\d{4,}$/.test(r.num)&&okDay(r.data)&&Array.isArray(r.linhas)&&okList(r.linhas,l=>okTxt(l.nome)&&okVal(l.valor))&&okInt(r.debt)&&okInt(r.credit);
+const okRec=r=>okObj(r)&&/^\d{4}\/\d{4,}$/.test(r.num)&&okDay(r.data)&&Array.isArray(r.linhas)&&okList(r.linhas,l=>okTxt(l.nome)&&okVal(l.valor))&&okInt(r.debt)&&okInt(r.credit)
+  &&(r.quem==null||okObj(r.quem)&&okName(r.quem.nome)&&okTxt(r.quem.nif)&&okTxt(r.quem.morada)&&Array.isArray(r.quem.fracoes)&&okList(r.quem.fracoes,f=>['fracao','piso','lado'].every(k=>okTxt(f[k]))))
+  &&(r.predio==null||okObj(r.predio)&&okName(r.predio.nome)&&['morada','cp','localidade','nipc'].every(k=>okTxt(r.predio[k])));
 const BKOK={
   predios:d=>okName(d.nome)&&['morada','cp','localidade','nipc','notas','inicio','fim'].every(k=>okTxt(d[k]))&&['fracoes','pisos','elevadores','orcamento'].every(k=>okInt(d[k]))&&okUpTo(d.reserva,100)&&(d.recibos==null||okObj(d.recibos)&&Object.entries(d.recibos).every(([y,n])=>/^\d{4}$/.test(y)&&okVal(n))),
   proprietarios:d=>okName(d.nome)&&okName(d.predioId)&&TF.every(k=>okTxt(d[k]))&&okUpTo(d.permilagem,1000)&&okList(d.fracoes,f=>['fracao','piso','lado'].every(k=>okTxt(f[k]))&&okUpTo(f.permilagem,1000)),
