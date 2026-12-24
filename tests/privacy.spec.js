@@ -32,7 +32,7 @@ test('a debt reminder can only go to the person who owes', async ({ page }) => {
 test('a reminder never asks for money that has already been paid', async ({ page }) => {
   await newOwner(page);
   await setFee(page, '50,00', '2026-10');
-  await expectBalance(page, 'Em dívida', '−150,00 €');
+  await expectBalance(page, 'Em dívida', '150,00 €');
   await page.click('#b-mail');
   await page.fill('#e-meu', 'eu@teste.pt');
   const back = async amount => {
@@ -45,7 +45,7 @@ test('a reminder never asks for money that has already been paid', async ({ page
 
   // Part of it was paid: the text is updated, and has to be confirmed.
   await back('80,00');
-  await expectBalance(page, 'Em dívida', '−70,00 €');
+  await expectBalance(page, 'Em dívida', '70,00 €');
   await page.goto('/#emails');
   await page.click('#e-abrir');
   await expect(page.locator('#e-msg')).toContainText('A dívida mudou');
@@ -57,7 +57,7 @@ test('a reminder never asks for money that has already been paid', async ({ page
   // Text changed by hand is never overwritten, only stopped.
   await page.fill('#e-assunto', 'Olá Ana');
   await back('10,00');
-  await expectBalance(page, 'Em dívida', '−60,00 €');
+  await expectBalance(page, 'Em dívida', '60,00 €');
   await page.goto('/#emails');
   await page.click('#e-abrir');
   await expect(page.locator('#e-msg')).toContainText('A dívida mudou desde que');
@@ -77,7 +77,7 @@ test('after a reminder, the next notice goes to everyone again', async ({ page }
   await addOwner(page, { name: 'Rui Teste', email: 'rui@teste.pt', unit: 'B' });
   await page.locator('#trows .name', { hasText: 'Ana Teste' }).click();
   await setFee(page, '50,00', '2026-10');
-  await expectBalance(page, 'Em dívida', '−150,00 €');
+  await expectBalance(page, 'Em dívida', '150,00 €');
   await page.click('#b-mail');
   await expect(page.locator('#e-info')).toContainText('1 destinatário');
   await page.selectOption('#e-modelo', 'obras');
@@ -95,7 +95,7 @@ test('after a reminder, the next notice goes to everyone again', async ({ page }
 test('undoing a reminder brings back the notice, with the same building and people', async ({ page }) => {
   await newOwner(page);
   await setFee(page, '50,00', '2026-10');
-  await expectBalance(page, 'Em dívida', '−150,00 €');
+  await expectBalance(page, 'Em dívida', '150,00 €');
   await page.click('#iback');
   for (const [unit, name] of [['B', 'Rui Teste'], ['C', 'Eva Teste']]) await addOwner(page, { name, email: unit + '@teste.pt', unit });
   await newOwner(page, { building: 'Outro Prédio', name: 'Zé Teste', email: 'ze@teste.pt' });

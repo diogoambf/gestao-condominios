@@ -15,7 +15,7 @@ test.describe('changing fees', () => {
 
   test('a fee set in the wrong past month can be corrected', async ({ page }) => {
     await setFee(page, '50,00', '2026-01');
-    await expectBalance(page, 'Em dívida', '−600,00 €');
+    await expectBalance(page, 'Em dívida', '600,00 €');
     // It should have started in October: nothing before that, 50 € from then on.
     await change(page, '0', '2026-01');
     await expect(page.locator('#cdlg')).toContainText('meses que já passaram');
@@ -24,7 +24,7 @@ test.describe('changing fees', () => {
     await expect(page.locator('#ifacts')).toContainText('Quota mensalSem quota');
     await change(page, '50', '2026-10');
     await page.click('#c-ok');
-    await expectBalance(page, 'Em dívida', '−150,00 €');
+    await expectBalance(page, 'Em dívida', '150,00 €');
   });
 
   test('past months stay the same when the question is answered with no', async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe('changing fees', () => {
     await change(page, '80', '2026-10');
     await page.click('#c-no');
     await page.click('#qcancel');
-    await expectBalance(page, 'Em dívida', '−150,00 €');
+    await expectBalance(page, 'Em dívida', '150,00 €');
   });
 
   test('a fee already set for later is not replaced without asking', async ({ page }) => {
@@ -42,7 +42,7 @@ test.describe('changing fees', () => {
     await expect(page.locator('#cdlg')).toContainText('fevereiro de 2027: 60,00 €');
     await page.click('#c-ok');
     await expect(page.locator('#qdlg')).toBeHidden();
-    await expectBalance(page, 'Em dívida', '−55,00 €');
+    await expectBalance(page, 'Em dívida', '55,00 €');
   });
 
   test('a mistyped year is refused', async ({ page }) => {

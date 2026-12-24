@@ -1,4 +1,4 @@
-const { test, expect, open } = require('./helpers');
+const { test, expect, open, setLanguage } = require('./helpers');
 
 const names = page => page.locator('#trows .name').allInnerTexts();
 
@@ -43,8 +43,8 @@ test('the summary and actions sit beside the list, which starts near the top', a
 test('nothing on the pages mentions a demonstration', async ({ page }) => {
   await open(page);
   for (const language of ['pt', 'en']) {
-    await page.click('#l-' + language);
-    for (const hash of ['inicio', 'predios', 'p-demo-1', 'i-demo-1-2', 'importar', 'emails', 'documentos', 'ajuda', 'entrar']) {
+    await setLanguage(page, language);
+    for (const hash of ['inicio', 'predios', 'p-demo-1', 'i-demo-1-2', 'importar', 'emails', 'definicoes', 'ajuda', 'entrar']) {
       await page.goto('/#' + hash);
       const text = await page.locator('main').evaluate(el => el.textContent.replace(/@media[^}]*}|{[^}]*}/g, ''));
       expect(text, hash).not.toMatch(/demonstraç|\bdemo\b|‰/i);
