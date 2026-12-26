@@ -85,3 +85,21 @@ test('a session from another site at the same address is ignored', async ({ page
   await expect(page.locator('#v-emails')).toBeVisible();
   await expect(page.locator('#e-assunto')).toHaveValue('O meu rascunho');
 });
+
+test('a draft written while signed out does not end up in the account that signs in next', async ({ browser }) => {
+  const page = await expired(browser, route => route.fulfill({
+    status: 400, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json',
+    body: '{"error_code":"refresh_token_not_found","code":"refresh_token_not_found","msg":"no"}',
+  }));
+  await expect(page.locator('#l-msg')).toContainText('A tua sessão terminou');
+  await page.goto('/#emails');
+  await page.fill('#e-assunto', 'Texto de outra pessoa');
+  await page.context().addInitScript(() => {
+    const key = 'sb-teste-auth-token', session = JSON.parse(localStorage[key]);
+    localStorage[key] = JSON.stringify({ ...session, expires_at: 1798113600 });
+  });
+  await page.reload();
+  await expect(page.locator('#conta')).toHaveText('A minha conta');
+  await expect(page.locator('#e-assunto')).toHaveValue('');
+  await page.context().close();
+});

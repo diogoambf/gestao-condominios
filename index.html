@@ -38,7 +38,7 @@ const CLOUD={url:'https://uzprrvpfcagnovkafafp.supabase.co',key:'sb_publishable_
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-Sw4hmo0PU8MFuK/PtyQ5VBuATmJy7IZ+MV3x7jDn4mY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-Ux+99Wz0Xu8p8GbRv4KgD/3KG0tXC5Ls7xuX6InjEGM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -1952,7 +1952,7 @@ let user=null,sb=null,lmsg=null;
 const cloudOn=()=>!window.claude&&!!(CLOUD.url&&CLOUD.key),here=()=>location.origin+location.pathname;
 let sbLib=null;
 // O rascunho pode ter nomes e dívidas: sai com a sessão.
-const forget=()=>{load({});try{localStorage.removeItem(DK)}catch(e){}};
+const forget=()=>{load({});try{localStorage.removeItem(DK);localStorage.removeItem(DK+'.de')}catch(e){}};
 // Se entrou outra pessoa neste navegador, o rascunho da anterior desaparece.
 const mine=()=>{let who=null;try{who=localStorage.getItem(DK+'.de')}catch(e){}if(who!==user.id){forget();try{localStorage.setItem(DK+'.de',user.id)}catch(e){}}};
 async function client(){
@@ -2001,7 +2001,7 @@ $('lf').addEventListener('submit',async e=>{
 });
 $('l-sair').onclick=async()=>{
   $('l-sair').disabled=true;user=null;try{await sb.auth.signOut({scope:'local'})}catch(x){}
-  try{localStorage.removeItem(DK)}catch(x){} // o rascunho pode ter nomes e dívidas
+  forget();
   location.hash='inicio';location.reload();
 };
 async function cloudDb(){
