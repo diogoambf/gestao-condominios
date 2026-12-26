@@ -38,7 +38,7 @@ const CLOUD={url:'https://uzprrvpfcagnovkafafp.supabase.co',key:'sb_publishable_
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-q3KOvjQm1QCSSgpjRH0IMAWw+Tbu+qlgU93X3wbRf2Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-Sw4hmo0PU8MFuK/PtyQ5VBuATmJy7IZ+MV3x7jDn4mY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -1953,6 +1953,8 @@ const cloudOn=()=>!window.claude&&!!(CLOUD.url&&CLOUD.key),here=()=>location.ori
 let sbLib=null;
 // O rascunho pode ter nomes e dívidas: sai com a sessão.
 const forget=()=>{load({});try{localStorage.removeItem(DK)}catch(e){}};
+// Se entrou outra pessoa neste navegador, o rascunho da anterior desaparece.
+const mine=()=>{let who=null;try{who=localStorage.getItem(DK+'.de')}catch(e){}if(who!==user.id){forget();try{localStorage.setItem(DK+'.de',user.id)}catch(e){}}};
 async function client(){
   if(sb)return sb;
   await(sbLib||=new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/supabase.js';x.onload=ok;x.onerror=()=>{sbLib=null;no(new Error('lib'))};document.head.append(x)}));
@@ -1963,7 +1965,7 @@ async function client(){
 // Verifica se há sessão. Devolve true se a pessoa entrou e tem acesso.
 async function session(){
   const back=/[?&](code|error|error_description)=/.test(location.search+'&'+location.hash.slice(1));let saved=false;
-  try{saved=Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){}
+  try{saved=!!localStorage.getItem('sb-'+new URL(CLOUD.url).hostname.split('.')[0]+'-auth-token')}catch(e){}
   if(!back&&!saved)return false; // quem só vê a demonstração não descarrega a biblioteca
   const failed=/[?&]error(_description)?=/.test(location.search+'&'+location.hash.slice(1)),c=await client(),{data,error}=await c.auth.getSession();
   if(!data?.session&&!back&&(!error?.status||error.status>=500)&&error)throw error; // sem ligação não se sabe se a sessão acabou
@@ -1973,8 +1975,8 @@ async function session(){
     return false}
   user=data.session.user;const a=await c.rpc('tenho_acesso');
   if(a.error)throw a.error;
-  if(a.data!==true){lmsg=[L(`A conta ${user.email} ainda não tem acesso. Pede ao administrador do site para a autorizar.`,`The account ${user.email} does not have access yet. Ask the site's administrator to authorise it.`)];user=null;await c.auth.signOut({scope:'local'});history.replaceState(null,'',location.pathname+'#entrar');return false}
-  return true;
+  if(a.data!==true){forget();lmsg=[L(`A conta ${user.email} ainda não tem acesso. Pede ao administrador do site para a autorizar.`,`The account ${user.email} does not have access yet. Ask the site's administrator to authorise it.`)];user=null;await c.auth.signOut({scope:'local'});history.replaceState(null,'',location.pathname+'#entrar');return false}
+  mine();return true;
 }
 function account(){
   const on=cloudOn();$('conta').hidden=!!window.claude;$('conta').textContent=T(user?'A minha conta':'Entrar');
