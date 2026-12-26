@@ -56,7 +56,7 @@ function createServer() {
   /** Opens the site on a new device, already signed in. */
   server.device = async browser => {
     const context = await browser.newContext({ acceptDownloads: true });
-    const html = fs.readFileSync('index.html', 'utf8').replace("CLOUD={url:'',key:''}", `CLOUD={url:'${URL_}',key:'public'}`);
+    const html = fs.readFileSync('index.html', 'utf8').replace(/CLOUD=\{[^}]*\}/, `CLOUD={url:'${URL_}',key:'public',google:true}`);
     await context.route(url => url.pathname === '/' && url.hostname === '127.0.0.1', r => r.fulfill({ body: html, contentType: 'text/html' }));
     await context.route(URL_ + '/**', server.handle);
     const now = new Date('2026-12-23T12:00:00Z');

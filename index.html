@@ -34,11 +34,11 @@ input::placeholder{color:var(--soft)}
 </style>
 <script>
 // Ligação ao Supabase (login e dados). Vazio: sem login, só demonstração. A chave é a pública ("publishable" ou "anon"); nunca pôr aqui a "secret".
-const CLOUD={url:'',key:''};
+const CLOUD={url:'https://uzprrvpfcagnovkafafp.supabase.co',key:'sb_publishable_N5WYgeKPdQa1k0afSS5jWA_iHw2vuSO',google:false};
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-OXqolQWN6MsEvw8FIGk7+2AaB88WA+0pafoFnQtRRrY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-Ux+99Wz0Xu8p8GbRv4KgD/3KG0tXC5Ls7xuX6InjEGM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -1814,7 +1814,7 @@ const QA=[["Prédios e proprietários", "Buildings and owners", [["Que informaç
 ["Posso usar em inglês ou com fundo escuro?", "Can I use it in English or with a dark background?", "Sim, em Definições. A escolha fica guardada no teu browser.", "Yes, in Settings. Your choice is saved in your browser."],
 ["Funciona no telemóvel?", "Does it work on a phone?", "Sim, no browser, com o menu em baixo. No site público também o podes pôr no ecrã inicial: abre o menu do browser e escolhe Adicionar ao ecrã principal. Fica com ícone, como uma aplicação.", "Yes, in the browser, with the menu at the bottom. On the public site you can also put it on your home screen: open the browser menu and choose Add to Home screen. It gets an icon, like an app."],
 ["O que ainda não é possível fazer?", "What can't it do yet?", "Partilhar os mesmos prédios com colegas, registar despesas e fornecedores, fazer assembleias e atas, guardar documentos por prédio e enviar recibos ou lembretes em lote.", "Share the same buildings with colleagues, record expenses and suppliers, run meetings and minutes, store documents per building, or send receipts and reminders in bulk."]]]];
-const loginA=()=>window.claude?L('Nesta versão não é preciso: já entraste com a tua conta Claude. O login do site público é à parte.','You do not need to in this version: you are already signed in with your Claude account. The public site has its own sign-in.'):cloudOn()?L('Carrega em Entrar, no topo. Podes usar a tua conta Google ou receber um link por email, sem palavra-passe. Só entram os emails autorizados. Para saíres, abre A minha conta.','Press Sign in at the top. You can use your Google account or get a link by email, with no password. Only authorised emails can get in. To sign out, open My account.'):L('O login com Google e por email está preparado, mas ainda não foi ativado neste site.','Sign-in with Google and by email is ready, but has not been activated on this site yet.');
+const loginA=()=>window.claude?L('Nesta versão não é preciso: já entraste com a tua conta Claude. O login do site público é à parte.','You do not need to in this version: you are already signed in with your Claude account. The public site has its own sign-in.'):cloudOn()?L('Carrega em Entrar, no topo. '+(CLOUD.google?'Podes usar a tua conta Google ou receber um link por email':'Recebes um link por email')+', sem palavra-passe. Só entram os emails autorizados. Para saíres, abre A minha conta.','Press Sign in at the top. You '+(CLOUD.google?'can use your Google account or get a link by email':'get a link by email')+', with no password. Only authorised emails can get in. To sign out, open My account.'):L('O login com Google e por email está preparado, mas ainda não foi ativado neste site.','Sign-in with Google and by email is ready, but has not been activated on this site yet.');
 const demoA=()=>user?L('Sim, na tua conta, e aparecem em todos os dispositivos onde entrares. Mais ninguém os consegue ver.','Yes, in your account, and it shows up on every device where you sign in. Nobody else can see it.'):DEMO?L('Ainda não. Por agora, os prédios, proprietários e pagamentos voltam ao início quando recarregas a página. Para não perderes o que fizeste, usa Guardar cópia, em Definições. Ficam guardados só o idioma, o tema, o teu email, a assinatura, os emails de teste, o rascunho e, na versão do Claude, o registo dos emails enviados.','Not yet. For now, buildings, owners and payments go back to the start when you reload the page. To keep your work, use Save copy, in Settings. Only the language, theme, your email, signature, test addresses, draft and, in the Claude version, the log of sent emails are saved.'):window.claude?.use?L('Sim, na tua conta Claude, e aparecem em todos os teus dispositivos.','Yes, in your Claude account, and it shows up on all your devices.'):L('Sim, mas só neste browser. Não passam para outros dispositivos e perdem-se se limpares os dados do browser.','Yes, but only in this browser. It does not reach other devices and is lost if you clear the browser data.');
 function help(){
   const e=lang==='en'?1:0,q=norm($('a-q').value.trim());let n=0;
@@ -1952,7 +1952,9 @@ let user=null,sb=null,lmsg=null;
 const cloudOn=()=>!window.claude&&!!(CLOUD.url&&CLOUD.key),here=()=>location.origin+location.pathname;
 let sbLib=null;
 // O rascunho pode ter nomes e dívidas: sai com a sessão.
-const forget=()=>{load({});try{localStorage.removeItem(DK)}catch(e){}};
+const forget=()=>{load({});try{localStorage.removeItem(DK);localStorage.removeItem(DK+'.de')}catch(e){}};
+// Se entrou outra pessoa neste navegador, o rascunho da anterior desaparece.
+const mine=()=>{let who=null;try{who=localStorage.getItem(DK+'.de')}catch(e){}if(who!==user.id){forget();try{localStorage.setItem(DK+'.de',user.id)}catch(e){}}};
 async function client(){
   if(sb)return sb;
   await(sbLib||=new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/supabase.js';x.onload=ok;x.onerror=()=>{sbLib=null;no(new Error('lib'))};document.head.append(x)}));
@@ -1963,7 +1965,7 @@ async function client(){
 // Verifica se há sessão. Devolve true se a pessoa entrou e tem acesso.
 async function session(){
   const back=/[?&](code|error|error_description)=/.test(location.search+'&'+location.hash.slice(1));let saved=false;
-  try{saved=Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){}
+  try{saved=!!localStorage.getItem('sb-'+new URL(CLOUD.url).hostname.split('.')[0]+'-auth-token')}catch(e){}
   if(!back&&!saved)return false; // quem só vê a demonstração não descarrega a biblioteca
   const failed=/[?&]error(_description)?=/.test(location.search+'&'+location.hash.slice(1)),c=await client(),{data,error}=await c.auth.getSession();
   if(!data?.session&&!back&&(!error?.status||error.status>=500)&&error)throw error; // sem ligação não se sabe se a sessão acabou
@@ -1973,13 +1975,14 @@ async function session(){
     return false}
   user=data.session.user;const a=await c.rpc('tenho_acesso');
   if(a.error)throw a.error;
-  if(a.data!==true){lmsg=[L(`A conta ${user.email} ainda não tem acesso. Pede ao administrador do site para a autorizar.`,`The account ${user.email} does not have access yet. Ask the site's administrator to authorise it.`)];user=null;await c.auth.signOut({scope:'local'});history.replaceState(null,'',location.pathname+'#entrar');return false}
-  return true;
+  if(a.data!==true){forget();lmsg=[L(`A conta ${user.email} ainda não tem acesso. Pede ao administrador do site para a autorizar.`,`The account ${user.email} does not have access yet. Ask the site's administrator to authorise it.`)];user=null;await c.auth.signOut({scope:'local'});history.replaceState(null,'',location.pathname+'#entrar');return false}
+  mine();return true;
 }
 function account(){
   const on=cloudOn();$('conta').hidden=!!window.claude;$('conta').textContent=T(user?'A minha conta':'Entrar');
   $('l-fora').hidden=!!user;$('l-dentro').hidden=!user;$('l-quem').textContent=user?.email||'';$('l-op').hidden=!!user;$('l-sair').hidden=!user;$('l-demo').hidden=!!user;
   for(const i of['l-google','l-link','l-email'])$(i).disabled=!on;
+  $('l-google').hidden=$('l-google').nextElementSibling.hidden=!CLOUD.google; // sem Google configurado, só o link por email
   const m=lmsg||(!on?['O login ainda não está ativo. Por agora, podes usar a aplicação sem entrar.']:null);$('l-msg').hidden=!m;$('l-msg').textContent=m?T(m[0]):'';$('l-msg').className=m?.[1]?'good':'warn';
 }
 $('l-google').onclick=async()=>{
@@ -1998,7 +2001,7 @@ $('lf').addEventListener('submit',async e=>{
 });
 $('l-sair').onclick=async()=>{
   $('l-sair').disabled=true;user=null;try{await sb.auth.signOut({scope:'local'})}catch(x){}
-  try{localStorage.removeItem(DK)}catch(x){} // o rascunho pode ter nomes e dívidas
+  forget();
   location.hash='inicio';location.reload();
 };
 async function cloudDb(){
