@@ -5,7 +5,7 @@ const PAGES = ['inicio', 'predios', 'p-demo-1', 'i-demo-1-2', 'pagamentos-demo-1
 
 test('the site starts with the sample data', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#home-n')).toHaveText('3 prédios, 53 proprietários');
+  await expect(page.locator('#sum')).toHaveText('3 prédios, 53 proprietários');
 });
 
 test('for now, changes disappear on reload', async ({ page }) => {
