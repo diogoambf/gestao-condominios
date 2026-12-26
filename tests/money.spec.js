@@ -5,40 +5,40 @@ test.describe('debts and payments', () => {
 
   test('three unpaid fees of 50 € make a debt of 150 €', async ({ page }) => {
     await setFee(page, '50,00', '2026-10');
-    await expectBalance(page, 'Em dívida', '150,00 €');
+    await expectBalance(page, 'Deve', '150,00 €');
     await expect(page.locator('#b-d')).toContainText('3 pagamentos em atraso');
   });
 
   test('a partial payment lowers the debt, oldest fee first', async ({ page }) => {
     await setFee(page, '50,00', '2026-10');
     await pay(page, '80,00');
-    await expectBalance(page, 'Em dívida', '70,00 €');
+    await expectBalance(page, 'Deve', '70,00 €');
     await expect(page.locator('#year li')).toContainText(['paga', 'parcial', 'em falta']);
   });
 
   test('paying too much becomes credit and lowers the next fee', async ({ page }) => {
     await setFee(page, '50,00', '2026-10');
     await pay(page, '180,00');
-    await expectBalance(page, 'Crédito a favor', '30,00 €');
-    await expect(page.locator('#n-v')).toHaveText('8 de janeiro de 2027');
-    await expect(page.locator('#n-d')).toContainText('20,00 €');
+    await expectBalance(page, 'Crédito de', '30,00 €');
+    await expect(page.locator('#ifacts')).toContainText('8 de janeiro de 2027');
+    await expect(page.locator('#ifacts')).toContainText('20,00 €');
   });
 
   test('cents add up exactly', async ({ page }) => {
     await setFee(page, '33,33', '2026-10');
-    await expectBalance(page, 'Em dívida', '99,99 €');
+    await expectBalance(page, 'Deve', '99,99 €');
     await pay(page, '0,10');
     await pay(page, '0,20');
-    await expectBalance(page, 'Em dívida', '99,69 €');
+    await expectBalance(page, 'Deve', '99,69 €');
   });
 
   test('a new fee does not change past months', async ({ page }) => {
     await setFee(page, '50,00', '2026-10');
     await setFee(page, '60,00', '2027-01', 20);
     // Wait for the new fee to show before checking that the old debt stayed the same.
-    await expect(page.locator('#n-v')).toHaveText('20 de janeiro de 2027');
-    await expect(page.locator('#n-d')).toContainText('60,00 €');
-    await expectBalance(page, 'Em dívida', '150,00 €');
+    await expect(page.locator('#ifacts')).toContainText('20 de janeiro de 2027');
+    await expect(page.locator('#ifacts')).toContainText('60,00 €');
+    await expectBalance(page, 'Deve', '150,00 €');
     await expect(page.locator('#b-d')).toContainText('o mais antigo há 76 dias');
   });
 
@@ -55,18 +55,18 @@ test.describe('debts and payments', () => {
   test('removing a payment asks first and can be undone', async ({ page }) => {
     await setFee(page, '50,00', '2026-12');
     await pay(page, '50,00');
-    await expectBalance(page, 'Saldo', 'Em dia');
+    await expectBalance(page, '', 'Em dia');
 
     const remove = page.locator('#mrows [data-m]');
     await remove.click();
     await page.click('#c-no');
-    await expectBalance(page, 'Saldo', 'Em dia');
+    await expectBalance(page, '', 'Em dia');
 
     await remove.click();
     await page.click('#c-ok');
-    await expectBalance(page, 'Em dívida', '50,00 €');
+    await expectBalance(page, 'Deve', '50,00 €');
     await page.click('#undo');
-    await expectBalance(page, 'Saldo', 'Em dia');
+    await expectBalance(page, '', 'Em dia');
   });
 
   test('the total paid in 12 months leaves out the same day last year', async ({ page }) => {
@@ -95,8 +95,8 @@ test.describe('on the due date', () => {
   test('a fee due today is not overdue yet', async ({ page }) => {
     await newOwner(page);
     await setFee(page, '50,00', '2026-12');
-    await expectBalance(page, 'Saldo', 'Em dia');
-    await expect(page.locator('#n-d')).toContainText('Vence hoje');
+    await expectBalance(page, '', 'Em dia');
+    await expect(page.locator('#ifacts')).toContainText('Vence hoje');
   });
 });
 

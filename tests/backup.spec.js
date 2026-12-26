@@ -23,7 +23,7 @@ test('everything comes back after a restore', async ({ page }) => {
   await newOwner(page);
   await setFee(page, '50,00', '2026-10');
   await pay(page, '80,00');
-  await download(page, () => page.click('#b-rec'));
+  await download(page, () => page.click('#mrows .rec'));
   const copy = await save(page);
   expect(copy.name).toBe('Copia-de-seguranca-2026-12-23.json');
 
@@ -36,7 +36,7 @@ test('everything comes back after a restore', async ({ page }) => {
   await page.click('#c-ok');
   await expect(page.locator('#tt')).toHaveText('Cópia reposta: 4 prédios e 54 proprietários.');
   await openAna(page);
-  await expectBalance(page, 'Em dívida', '70,00 €');
+  await expectBalance(page, 'Deve', '70,00 €');
 
   const again = await save(page);
   expect(JSON.parse(again.data).dados).toEqual(JSON.parse(copy.data).dados);
@@ -57,13 +57,13 @@ test('a restore can be cancelled or undone', async ({ page }) => {
   await page.click('#undo');
   await expect(page.locator('#sum')).toHaveText('4 prédios, 54 proprietários');
   await openAna(page);
-  await expectBalance(page, 'Em dívida', '150,00 €');
+  await expectBalance(page, 'Deve', '150,00 €');
 });
 
 test('an older copy never brings receipt numbers back into use', async ({ page }) => {
   await newOwner(page);
   await pay(page, '10,00');
-  const receipt = () => download(page, () => page.click('#b-rec'));
+  const receipt = () => download(page, () => page.click('#mrows .rec'));
   expect((await receipt()).name).toContain('2026-0001');
   const copy = await save(page);
   await openAna(page);
@@ -170,7 +170,7 @@ test.describe('with saved data, outside the demonstration', () => {
     await expect(page.locator('#rows')).not.toContainText('Outro Prédio');
     await page.reload();
     await openAna(page);
-    await expectBalance(page, 'Em dívida', '150,00 €');
+    await expectBalance(page, 'Deve', '150,00 €');
     await page.goto('/#emails');
     await expect(page.locator('#e-meu')).toHaveValue('eu@teste.pt');
   });

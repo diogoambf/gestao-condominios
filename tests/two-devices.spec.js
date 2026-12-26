@@ -18,7 +18,7 @@ test.beforeEach(async ({ browser }) => {
   // Both are open at the same time, so neither has seen what the other is about to do.
   for (const page of [phone, computer]) {
     await page.goto('/#i-t1');
-    await expectBalance(page, 'Em dívida', '150,00 €');
+    await expectBalance(page, 'Deve', '150,00 €');
   }
 });
 test.afterEach(async () => {
@@ -33,7 +33,7 @@ test('payments recorded on two devices are both kept', async () => {
   await pay(phone, '50,00');
   await pay(computer, '30,00');
   expect(amounts('t1')).toEqual([3000, 5000]);
-  await expectBalance(computer, 'Em dívida', '70,00 €');
+  await expectBalance(computer, 'Deve', '70,00 €');
   await expect(computer.locator('#nosave')).toBeHidden(); // signed in, so changes are saved
 });
 
@@ -86,8 +86,8 @@ test('two devices never issue the same receipt number', async () => {
   await expect(computer.locator('#in')).toHaveText('Rui Teste');
   await pay(phone, '50,00');
   await pay(computer, '30,00');
-  const first = await download(phone, () => phone.click('#b-rec'));
-  const second = await download(computer, () => computer.click('#b-rec'));
+  const first = await download(phone, () => phone.click('#mrows .rec'));
+  const second = await download(computer, () => computer.click('#mrows .rec'));
   expect(first.name).toContain('2026-0001');
   expect(second.name).toContain('2026-0002');
 });
@@ -100,7 +100,7 @@ test('receipts issued at the same instant get different numbers', async () => {
     raced = true;
     server.put('predios', 'p1', { ...server.data('predios', 'p1'), recibos: { 2026: 1 } });
   };
-  const file = await download(computer, () => computer.click('#b-rec'));
+  const file = await download(computer, () => computer.click('#mrows .rec'));
   expect(raced).toBe(true);
   expect(file.name).toContain('2026-0002');
 });
@@ -108,9 +108,9 @@ test('receipts issued at the same instant get different numbers', async () => {
 test('the same payment has only one receipt number', async () => {
   await pay(phone, '50,00');
   await computer.reload();
-  await expectBalance(computer, 'Em dívida', '100,00 €');
-  const first = await download(phone, () => phone.click('#b-rec'));
-  const second = await download(computer, () => computer.click('#b-rec'));
+  await expectBalance(computer, 'Deve', '100,00 €');
+  const first = await download(phone, () => phone.click('#mrows .rec'));
+  const second = await download(computer, () => computer.click('#mrows .rec'));
   expect(second.name).toBe(first.name);
 });
 
@@ -118,7 +118,7 @@ test('editing a building or an owner keeps what the other device changed', async
   await pay(phone, '50,00');
   await computer.goto('/#p-p1');
   await computer.click('#edit');
-  await download(phone, () => phone.click('#b-rec'));
+  await download(phone, () => phone.click('#mrows .rec'));
   await phone.goto('/#p-p1');
   await phone.click('#edit');
   await phone.fill('#morada', 'Rua Nova');

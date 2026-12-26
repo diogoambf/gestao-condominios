@@ -38,7 +38,7 @@ const CLOUD={url:'https://uzprrvpfcagnovkafafp.supabase.co',key:'sb_publishable_
 // No site público: só corre o código deste site (CSP) e a página não pode ser mostrada dentro de outra. Se mudar de endereço, junta-o aqui.
 if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
   const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
-  m.content="default-src 'none'; script-src 'self' 'sha256-rNSxqBRS6VLf5wFEAYztW9ogQoRZXuwqx146YfF0X88='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content="default-src 'none'; script-src 'self' 'sha256-sGa8gfn2+UnoaOw+WIfry64ehDwfkhlYLI7bydJQc/w='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' "+CLOUD.url+"; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.append(m);
   if(self!==top)document.documentElement.style.display='none';
 }
@@ -218,36 +218,48 @@ dt{font-size:1rem;color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-
 </div></div>
 <div id="v-proprietario" hidden>
 <style>
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
-.card{border-radius:22px;padding:24px;background:var(--fill);display:flex;flex-direction:column;gap:4px}
-.card h2{font-size:1rem;font-weight:500;letter-spacing:0;color:var(--soft)}
-.card strong{font-size:clamp(1.9rem,5vw,2.75rem);line-height:1.15;letter-spacing:-.03em;font-weight:650;font-variant-numeric:tabular-nums}
-.card .acts{margin-top:auto;padding-top:18px;justify-content:flex-start}
-#bal[data-s=bad]{background:var(--badbg)}#bal[data-s=bad] strong,#bal[data-s=bad] h2{color:var(--bad)}#bal[data-s=bad] .main{background:var(--bad);color:var(--bg)}#bal[data-s=bad] button:not(.main){background:var(--bg)}
-#bal[data-s=ok]{background:var(--okbg)}#bal[data-s=ok] strong,#bal[data-s=ok] h2{color:var(--ok)}#bal[data-s=ok] button:not(.main){background:var(--bg)}
-.year{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.7rem,1fr));gap:6px;list-style:none;margin:0;padding:0}
-.year li{border-radius:10px;padding:10px 2px;text-align:center;font-size:1rem;line-height:1.3;background:var(--okbg);color:var(--ok);font-weight:500}
-.year li[data-s=no]{background:var(--badbg);color:var(--bad)}.year li[data-s=part]{background:var(--warnbg);color:var(--warn)}
-.year span{display:block;font-size:1rem;font-weight:400}
-#v-proprietario dl{margin-top:16px}
-#mrows td:nth-child(1){white-space:nowrap;width:9rem;color:var(--soft)}#mrows td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}#mrows td:nth-child(4){white-space:nowrap;padding-right:0;text-align:right}
-#mrows tr{cursor:default}#mrows tr:hover td{background:none}#mrows button{min-height:44px;padding:0 10px;border:0;background:none;font-size:1rem;color:var(--soft);text-decoration:underline;text-underline-offset:3px}#mrows .rec{color:var(--act)}#mrows .rec svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
-#mhead th:nth-child(3){text-align:right;width:9rem}#mhead th:last-child{width:15rem;padding:0}#n-quota{background:var(--bg)}#bal[data-s=ok] .main{background:var(--ok)}
-@media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}#mrows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:10px 0}#mrows td,#mrows td:nth-child(1){width:auto}#mrows td:nth-child(1){grid-column:1;grid-row:2;font-size:1rem}#mrows td:nth-child(2){grid-column:1;grid-row:1;font-size:1.125rem;color:var(--ink)}#mrows td:nth-child(3){grid-column:2;grid-row:1/3;font-size:1.125rem;color:var(--ink)}#mrows td:nth-child(3).good{color:var(--ok)}#mrows td:nth-child(4){grid-column:1/-1;grid-row:3;text-align:left}#mrows td:nth-child(4):empty{display:none}#mrows button{padding:0 18px 0 0}}
+#v-proprietario{max-width:70rem;margin-inline:auto}
+.who{display:grid;grid-template-columns:19rem minmax(0,1fr);gap:40px clamp(32px,6vw,72px);align-items:start;margin-top:8px}
+.who aside{display:grid;gap:18px;justify-items:start;padding:26px 28px;border-radius:22px;background:var(--fill)}
+.who h1{font-size:1.5625rem;line-height:1.25}.who aside p{color:var(--soft)}#ia{margin-top:4px}
+#icon{display:grid;justify-items:start}#icon a{display:inline-flex;align-items:center;min-height:44px;color:var(--act);overflow-wrap:anywhere}
+.lk{min-height:44px;padding:0;border:0;border-radius:6px;background:none;color:var(--act);font-weight:400;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.who aside .lk{display:block}.who details{width:100%}.who summary{color:inherit;min-height:44px;display:flex;align-items:center}
+.who dl{display:grid;gap:12px;padding:8px 0 0;background:none}.who dl .w dd{font-weight:500}
+#v-proprietario h2{font-size:1.25rem}#v-proprietario #bal{font-size:1.75rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#bal[data-s=bad]{color:var(--bad)}#bal[data-s=ok]{color:var(--ok)}#b-d{color:var(--soft);margin-top:2px}
+.do-pay{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:22px}
+.year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 8px;list-style:none;margin:22px 0 0;padding:0}
+.year li{display:grid;justify-items:center;gap:6px;font-size:1rem;line-height:1.3;color:var(--soft)}
+.year i{width:100%;max-width:38px;aspect-ratio:1;border-radius:50%;background:light-dark(#a5dbbf,#2f7a57)}
+.year [data-s=no] i{background:light-dark(#b3261e,#ff8f87)}.year [data-s=part] i{background:light-dark(#e08a00,#ffc266)}.year [data-s=now] i{background:none;border:2px solid var(--edge)}
+#mrows tr{cursor:default}#mrows tr:hover td{background:none}#mrows td{padding:13px 0;vertical-align:baseline}
+#mrows td:nth-child(2){width:8.5rem;padding-left:16px;white-space:nowrap;text-align:right;color:var(--soft)}#mrows td:nth-child(3){width:8rem;padding-left:16px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}#mrows td:nth-child(3).good{font-weight:500}
+#mrows td:last-child{width:52px;padding:0 0 0 8px;text-align:right;vertical-align:middle}#mrows .rec{min-height:32px;margin-left:10px}
+#mrows .rm{min-height:44px;width:44px;padding:0;border:0;background:none;color:var(--soft)}#mrows .rm svg{width:20px;height:20px;vertical-align:-4px}
+@media(max-width:899px){.who{grid-template-columns:minmax(0,1fr);gap:28px}}
+@media(max-width:700px){.who aside{padding:20px 22px}.year{grid-template-columns:repeat(6,minmax(0,1fr))}
+#mrows tr{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:0 10px;align-items:center;padding:10px 0}#mrows td,#mrows td:nth-child(n){width:auto;padding:0}#mrows td:nth-child(1){grid-area:1/1;color:var(--ink)}#mrows td:nth-child(2){grid-area:2/1;text-align:left}#mrows td:nth-child(3){grid-area:1/2/3/3;font-size:1.125rem;color:var(--ink)}#mrows td:nth-child(3).good{color:var(--ok)}#mrows td:last-child{grid-area:1/3/3/4}}
 </style>
 <a class="back" id="iback" href="#predios"></a>
-<div class="head"><div><h1 id="in"></h1><p id="ia"></p></div><button id="iedit">Editar proprietário</button></div>
-<div class="duo">
-<section class="card" id="bal"><h2 id="b-t"></h2><strong id="b-v"></strong><p id="b-d"></p><div class="acts"><button class="main" id="b-pay">Registar pagamento</button><button id="b-mail">Enviar lembrete</button><button id="b-rec">Último recibo</button></div></section>
-<section class="card"><h2>Próximo pagamento</h2><strong id="n-v"></strong><p id="n-d"></p><div class="acts"><button id="n-quota">Definir quota</button></div></section>
-</div>
-<div id="iyear"><div class="sub" style="padding-top:20px"><h2>Últimas quotas</h2></div><ul class="year" id="year"></ul></div>
-<dl id="ifacts"></dl>
-<div class="sub"><h2>Movimentos</h2><button id="b-extra">Adicionar cobrança</button></div>
-<table id="mt"><thead id="mhead"><tr><th>Data</th><th>Descrição</th><th>Valor</th><th></th></tr></thead><tbody id="mrows"></tbody></table>
+<div class="who">
+<aside aria-label="Dados do proprietário">
+<div><h1 id="in"></h1><p id="ia"></p></div>
+<div id="icon"></div>
+<div><p id="iq"></p><button class="lk" id="n-quota">Definir quota</button></div>
+<button class="lk" id="iedit">Editar proprietário</button>
+<details><summary>Mais dados</summary><dl id="ifacts"></dl></details>
+</aside>
+<div>
+<h2 id="bal"><span id="b-t"></span> <span id="b-v"></span></h2><p id="b-d"></p>
+<ul class="year" id="year" aria-label="Últimas quotas"></ul>
+<div class="do-pay"><button class="main" id="b-pay">Registar pagamento</button><button class="lk" id="b-mail">Enviar lembrete</button></div>
+<div class="sub"><h2>Movimentos</h2><button class="lk" id="b-extra">Adicionar cobrança</button></div>
+<table id="mt"><thead class="vh"><tr><th>Descrição</th><th>Data</th><th>Valor</th><th></th></tr></thead><tbody id="mrows"></tbody></table>
 <p id="mnone" style="padding:24px 0;color:var(--soft)" hidden>Ainda não há movimentos.</p>
 <button id="mall" hidden></button>
 <p class="help" id="ifict" hidden>Os pagamentos deste proprietário são fictícios.</p>
+</div></div>
 </div>
 <div id="v-emails" hidden>
 <style>
@@ -588,6 +600,7 @@ const EN={
 "Definir quota": "Set fee",
 "Alterar quota": "Change fee",
 "Últimas quotas": "Recent fees",
+"Dados do proprietário": "Owner details",
 "Movimentos": "Transactions",
 "Adicionar cobrança": "Add charge",
 "Data": "Date",
@@ -639,7 +652,6 @@ const EN={
 "Emails de teste": "Test emails",
 "Substituem os emails dos proprietários de exemplo. Separa-os por vírgulas.": "They replace the sample owners\' emails. Separate them with commas.",
 "Recibo": "Receipt",
-"Último recibo": "Latest receipt",
 "A preparar o recibo…": "Preparing the receipt…",
 "Recibo pronto.": "Receipt ready.",
 "Não foi possível gerar o recibo. Tenta de novo.": "Could not create the receipt. Try again.",
@@ -1060,23 +1072,24 @@ const saldo=id=>{const g=ledger(id);return!g?'<small>—</small>':g.debt?`<span 
 function person(t,p){
   const g=ledger(t.id),now=today();
   $('iback').textContent='← '+p.nome;$('iback').href='#p-'+p.id;$('in').textContent=t.nome;
-  $('ia').textContent=[fl(t)&&(t.fracoes.length>1?L('Frações ','Units '):L('Fração ','Unit '))+fl(t),t.fracoes.length===1&&at(t.fracoes[0]),p.nome].filter(Boolean).join(', ');
-  const st=!g?'':g.debt?'bad':'ok';$('bal').dataset.s=st;
-  $('b-t').innerHTML=(g?.debt?warnI:'')+T(!g?'Saldo':g.debt?'Em dívida':g.credit?'Crédito a favor':'Saldo');
-  $('b-v').textContent=!g?'—':g.debt?eur(g.debt):g.credit?eur(g.credit):T('Em dia');
-  $('b-d').textContent=!g?T('Sem quota definida'):g.debt?pl(g.late.length,'pagamento em atraso','pagamentos em atraso')+L(', o mais antigo há ',', the oldest ')+pl(-gap(g.late[0].data),'dia','dias')+L('',' ago'):g.credit?L('Pago adiantado, desconta nas próximas quotas','Paid in advance, goes towards the next fees'):L('Não há nada em atraso','Nothing is overdue');
-  $('b-mail').hidden=!g?.debt;$('b-rec').hidden=!g?.mv.some(x=>x.tipo==='pagamento');
-  const n=g?.next;$('n-v').textContent=n?long(n.data):T(g?'Sem pagamentos previstos':'Sem quota definida');
-  if(n){const k=gap(n.data);$('n-d').textContent=`${eur(n.valor-n.pago)}, ${cname(n)}. ${k?L(k===1?'Falta ':'Faltam ','Due in ')+pl(k,'dia','dias'):L('Vence hoje','Due today')}.`}else $('n-d').textContent='';
-  $('n-quota').textContent=T(g?.quota?'Alterar quota':'Definir quota');
-  const y=g?g.ch.filter(c=>c.mes&&c.data<=now).slice(-12):[];$('iyear').hidden=!y.length;
-  $('year').innerHTML=y.map(c=>{const s=c.pago>=c.valor?'paga':c.pago?'parcial':c.data<now?'em falta':'';return`<li data-s="${{'em falta':'no',parcial:'part'}[s]||''}" title="${esc(cname(c))}: ${eur(c.pago)} / ${eur(c.valor)}">${esc(mname(c.mes,{month:'short'}).replace('.',''))}<span>${s?T(s):L('hoje','today')}</span></li>`}).join('');
+  $('ia').textContent=[fl(t)&&(t.fracoes.length>1?L('Frações ','Units '):L('Fração ','Unit '))+fl(t),t.fracoes.length===1&&at(t.fracoes[0])].filter(Boolean).join(', ');
+  const n=g?.next,k=n&&gap(n.data),q=g?.quota,when=n?`${eur(n.valor-n.pago)}, ${cname(n)}. ${k?L(k===1?'Falta ':'Faltam ','Due in ')+pl(k,'dia','dias'):L('Vence hoje','Due today')}.`:'';
+  $('bal').dataset.s=!g?'':g.debt?'bad':'ok';$('b-t').textContent=g?.debt?L('Deve','Owes'):g?.credit?L('Crédito de','Credit of'):'';
+  $('b-v').textContent=!g?T('Sem quota definida'):g.debt?eur(g.debt):g.credit?eur(g.credit):T('Em dia');
+  // Até dois em atraso, diz quais; com mais, diz quantos e desde quando.
+  const what=c=>c.mes?mname(c.mes,c.mes.slice(0,4)===now.slice(0,4)?{month:'long'}:undefined):c.desc,names=g?.late.map(what).join(L(' e ',' and '))||'';
+  $('b-d').textContent=!g?'':g.debt?g.late.length<3?names.charAt(0).toUpperCase()+names.slice(1):pl(g.late.length,'pagamento em atraso','pagamentos em atraso')+L(', o mais antigo há ',', the oldest ')+pl(-gap(g.late[0].data),'dia','dias')+L('',' ago'):n?`${T('Próximo pagamento')}: ${long(n.data)}, ${eur(n.valor-n.pago)}`:T('Sem pagamentos previstos');
+  $('b-mail').hidden=!g?.debt;$('n-quota').textContent=T(q?'Alterar quota':'Definir quota');
+  $('iq').textContent=!q?T('Sem quota definida'):!q.valor?T('Sem quota'):L(`Quota de ${eur(q.valor)}, no dia ${q.dia||g.d.dia||8} de cada mês`,`Fee of ${eur(q.valor)}, on day ${q.dia||g.d.dia||8} of each month`)+(q.desde>now.slice(0,7)?L(', a partir de ',', from ')+mname(q.desde):'');
+  $('icon').innerHTML=(t.telefone?`<a href="tel:${esc(t.telefone.replace(/[^+\d]/g,''))}">${esc(t.telefone)}</a>`:'')+(t.email?`<a href="mailto:${esc(encodeURIComponent(t.email).replace('%40','@'))}">${esc(t.email)}</a>`:'');$('icon').hidden=!t.telefone&&!t.email;
+  const y=g?g.ch.filter(c=>c.mes&&c.data<=now).slice(-12):[];$('year').hidden=!y.length;
+  $('year').innerHTML=y.map(c=>{const s=c.pago>=c.valor?'paga':c.pago?'parcial':c.data<now?'em falta':'';return`<li data-s="${{'em falta':'no',parcial:'part','':'now'}[s]||''}" title="${esc(cname(c))}: ${eur(c.pago)} / ${eur(c.valor)}"><i aria-hidden="true"></i>${esc(mname(c.mes,{month:'short'}).replace('.',''))}<span class="vh"> ${s?T(s):L('hoje','today')}</span></li>`}).join('');
   const from=dstr(new Date(new Date().setFullYear(new Date().getFullYear()-1)));
-  $('ifacts').innerHTML=[['Quota mensal',g?.quota&&(g.quota.valor?eur(g.quota.valor):T('Sem quota'))],['Dia de vencimento',g?.quota&&(g.quota.dia||g.d.dia||8)],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>from).reduce((a,x)=>a+x.valor,0))],['Permilagem',permil([t])&&pm(permil([t]))],['NIF',t.nif],['Telefone',t.telefone],['Email',t.email],['Morada do proprietário',t.morada],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
+  $('ifacts').innerHTML=[['Próximo pagamento',n&&long(n.data)+', '+when],['Total pago em 12 meses',g&&eur(g.mv.filter(x=>x.tipo==='pagamento'&&x.data>from).reduce((a,x)=>a+x.valor,0))],['Permilagem',permil([t])&&pm(permil([t]))],['NIF',t.nif],['Morada do proprietário',t.morada],['Proprietário desde',fdate(t.desde)]].filter(f=>f[1]).map(f=>`<div><dt>${T(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
   $('ifacts').insertAdjacentHTML('beforeend',t.fracoes.length>1?`<div class="w"><dt>${T('Frações')}</dt><dd>${t.fracoes.map(f=>esc([f.fracao,at(f),f.permilagem&&L('permilagem ','share ')+pm(f.permilagem)].filter(Boolean).join(', '))).join('<br>')}</dd></div>`:'');
-  const ms=g?[...g.ch.filter(c=>c.data<=now||!c.mes),...g.mv.filter(x=>x.tipo==='pagamento')].sort((a,b)=>b.data.localeCompare(a.data)||(a.tipo==='pagamento'?-1:1)):[],show=allMov?ms:ms.slice(0,10);
-  $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c?x.valor-x.pago:0;return`<tr><td>${esc(fdate(x.data))}</td><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td class="${c?'':'good'}">${c?'−':'+'}${eur(x.valor)}</td><td>${c?'':`<button class="rec" data-r="${esc(x.id)}" aria-label="${L('Descarregar recibo de ','Download receipt for ')}${esc(fdate(x.data))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></svg><span>${T('Recibo')}</span></button>`}${x.id?`<button data-m="${esc(x.id)}" aria-label="${L('Remover movimento de ','Remove transaction from ')}${esc(fdate(x.data))}">${T('Remover')}</button>`:''}</td></tr>`}).join('');
-  $('mt').hidden=!ms.length;$('mnone').hidden=!!ms.length;$('mall').hidden=ms.length<=10||allMov;$('mall').textContent=L('Ver todos os ','See all ')+ms.length;
+  const ms=g?[...g.ch.filter(c=>c.data<=now||!c.mes),...g.mv.filter(x=>x.tipo==='pagamento')].sort((a,b)=>b.data.localeCompare(a.data)||(a.tipo==='pagamento'?-1:1)):[],top_=Math.max(10,ms.findIndex(x=>x.tipo==='pagamento')+1),show=allMov?ms:ms.slice(0,top_); // o último recibo está sempre à vista
+  $('mrows').innerHTML=show.map(x=>{const c=x.tipo!=='pagamento',o=c&&(x.pago||!x.mes)?x.valor-x.pago:0;return`<tr><td>${esc(c?cname(x):[T('Pagamento'),T(x.metodo||'')].filter(Boolean).join(', '))}${c?'':`<button class="lk rec" data-r="${esc(x.id)}" aria-label="${L('Descarregar recibo de ','Download receipt for ')}${esc(fdate(x.data))}">${T('Recibo')}</button>`}${!c&&x.desc?`<small>${esc(x.desc)}</small>`:''}${o&&x.data<now?`<small class="bad">${L('Falta pagar ','Still owed ')}${eur(o)}</small>`:''}</td><td>${esc(fdate(x.data))}</td><td class="${c?'':'good'}">${c?'':'+'}${eur(x.valor)}</td><td>${x.id?`<button class="rm" data-m="${esc(x.id)}" title="${T('Remover')}" aria-label="${L('Remover movimento de ','Remove transaction from ')}${esc(fdate(x.data))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`:''}</td></tr>`}).join('');
+  $('mt').hidden=!ms.length;$('mnone').hidden=!!ms.length;$('mall').hidden=ms.length<=top_||allMov;$('mall').textContent=L('Ver todos os ','See all ')+ms.length;
   $('ifict').hidden=DEMO||!g?.d.ficticio;
 }
 // Altera os pagamentos de um proprietário. Devolve a função de anular, que desfaz (undo) só esta alteração.
@@ -1342,7 +1355,6 @@ async function receipt(id){
   busy=false;
 }
 $('mrows').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)receipt(b.dataset.r)});
-$('b-rec').onclick=()=>{const l=ledger(iid)?.mv.filter(x=>x.tipo==='pagamento').sort((a,b)=>b.data.localeCompare(a.data))[0];if(l)receipt(l.id)};
 // ---- Mapa de pagamentos do prédio: uma linha por proprietário, uma coluna por mês
 const MS=()=>Array.from({length:12},(_,i)=>mname('2026-'+p2(i+1),{month:'short'}).replace('.','').replace(/^./,x=>x.toUpperCase()));
 const MT=()=>({paga:L('Pago','Paid'),parte:L('Parte','Part'),falta:L('Falta','Unpaid'),vence:L('A vencer','Not due'),nada:'—'});
