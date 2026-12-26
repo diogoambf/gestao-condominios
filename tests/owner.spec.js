@@ -37,3 +37,33 @@ test('an email cannot add anything to the link that opens a message', async ({ p
   await newOwner(page, { email: 'ana?bcc=rui@teste.pt' });
   await expect(page.locator('#icon a')).toHaveAttribute('href', 'mailto:ana%3Fbcc%3Drui@teste.pt');
 });
+
+test('a fee that starts later says from when', async ({ page }) => {
+  await newOwner(page);
+  await setFee(page, '50,00', '2027-01');
+  await expect(page.locator('#iq')).toHaveText(/^Quota de 50,00\s€, no dia 8 de cada mês, a partir de janeiro de 2027$/);
+});
+
+test('an unpaid extra charge is pointed out in the list, since the months cannot show it', async ({ page }) => {
+  await newOwner(page);
+  await setFee(page, '50,00', '2026-10');
+  await page.click('#b-extra');
+  await page.fill('#m_valor', '30,00');
+  await page.fill('#m_data', '2026-11-20');
+  await page.fill('#m_desc', 'Pintura');
+  await page.click('#msave');
+  await expect(page.locator('#mrows tr', { hasText: 'Pintura' })).toContainText('Falta pagar 30,00');
+  await expect(page.locator('#mrows tr', { hasText: 'Quota de dezembro' })).not.toContainText('Falta pagar');
+});
+
+test('the latest receipt is in view even after many unpaid months', async ({ page }) => {
+  await newOwner(page);
+  await setFee(page, '50,00', '2026-01');
+  await page.click('#b-pay');
+  await page.fill('#m_valor', '50,00');
+  await page.fill('#m_data', '2026-01-10');
+  await page.click('#msave');
+  await expect(page.locator('#mrows tr')).toHaveCount(12);
+  await expect(page.locator('#mrows .rec')).toBeVisible();
+  await expect(page.locator('#mall')).toBeVisible();
+});
