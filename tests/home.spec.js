@@ -70,3 +70,13 @@ base.test('with no buildings it says how to start, and then shows the three butt
   await expect(page.locator('#dv-s')).toHaveText('Está tudo em dia');
   await page.context().close();
 });
+
+test('while payments have not loaded, nobody is told that everything is paid', async ({ page }) => {
+  // Same page, but the payments never arrive. The security policy is off because the script is changed here.
+  const html = require('fs').readFileSync('index.html', 'utf8')
+    .replace("db.collection('pagamentos').onSnapshot(", "(()=>{})(").replace("'Content-Security-Policy'", "'X-Off'");
+  await page.route(url => url.pathname === '/', route => route.fulfill({ body: html, contentType: 'text/html' }));
+  await open(page);
+  await page.click('#tiles a:has-text("Ver quem deve")');
+  await expect(page.locator('#dv-s')).toHaveText('Os pagamentos ainda não carregaram. Tenta de novo daqui a pouco.');
+});
