@@ -1,0 +1,39 @@
+const { test, expect, open, newOwner, setFee, pay, setLanguage } = require('./helpers');
+
+test('the owner page shows each month by colour, and says in words what is owed', async ({ page }) => {
+  await open(page, 'i-demo-1-2');
+  await newOwner(page);
+  await setFee(page, '50,00', '2026-10');
+  await expect(page.locator('#b-d')).toHaveText('3 pagamentos em atraso, o mais antigo há 76 dias');
+  await pay(page, '80,00');
+  await expect(page.locator('#bal')).toHaveText('Deve 70,00 €');
+  await expect(page.locator('#b-d')).toHaveText('Novembro e dezembro');
+  // The words are there only for screen readers.
+  await expect(page.locator('#year li')).toHaveText(['out paga', 'nov parcial', 'dez em falta']);
+  for (const word of await page.locator('#year .vh').all()) expect((await word.boundingBox()).width).toBeLessThanOrEqual(1);
+  const colours = await page.locator('#year i').evaluateAll(all => all.map(i => getComputedStyle(i).backgroundColor));
+  expect(new Set(colours).size).toBe(3);
+  await pay(page, '70,00');
+  await expect(page.locator('#bal')).toHaveText('Em dia');
+  await expect(page.locator('#b-d')).toHaveText('Próximo pagamento: 8 de janeiro de 2027, 50,00 €');
+  await expect(page.locator('#b-mail')).toBeHidden();
+});
+
+test('contacts and the fee are always in view, and the rest is one click away', async ({ page }) => {
+  await open(page, 'i-demo-1-2');
+  await expect(page.locator('#icon a').first()).toHaveAttribute('href', /^tel:900\d{6}$/);
+  await expect(page.locator('#icon a').last()).toHaveAttribute('href', /^mailto:.+@example\.com$/);
+  await expect(page.locator('#iq')).toHaveText(/^Quota de .+\s€, no dia 8 de cada mês$/);
+  await expect(page.locator('#ifacts')).toBeHidden();
+  await page.click('.who summary');
+  await expect(page.locator('#ifacts')).toContainText('Total pago em 12 meses');
+  await expect(page.locator('#ifacts')).toContainText('Permilagem');
+  await setLanguage(page, 'en');
+  await page.goto('/#i-demo-1-2');
+  await expect(page.locator('#iq')).toHaveText(/^Fee of .+, on day 8 of each month$/);
+});
+
+test('an email cannot add anything to the link that opens a message', async ({ page }) => {
+  await newOwner(page, { email: 'ana?bcc=rui@teste.pt' });
+  await expect(page.locator('#icon a')).toHaveAttribute('href', 'mailto:ana%3Fbcc%3Drui@teste.pt');
+});

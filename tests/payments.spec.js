@@ -9,12 +9,12 @@ test.describe('ticking who paid', () => {
   test.beforeEach(async ({ page }) => {
     await newOwner(page);
     await setFee(page, '50,00', '2026-10');
-    await expectBalance(page, 'Em dívida', '150,00 €');
+    await expectBalance(page, 'Deve', '150,00 €');
     await page.click('#iback');
     await addOwner(page, { name: 'Rui Teste', email: 'rui@teste.pt', unit: 'B' });
     await page.locator('#trows .name', { hasText: 'Rui Teste' }).click();
     await setFee(page, '30,00', '2026-12');
-    await expectBalance(page, 'Em dívida', '30,00 €');
+    await expectBalance(page, 'Deve', '30,00 €');
     await page.click('#iback');
     await page.click('#b-pg');
   });
@@ -95,7 +95,7 @@ test.describe('ticking who paid', () => {
     await expect(row(page, 'Rui Teste')).toContainText('Já registado');
     await page.click('#pg-b');
     await page.locator('#trows .name', { hasText: 'Rui Teste' }).click();
-    const text = await pdfText((await download(page, () => page.click('#b-rec'))).data);
+    const text = await pdfText((await download(page, () => page.click('#mrows .rec'))).data);
     expect(text).toContain('Quota de dezembro de 2026 30,00 €');
     expect(text).not.toContain('undefined');
   });

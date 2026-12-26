@@ -62,13 +62,13 @@ test('an outdated reminder cannot be copied either', async ({ page, context }) =
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await newOwner(page);
   await setFee(page, '50,00', '2026-10');
-  await expectBalance(page, 'Em dívida', '150,00 €');
+  await expectBalance(page, 'Deve', '150,00 €');
   const owner = page.url();
   await page.click('#b-mail');
   await expect(page.locator('#e-corpo')).toHaveValue(/150,00/);
   await page.evaluate(url => (location.href = url), owner);
   await pay(page, '80,00');
-  await expectBalance(page, 'Em dívida', '70,00 €');
+  await expectBalance(page, 'Deve', '70,00 €');
   await page.goto('/#emails');
   await page.click('#e-copiar');
   await expect(page.locator('#e-msg')).toContainText('A dívida mudou');

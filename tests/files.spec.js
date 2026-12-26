@@ -28,14 +28,14 @@ test('receipts have the right amounts and never repeat a number', async ({ page 
   await newOwner(page);
   await setFee(page, '50,00', '2026-10');
   await pay(page, '80,00', '2026-12-20');
-  const first = await download(page, () => page.click('#b-rec'));
+  const first = await download(page, () => page.click('#mrows .rec'));
   expect(first.name).toBe('Recibo-2026-0001-Ana-Teste.pdf');
   const text = await pdfText(first.data);
   for (const part of ['N.º 2026/0001', 'Ana Teste', 'Prédio Teste', '80,00 €', 'oitenta euros', '30,00 €', 'em dívida 70,00 €']) {
     expect(text).toContain(part);
   }
 
-  const again = await download(page, () => page.click('#b-rec'));
+  const again = await download(page, () => page.click('#mrows .rec'));
   expect(again.name).toBe(first.name);
 
   // Even after the payment is removed, its number is not used again.
@@ -43,7 +43,7 @@ test('receipts have the right amounts and never repeat a number', async ({ page 
   await expect(page.locator('#cdx')).toContainText('tem o recibo 2026/0001');
   await page.click('#c-ok');
   await pay(page, '10,00');
-  const next = await download(page, () => page.click('#b-rec'));
+  const next = await download(page, () => page.click('#mrows .rec'));
   expect(next.name).toBe('Recibo-2026-0002-Ana-Teste.pdf');
 });
 
@@ -69,7 +69,7 @@ test('two receipts never say they paid the same month', async ({ page }) => {
 test('a receipt keeps the name of who paid and of the building', async ({ page }) => {
   await newOwner(page);
   await pay(page, '50,00');
-  const first = await download(page, () => page.click('#b-rec'));
+  const first = await download(page, () => page.click('#mrows .rec'));
   await page.click('#iedit');
   await page.fill('#t_nome', 'Bruno Teste');
   await page.click('#tsave');
@@ -80,7 +80,7 @@ test('a receipt keeps the name of who paid and of the building', async ({ page }
   await page.click('#save');
   await expect(page.locator('#pn')).toHaveText('Outro Nome');
   await page.locator('#trows .name').click();
-  const again = await download(page, () => page.click('#b-rec'));
+  const again = await download(page, () => page.click('#mrows .rec'));
   expect(again.name).toBe(first.name);
   expect(await pdfText(again.data)).toBe(await pdfText(first.data));
 
@@ -95,7 +95,7 @@ test('the payment map of a past year shows the fee of that year', async ({ page 
   await newOwner(page);
   await setFee(page, '40,00', '2025-12');
   await setFee(page, '50,00', '2026-12');
-  await expect(page.locator('#ifacts')).toContainText('50,00');
+  await expect(page.locator('#iq')).toContainText('50,00');
   await page.click('#iback');
   for (const [year, fee] of [['2025', 40], ['2026', 50]]) {
     await page.click('#map');
@@ -122,7 +122,7 @@ test('names with rare letters stay readable in both PDFs', async ({ page }) => {
   await newOwner(page, { name: 'Marko Perić' });
   await setFee(page, '50,00', '2026-12');
   await pay(page, '50,00');
-  expect(await pdfText((await download(page, () => page.click('#b-rec'))).data)).toContain('Marko Peric');
+  expect(await pdfText((await download(page, () => page.click('#mrows .rec'))).data)).toContain('Marko Peric');
   await page.click('#iback');
   await page.click('#map');
   expect(await pdfText((await download(page, () => page.click('#k-f'))).data)).toContain('Marko Peric');
