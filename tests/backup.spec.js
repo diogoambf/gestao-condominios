@@ -29,7 +29,7 @@ test('everything comes back after a restore', async ({ page }) => {
 
   // Reloading the demonstration throws away the changes, as if the data had been lost.
   await page.reload();
-  await expect(page.locator('#home-n')).toHaveText('3 prédios, 53 proprietários');
+  await expect(page.locator('#sum')).toHaveText('3 prédios, 53 proprietários');
   await choose(page, copy.data);
   await expect(page.locator('#cdx')).toContainText('4 prédios e 54 proprietários');
   await expect(page.locator('#cdx')).toContainText('3 prédios e 53 proprietários');
@@ -50,12 +50,12 @@ test('a restore can be cancelled or undone', async ({ page }) => {
   await page.goto('/#documentos');
   await choose(page, copy.data);
   await page.click('#c-no');
-  await expect(page.locator('#home-n')).toHaveText('4 prédios, 54 proprietários');
+  await expect(page.locator('#sum')).toHaveText('4 prédios, 54 proprietários');
 
   await restore(page, copy.data);
-  await expect(page.locator('#home-n')).toHaveText('3 prédios, 53 proprietários');
+  await expect(page.locator('#sum')).toHaveText('3 prédios, 53 proprietários');
   await page.click('#undo');
-  await expect(page.locator('#home-n')).toHaveText('4 prédios, 54 proprietários');
+  await expect(page.locator('#sum')).toHaveText('4 prédios, 54 proprietários');
   await openAna(page);
   await expectBalance(page, 'Em dívida', '150,00 €');
 });
@@ -108,7 +108,7 @@ test('damaged or foreign files change nothing', async ({ page }) => {
     await expect(page.locator('#bk-s'), name).toHaveText(/não é uma cópia|versão mais recente|danificado/);
     await expect(page.locator('#cdlg'), name).toBeHidden();
   }
-  await expect(page.locator('#home-n')).toHaveText('3 prédios, 53 proprietários');
+  await expect(page.locator('#sum')).toHaveText('3 prédios, 53 proprietários');
 });
 
 test('text inside a copy is never run as code', async ({ page }) => {
@@ -132,7 +132,7 @@ test.describe('with saved data, outside the demonstration', () => {
     const html = fs.readFileSync('index.html', 'utf8').replace('let DEMO=true', 'let DEMO=false').replace("'Content-Security-Policy'", "'X-Off'");
     await page.route(url => url.pathname === '/', route => route.fulfill({ body: html, contentType: 'text/html' }));
     await page.goto('/');
-    await expect(page.locator('#home-n')).not.toBeEmpty();
+    await expect(page.locator('#sum')).not.toHaveText(/A carregar|Loading/);
   });
 
   test('a restore that stops halfway loses nothing and can be repeated', async ({ page }) => {
@@ -146,7 +146,7 @@ test.describe('with saved data, outside the demonstration', () => {
 
     await page.evaluate(() => localStorage.clear());
     await page.reload();
-    await expect(page.locator('#home-n')).toHaveText('Nenhum prédio a teu cargo');
+    await expect(page.locator('#sum')).toHaveText('Nenhum prédio a teu cargo');
     await newOwner(page, { building: 'Outro Prédio', name: 'Rui Teste' });
 
     await page.goto('/#documentos');

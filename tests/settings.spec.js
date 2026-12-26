@@ -16,7 +16,7 @@ test('the menu has four places, and settings are one click away', async ({ page 
 
 test('importing is reached from the buildings, with the template on the same page', async ({ page }) => {
   await open(page, 'predios');
-  await page.click('text=Importar de um Excel');
+  await page.click('#v-lista a:has-text("Importar de um Excel")');
   await expect(page.locator('#v-importar')).toBeVisible();
   const [file] = await Promise.all([page.waitForEvent('download'), page.click('[data-doc]')]);
   expect(file.suggestedFilename()).toBe('modelo-importacao.xlsx');

@@ -169,10 +169,10 @@ test('a reserve fund below the legal minimum has to be confirmed', async ({ page
 for (const today of ['2027-01-01', '2027-01-31', '2028-02-29', '2027-12-31']) {
   test.describe('on ' + today, () => {
     test.use({ today });
-    test('the home page total matches the buildings', async ({ page }) => {
+    test('the total owed matches the buildings', async ({ page }) => {
       const cents = text => Number(text.replace(/[^\d]/g, ''));
-      await open(page);
-      const total = cents(await page.locator('#h-tot').innerText());
+      await open(page, 'dividas');
+      const total = cents((await page.locator('#dv-s').innerText()).match(/[\d\s.]+,\d\d\s€/)[0]);
       let sum = 0;
       for (const id of [1, 2, 3]) {
         await page.goto('/#p-demo-' + id);

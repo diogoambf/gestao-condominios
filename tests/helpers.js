@@ -23,7 +23,7 @@ const test = base.test.extend({
 
 const open = async (page, hash = '') => {
   await page.goto('/' + (hash && '#' + hash));
-  await expect(page.locator('#home-n')).not.toBeEmpty();
+  await expect(page.locator('#sum')).not.toHaveText(/A carregar|Loading/);
 };
 
 /** Creates an empty building with one owner, and opens the owner's page. */

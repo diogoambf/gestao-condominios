@@ -7,7 +7,7 @@ async function expired(browser, renew) {
   server.put('predios', 'p1', { nome: 'Prédio Teste', morada: 'Rua Um', localidade: 'Lisboa', fracoes: 1, pisos: 1 });
   const page = await server.device(browser);
   await page.goto('/');
-  await expect(page.locator('#home-n')).toHaveText('1 prédio, 0 proprietários');
+  await expect(page.locator('#sum')).toHaveText('1 prédio, 0 proprietários');
   await page.goto('/#emails');
   await page.fill('#e-assunto', 'Dívida da Ana');
   await page.context().addInitScript(() => {
@@ -48,7 +48,7 @@ async function nextPerson(browser, allowed) {
   server.put('predios', 'p1', { nome: 'Prédio Teste', morada: 'Rua Um', localidade: 'Lisboa', fracoes: 1, pisos: 1 });
   const page = await server.device(browser);
   await page.goto('/');
-  await expect(page.locator('#home-n')).toHaveText('1 prédio, 0 proprietários');
+  await expect(page.locator('#sum')).toHaveText('1 prédio, 0 proprietários');
   await page.goto('/#emails');
   await page.fill('#e-assunto', 'Dívida da Ana');
   await page.reload();

@@ -96,7 +96,7 @@ test.describe('removing when the server refuses halfway', () => {
       await page.click('#c-ok');
       await expect(page.locator('#msg')).toContainText('Não foi possível remover');
       expect(everything()).toHaveLength(3);
-      await expect(page.locator('#home-n')).toHaveText('1 prédio, 1 proprietário');
+      await expect(page.locator('#sum')).toHaveText('1 prédio, 1 proprietário');
     });
   }
 });

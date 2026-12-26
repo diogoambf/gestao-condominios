@@ -4,7 +4,7 @@ Aplicação web para gerir os prédios a cargo de um administrador de condomíni
 
 ## O que já faz
 
-- Página inicial com resumo de dívidas e mandatos e quadrados que levam a cada menu, ao clicar em **Gestão de Condomínios**
+- Página inicial com três botões: **Registar pagamentos**, **Ver quem deve** e **Abrir um prédio**
 - Português e inglês, modo escuro; a escolha fica guardada no navegador
 - Pode ser instalada no telemóvel ou computador, com ícone próprio
 - Menu **Prédios** com a lista de todos os prédios a cargo
