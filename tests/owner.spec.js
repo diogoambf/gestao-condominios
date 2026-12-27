@@ -67,3 +67,21 @@ test('the latest receipt is in view even after many unpaid months', async ({ pag
   await expect(page.locator('#mrows .rec')).toBeVisible();
   await expect(page.locator('#mall')).toBeVisible();
 });
+
+test('the plate shows the floor and side, and is left out when they are not known', async ({ page }) => {
+  await open(page, 'i-demo-3-28');
+  await expect(page.locator('#ipl')).toHaveText('9.º Dto.');
+  await expect(page.locator('#ia')).toHaveText('Fração AD');
+  await newOwner(page);
+  await expect(page.locator('#in')).toBeVisible();
+  await expect(page.locator('#ipl')).toBeHidden();
+});
+
+test('a very long floor name stays inside a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await open(page, 'i-demo-3-28');
+  await page.addStyleTag({ content: 'html{font-size:150%}' });
+  await page.locator('#ipl span').evaluate(span => (span.textContent = 'Sobrelojaintermédiadoedifícioprincipal Dto.'));
+  const box = await page.locator('#ipl').boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+});
