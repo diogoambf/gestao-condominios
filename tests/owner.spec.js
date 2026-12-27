@@ -67,3 +67,12 @@ test('the latest receipt is in view even after many unpaid months', async ({ pag
   await expect(page.locator('#mrows .rec')).toBeVisible();
   await expect(page.locator('#mall')).toBeVisible();
 });
+
+test('the plate shows the floor and side, and is left out when they are not known', async ({ page }) => {
+  await open(page, 'i-demo-3-28');
+  await expect(page.locator('#ipl')).toHaveText('9.º Dto.');
+  await expect(page.locator('#ia')).toHaveText('Fração AD');
+  await newOwner(page);
+  await expect(page.locator('#in')).toBeVisible();
+  await expect(page.locator('#ipl')).toBeHidden();
+});
