@@ -170,9 +170,6 @@ test('a debt that is shown on another home says so in full, even on a phone', as
   const [text, door] = [await other.locator('.v small').boundingBox(), await other.boundingBox()];
   expect(text.x + text.width).toBeLessThanOrEqual(door.x + door.width);
 });
-  await expect(other).toHaveCount(1);
-  expect(await other.evaluate(d => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1);
-});
 
 test('nothing on the pages mentions a demonstration', async ({ page }) => {
   await open(page);
