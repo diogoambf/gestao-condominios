@@ -102,7 +102,7 @@ test('importing a building with the same name in another city keeps them apart',
   await page.click('#go');
   await expect(page.locator('#rows tr', { hasText: 'Edifício Aurora' })).toHaveCount(2);
   await page.goto('/#p-demo-1');
-  await expect(page.locator('#trows tr')).toHaveCount(9);
+  await expect(page.locator('#trows .door')).toHaveCount(10);
   // Correcting the street of the same building still updates it.
   await page.goto('/#importar');
   await page.setInputFiles('#file', await file('Rua das Camélias, 14', '1000-001', 'Lisboa'));

@@ -131,7 +131,7 @@ test('names with rare letters stay readable in both PDFs', async ({ page }) => {
 test('the PDF payment map lists every owner', async ({ page }) => {
   await open(page, 'p-demo-1');
   const names = await page.locator('#trows .name').allInnerTexts();
-  expect(names).toHaveLength(9);
+  expect(new Set(names).size).toBe(9);
   await page.click('#map');
   const text = await pdfText((await download(page, () => page.click('#k-f'))).data);
   for (const name of names) expect(text).toContain(name);
@@ -149,7 +149,9 @@ test('the template can be filled in and imported, without duplicates', async ({ 
     await expect(page.locator('#rows tr', { hasText: 'Prédio Importado' })).toHaveCount(1);
   }
   await page.locator('#rows .name', { hasText: 'Prédio Importado' }).click();
-  await expect(page.locator('#trows tr')).toHaveCount(2);
+  // Two owners, one of them with two homes.
+  await expect(page.locator('#tc')).toHaveText('2 proprietários');
+  await expect(page.locator('#trows .door')).toHaveCount(3);
   await expect(page.locator('#trows')).toContainText('Eva <b>Teste</b>');
   await expect(page.locator('#facts')).toContainText('Permilagem1000');
   await expect(page.locator('#facts')).toContainText('1200,50 €');

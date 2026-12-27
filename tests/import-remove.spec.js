@@ -19,21 +19,21 @@ async function importFile(page, rows, units) {
   await expect(page.locator('#v-predio')).toBeVisible();
 }
 const GENERIC = '999999990';
-const list = page => page.locator('#trows tr').evaluateAll(rows =>
-  rows.map(r => r.querySelector('.name').textContent + ' ' + r.lastElementChild.textContent));
+const list = page => page.locator('#trows .door').evaluateAll(doors =>
+  doors.map(d => d.querySelector('.name').textContent + ' ' + d.lastElementChild.textContent));
 
 test('importing never mixes up owners who share the generic tax number', async ({ page }) => {
   await open(page, 'p-demo-1');
   const before = await list(page);
-  expect(before).toHaveLength(9);
+  expect(before).toHaveLength(10);
   await importFile(page, [
     ['C', 'Diana Valente Duarte', '1.º', 'Esquerdo', 91, GENERIC],
     ['B', 'Rita Barros Gomes', 'R/C', 'Direito', 101, GENERIC],
   ]);
   expect(await list(page)).toEqual(before);
   await importFile(page, [['Z', 'Pessoa Nova', '5.º', '', 0, GENERIC]]);
-  expect(await list(page)).toHaveLength(10);
-  expect((await list(page)).slice(0, 9)).toEqual(before);
+  expect(await list(page)).toHaveLength(11);
+  expect((await list(page)).filter(line => !line.startsWith('Pessoa Nova'))).toEqual(before);
 });
 
 test('a real tax number still finds the owner, and is not replaced by the generic one', async ({ page }) => {
@@ -43,9 +43,9 @@ test('a real tax number still finds the owner, and is not replaced by the generi
   await page.click('#tsave');
   await expect(page.locator('#ifacts')).toContainText('123456789');
   await importFile(page, [['B', 'Rita Gomes', 'R/C', 'Direito', 101, '123456789']]);
-  expect(await list(page)).toHaveLength(9);
+  expect(await list(page)).toHaveLength(10);
   await importFile(page, [['B', 'Rita Gomes', 'R/C', 'Direito', 101, GENERIC]]);
-  expect(await list(page)).toHaveLength(9);
+  expect(await list(page)).toHaveLength(10);
   await page.goto('/#i-demo-1-2');
   await expect(page.locator('#in')).toHaveText('Rita Gomes');
   await expect(page.locator('#ifacts')).toContainText('123456789');

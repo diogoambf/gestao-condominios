@@ -33,7 +33,7 @@ test('opening a page moves the keyboard and screen reader to its title', async (
   await open(page, 'predios');
   await page.locator('#rows .name').first().press('Enter');
   await expect(page.locator('#pn')).toBeFocused();
-  await page.locator('#trows .name').first().press('Enter');
+  await page.locator('#trows .door').first().press('Enter');
   await expect(page.locator('#in')).toBeFocused();
 });
 
