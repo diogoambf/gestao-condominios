@@ -160,6 +160,20 @@ test('a search never leaves a debt without its amount', async ({ page }) => {
   await expect(mine).toContainText('64,54');
 });
 
+test('a debt that is shown on another home says so in full, even on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page, 'p-demo-1');
+  // The form asks for the unit, so this message only appears with imported data.
+  const other = page.locator('#trows .door').first();
+  await other.locator('.v').evaluate(v => (v.innerHTML = '<small>Valor na outra fração</small>'));
+  expect(await other.evaluate(d => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1);
+  const [text, door] = [await other.locator('.v small').boundingBox(), await other.boundingBox()];
+  expect(text.x + text.width).toBeLessThanOrEqual(door.x + door.width);
+});
+  await expect(other).toHaveCount(1);
+  expect(await other.evaluate(d => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1);
+});
+
 test('nothing on the pages mentions a demonstration', async ({ page }) => {
   await open(page);
   for (const language of ['pt', 'en']) {
