@@ -115,6 +115,7 @@ test('without a fee it says so, and the shares appear while they do not add up',
   await newOwner(page);
   await page.click('#iback');
   await expect(page.locator('#trows .door')).toContainText('Sem quota');
+  await expect(page.locator('#trows .door')).toContainText('Sem permilagem');
   await expect(page.locator('#omsg')).toBeVisible();
 });
 
@@ -127,6 +128,36 @@ test('nothing is cut off on a phone, with three homes on each floor', async ({ p
       expect(box.right).toBeLessThanOrEqual(width);
     }
   }
+});
+
+test('shops and basements keep their own row, and the same floor written in two ways is one row', async ({ page }) => {
+  await emptyBuilding(page);
+  await addHomes(page, [['Casa 1A', '1.º', 'Esquerdo'], ['Casa 1B', '1', 'Direito'], ['Loja 01', 'Loja 1', ''], ['Casa C1', 'Cave', ''], ['Casa G1', 'Garagem', ''], ['Casa SO', 'Sótão', ''], ['Casa ZZ', 'Anexo', '']]);
+  await expect.poll(() => floors(page)).toEqual(['Sótão: Casa SO', '1.º: Casa 1A | Casa 1B', 'R/C: Ana Teste', 'Loja 1: Loja 01', 'Anexo: Casa ZZ', 'Cave: Casa C1', 'Garagem: Casa G1']);
+});
+
+test('a tall building with few homes has a floor filter that can be seen', async ({ page }) => {
+  await emptyBuilding(page);
+  await addHomes(page, ['1', '2', '3', '4', '5', '6'].map(n => ['Casa 0' + n, n, 'Direito']));
+  await expect(page.locator('#tq')).toBeHidden();
+  expect((await page.locator('#tfloor').boundingBox()).width).toBeGreaterThan(100);
+});
+
+test('a search never leaves a debt without its amount', async ({ page }) => {
+  await open(page, 'i-demo-3-28');
+  await page.click('#iedit');
+  await page.click('#t_mais');
+  await page.fill('#tf1a', 'ZZ');
+  await page.fill('#tf1b', 'Cave');
+  await page.click('#tsave');
+  await expect(page.locator('#tdlg')).toBeHidden();
+  await page.click('#iback');
+  const mine = page.locator('#trows .door', { hasText: 'Ana Ramos Oliveira' });
+  await expect(mine).toHaveCount(2);
+  await expect(mine.last()).toContainText('ver 9.º Dto.');
+  await page.fill('#tq', 'cave');
+  await expect(mine).toHaveCount(1);
+  await expect(mine).toContainText('64,54');
 });
 
 test('nothing on the pages mentions a demonstration', async ({ page }) => {
